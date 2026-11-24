@@ -155,10 +155,12 @@ def build(mode, filename, title):
     for kind, name, body in cells_from(src):
         if name not in KEEP:
             continue
+        if (kind, name) == ('md', 'run'):            # pre-flight checks right before the long training cell
+            order += [x for x in add if x[1] == 'preflight']
         order.append((kind, name, body))
         if (kind, name) == ('code', 'run'):          # copy the frozen predictions before evaluation
             order += [x for x in add if x[1] == 'seed_eval']
-    order += [x for x in add if x[1] != 'seed_eval']
+    order += [x for x in add if x[1] not in ('seed_eval', 'preflight')]
     for kind, name, body in order:
         body = body.replace('# CORE_INSERTED_BY_BUILDER', core.strip())
         body = body.replace('# STATS_SCRIPTS_INSERTED_BY_BUILDER', 'STATS_SCRIPTS = {}   # not used by the addendum')

@@ -92,6 +92,46 @@ for name, info in LOCK['sets'].items():
     print('held-out scored:', name, len(rows), 'frames')
 ho_new.clear(); gc.collect(); torch.cuda.empty_cache()
 
+# %% md cost
+### 10b. Inference cost of both backbones (addendum analysis 8)
+Parameters, GMACs (FlopCounterMode) and batch-1 latency on the GPU (fp16) and CPU (fp32, one thread) at 224 px, measured on the trained best-val checkpoints of seed 123 — the same procedure as the paper run.
+
+# %% code cost
+from torch.utils.flop_counter import FlopCounterMode
+def gmacs(model, size=224):
+    with FlopCounterMode(display=False) as fc:
+        model(torch.randn(1, 3, size, size))
+    return fc.get_total_flops() / 2 / 1e9
+
+def latency(model, device, reps, size=224):
+    x = torch.randn(1, 3, size, size, device=device)
+    with torch.inference_mode(), torch.autocast(device, dtype=AMP_DTYPE, enabled=device == 'cuda'):
+        for _ in range(10):
+            model(x)
+        if device == 'cuda':
+            torch.cuda.synchronize()
+        t = time.perf_counter()
+        for _ in range(reps):
+            model(x)
+        if device == 'cuda':
+            torch.cuda.synchronize()
+    return (time.perf_counter() - t) / reps * 1000
+
+COST = {}
+_cost_seed = min(s for s, _ in RUNS)
+for arm, arch in (('LS', MODEL_NAME), ('EffB0', 'efficientnet_b0')):    # LS shares MobileNetV4's architecture
+    if (run_dir(arm, _cost_seed)/'best.pt').is_file():
+        m = Deploy(torch.load(run_dir(arm, _cost_seed)/'best.pt', map_location='cpu', weights_only=True), arch).eval()
+        threads = torch.get_num_threads(); torch.set_num_threads(1)
+        cpu_ms = latency(m, 'cpu', 30); torch.set_num_threads(threads)
+        COST[arch] = dict(infer_params_M=sum(p.numel() for p in m.parameters()) / 1e6, gmacs_224=gmacs(m),
+                          latency_cpu1t_ms_bs1=cpu_ms,
+                          latency_gpu_ms_bs1=latency(m.to(DEVICE).to(memory_format=torch.channels_last), 'cuda', 200),
+                          cpu=next((l.split(':', 1)[1].strip() for l in open('/proc/cpuinfo') if l.startswith('model name')), 'unknown'),
+                          gpu=ENV['gpu'])
+        del m; torch.cuda.empty_cache()
+print(json.dumps(COST, indent=1))
+
 # %% md stats_add
 ### 11. Addendum statistics (exploratory, pre-specified in `lightweight-negative-analysis-addendum-1.md`)
 Runs the embedded `addendum_stats.py` (tested on synthetic data) on `eval/<sig>/` and `heldout/`; writes `results_addendum/addendum_results.json` and `addendum_tables.md`. None of this changes a pre-registered verdict.
@@ -108,8 +148,7 @@ if r.returncode != 0:
 atomic_json(RES_ADD/'provenance.json', dict(train_code_sha=TRAIN_CODE_SHA, addendum_stats_sha=hashlib.sha256(ADDENDUM_STATS.encode()).hexdigest(),
                                             frozen_lock_sha=FROZEN_LOCK_SHA, code_sig=CODE_SIG, env=ENV, mode=MODE,
                                             runs=[model_name(a, s) for s, a in RUNS],
-                                            infer_params_M={arch: sum(p.numel() for p in timm.create_model(arch, num_classes=1).parameters()) / 1e6
-                                                            for arch in (MODEL_NAME, 'efficientnet_b0')},
+                                            cost=COST, training_order=[model_name(a, s) for s, a in RUNS],
                                             train_min={model_name(a, s): json.loads((run_dir(a, s)/'completed.json').read_text()).get('train_min')
                                                        for s, a in RUNS}))
 print('ADDENDUM COMPLETE ->', RES_ADD)

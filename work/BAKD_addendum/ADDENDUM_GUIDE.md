@@ -10,8 +10,10 @@ Everything here is **exploratory**; the paper's H1–H5 verdicts are final and a
   Reads `newResearch/work/BAKD_eval` (paper run) **read-only**: teacher cache, frozen predictions, held-out lock.
 - Built by `build_addendum.py` from `../BAKD_eval/notebook_cells.py` (every patch asserted) + `addendum_cells.py`.
 
-## Runs (23, about 10–12 T4 hours plus evaluation)
-KD-logit, KD-feat, KD-nogate, LS (ε = 0.1), EffB0 on seeds 123/456/789/2026; SBI, DEG, RES320 on seed 2026.
+## Runs (27, about 13–14 T4 hours plus evaluation; addendum revision 1)
+LS (ε = 0.1), EffB0, EffB0-KD, KD-logit, KD-feat, KD-nogate on seeds 123/456/789/2026; SBI, DEG, RES320 on seed 2026.
+Training order: LS → EffB0 → EffB0-KD → KD-logit → KD-feat → SBI/DEG/RES320 (2026) → KD-nogate, so the most informative runs finish first.
+Evaluation, held-out scoring, cost and statistics run after all training is complete.
 
 ## Steps
 1. Colab, GPU T4, upload the **dry-run** notebook, Run all. It must end with `ADDENDUM COMPLETE`.

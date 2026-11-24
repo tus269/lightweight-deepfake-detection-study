@@ -47,7 +47,7 @@ def patch(name, body):
         i, j = body.index('RUN_PLAN = {'), body.index('RUNS = [(s, a) for s in SESSION_SEEDS')
         body = body[:i] + (
             "# Addendum 1 (exploratory, pre-specified 2026-11-24): control runs after peer review. H1–H5 are final.\n"
-            "ADD_ARMS = ['KD-logit', 'KD-feat', 'KD-nogate', 'LS', 'EffB0']\n"
+            "ADD_ARMS = ['KD-logit', 'KD-feat', 'KD-nogate', 'LS', 'EffB0', 'EffB0-KD']\n"
             "RUN_PLAN = {s: list(ADD_ARMS) for s in (123, 456, 789, 2026)}\n"
             "RUN_PLAN[2026] += ['SBI', 'DEG', 'RES320']          # fourth seed for the 3-seed arms\n"
             "SESSION_SEEDS = [123, 456, 789, 2026]\n"
@@ -55,6 +55,11 @@ def patch(name, body):
             "    RUN_PLAN = {123: ['E0', 'KD', *ADD_ARMS, 'SBI'], 456: ['E0', 'KD', *ADD_ARMS, 'SBI']}\n"
             "    SESSION_SEEDS = [123, 456]\n"
             "assert sorted(SESSION_SEEDS) == sorted(RUN_PLAN) and 42 not in RUN_PLAN\n") + body[j:]
+        body = rep(body, "RUNS = [(s, a) for s in SESSION_SEEDS for a in RUN_PLAN[s]]\n",
+                   "RUNS = [(s, a) for s in SESSION_SEEDS for a in RUN_PLAN[s]]\n"
+                   "# Addendum revision 1: train the most informative arms first (all seeds of an arm before the next arm).\n"
+                   "PRIORITY = ['E0', 'KD', 'LS', 'EffB0', 'EffB0-KD', 'KD-logit', 'KD-feat', 'SBI', 'DEG', 'RES320', 'KD-nogate']\n"
+                   "RUNS = sorted(RUNS, key=lambda r: (PRIORITY.index(r[1]), r[0]))\n", name)
         body = rep(body, "RUN_DEBUG_CHECKS = True", "RUN_DEBUG_CHECKS = DRY_RUN       # full checks ran in the paper run; repeated in the dry run", name)
         body = rep(body, "SCREEN_ARMS = ['DEG', 'RES256', 'RES320']",
                    "SCREEN_ARMS = ['DEG', 'RES256', 'RES320']\n"
@@ -64,6 +69,7 @@ def patch(name, body):
                    "ARMS['KD-nogate'] = dict(sbi=False, kd=True, gate='uniform')\n"
                    "ARMS['LS'] = dict(sbi=False, kd=False, gate='none', ls=0.1)\n"
                    "ARMS['EffB0'] = dict(sbi=False, kd=False, gate='none', model='efficientnet_b0')\n"
+                   "ARMS['EffB0-KD'] = dict(sbi=False, kd=True, gate='c', model='efficientnet_b0')\n"
                    f"EFFB0 = {EFFB0!r}   # Hugging Face weights, pinned (Drive-only exception approved 2026-11-24)", name)
     elif name == 'mlflow':
         body = rep(body, "EXPERIMENT = 'BAKD-eval'", "EXPERIMENT = 'BAKD-addendum'", name)
@@ -118,7 +124,7 @@ class Student(nn.Module):
                    "                    y = y * (1 - cfg['ls']) + cfg['ls'] / 2\n"
                    "                kind", name)
     elif name == 'run':
-        body = rep(body, "T4_MIN = {'E0': 18,", "T4_MIN = {'KD-logit': 23, 'KD-feat': 23, 'KD-nogate': 23, 'LS': 22, 'EffB0': 35, 'E0': 18,", name)
+        body = rep(body, "T4_MIN = {'E0': 18,", "T4_MIN = {'KD-logit': 23, 'KD-feat': 23, 'KD-nogate': 23, 'LS': 22, 'EffB0': 35, 'EffB0-KD': 38, 'E0': 18,", name)
     elif name == 'eval':
         body = rep(body, "EVAL_DIR = WORK/'eval'/CODE_SIG[:12]; EVAL_DIR.mkdir(parents=True, exist_ok=True)\n", "", name)
         body = rep(body, """        ALL_MODELS[f'{model_name(arm, seed)}@{which}'] = Deploy(

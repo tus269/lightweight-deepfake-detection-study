@@ -15,7 +15,8 @@ OOD = ['CelebDFv2', 'DFDC', 'DFDCP']
 HELDOUT = ['DFD', 'WildDF', 'DF40']
 SEEDS = [123, 456, 789, 2026]
 CONFIRM3 = [123, 456, 789]
-NEW = ['KD-logit', 'KD-feat', 'KD-nogate', 'LS', 'EffB0']
+NEW = ['KD-logit', 'KD-feat', 'KD-nogate', 'LS', 'EffB0', 'EffB0-KD']
+DISTILLED = ('KD', 'BAKD', 'SBI+KD', 'KD-logit', 'KD-feat', 'KD-nogate', 'EffB0-KD')
 FOURTH = ['SBI', 'DEG', 'RES320']
 MARGIN = 1.5
 COL = re.compile(r'^(?P<arm>[^#@]+)#s(?P<seed>\d+)@best$')
@@ -89,6 +90,7 @@ def arms_in(score):
 
 def analyse(pred_dir, heldout_dir=None):
     tabs = {ds: video_table(Path(pred_dir)/f'{ds}.csv.gz') for ds in OOD}
+    frames = {ds: pd.read_csv(Path(pred_dir)/f'{ds}.csv.gz') for ds in OOD}
     per_set = {ds: aucs(t) for ds, t in tabs.items()}
     s3 = ood3(per_set)
     res = dict(note='exploratory (addendum 1); paired by seed; mean and 90 % t-interval in AUROC points',
@@ -117,6 +119,19 @@ def analyse(pred_dir, heldout_dir=None):
     res['effb0'] = {'3-OOD': paired(s3, 'EffB0', 'E0', SEEDS),
                     **{ds: paired(per_set[ds], 'EffB0', 'E0', SEEDS) for ds in OOD},
                     'mean_auc': {ds: _mean(per_set[ds], 'EffB0') for ds in OOD}}
+    # 7. second backbone: does KD help EfficientNet-b0 too?
+    res['second_backbone'] = {'EffB0-KD - EffB0 (3-OOD)': paired(s3, 'EffB0-KD', 'EffB0', SEEDS),
+                              **{f'EffB0-KD - EffB0 ({ds})': paired(per_set[ds], 'EffB0-KD', 'EffB0', SEEDS) for ds in OOD},
+                              'KD - E0 (3-OOD, MobileNetV4)': paired(s3, 'KD', 'E0', SEEDS)}
+    # 8. frame-level AUROC (mean over seeds, points) per arm and set
+    fl = {}
+    for ds, f in frames.items():
+        for c in f.columns:
+            if COL.match(c):
+                fl.setdefault(COL.match(c)['arm'], {}).setdefault(ds, []).append(100 * auc(f.label, f[c]))
+    res['frame_level'] = {a: {**{ds: float(np.mean(v)) for ds, v in d.items()},
+                              '3-OOD': float(np.mean([np.mean(d[ds]) for ds in OOD])) if all(ds in d for ds in OOD) else None}
+                          for a, d in fl.items()}
     # 4. four-seed sensitivity
     res['four_seed'] = {a: dict(seeds4=paired(s3, a, 'E0', SEEDS), seeds3_confirmatory=paired(s3, a, 'E0', CONFIRM3))
                         for a in FOURTH}
@@ -129,7 +144,7 @@ def analyse(pred_dir, heldout_dir=None):
             continue
         dr[a] = paired({c: v / 100 for c, v in rates.items()}, a, 'E0', SEEDS)
         da[a] = paired(s3, a, 'E0', SEEDS)
-    non_kd = [a for a in dr if not a.startswith('KD') and a not in ('BAKD', 'SBI+KD') and dr[a]['mean'] is not None
+    non_kd = [a for a in dr if a not in DISTILLED and dr[a]['mean'] is not None
               and da[a]['mean'] is not None]
     pts = [(x, y) for a in non_kd for x, y in zip(da[a]['per_seed'], dr[a]['per_seed'])]
     slope = None
@@ -185,6 +200,9 @@ def tables(res):
     md += [f"- {a}: 4 seeds {fmt(v['seeds4'])}; confirmatory 3 seeds {fmt(v['seeds3_confirmatory'])}"
            for a, v in res['four_seed'].items()]
     h = res['h4_control']
+    md += ['', '## Second backbone (EfficientNet-b0)', ''] + [f'- {k}: {fmt(v)}' for k, v in res['second_backbone'].items()]
+    md += ['', '## Frame-level AUROC (mean over seeds)', ''] + [f'- {a}: ' + ', '.join(f'{k} {v:.2f}' for k, v in d.items() if v is not None)
+                                                              for a, d in sorted(res['frame_level'].items())]
     md += ['', '## H4-style control', '', f"- slope (rate pp per AUROC point, non-distilled arms): {h['slope_rate_per_auc_point']}",
            f"- KD observed vs predicted: {h['kd_vs_prediction']}"]
     md += [f'- {a}: rate {fmt(h["rate_change_vs_E0"][a])}; AUROC {fmt(h["auc_change_vs_E0"][a])}' for a in h['rate_change_vs_E0']]

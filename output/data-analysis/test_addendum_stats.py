@@ -6,7 +6,7 @@ import numpy as np, pandas as pd
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import addendum_stats as A
 
-ARMS = ['E0', 'KD', 'BAKD', 'KD-logit', 'KD-feat', 'KD-nogate', 'LS', 'EffB0', 'SBI', 'DEG', 'RES320']
+ARMS = ['E0', 'KD', 'BAKD', 'KD-logit', 'KD-feat', 'KD-nogate', 'LS', 'EffB0', 'EffB0-KD', 'SBI', 'DEG', 'RES320']
 
 
 def make(d, strength, n_vid=1500, frames=2, seed=0, heldout=False):
@@ -27,7 +27,7 @@ def make(d, strength, n_vid=1500, frames=2, seed=0, heldout=False):
                 shared = 1.2 * rng.normal()          # same frame -> correlated scores across checkpoints
                 for a in ARMS:
                     for s in A.SEEDS:
-                        sig = strength[a] + 0.004 * ((s * 7 + sum(map(ord, a))) % 5 - 2)
+                        sig = strength[a] + 0.004 * ((s * 7) % 5 - 2)
                         r[A.col(a, s)] = 1 / (1 + np.exp(-(sig * (2 * lab - 1) + latent + shared + 0.3 * rng.normal())))
                 rows.append(r)
         pd.DataFrame(rows).to_csv(Path(d)/f'{ds}.csv.gz', index=False)
@@ -65,11 +65,22 @@ def test_four_seed_and_h4_slope():
     h = r['h4_control']
     assert h['slope_rate_per_auc_point'] is not None and h['slope_rate_per_auc_point'] < 0
     assert 'KD' in h['rate_change_vs_E0'] and h['kd_vs_prediction'] is not None
+    assert 'EffB0-KD' not in h['non_distilled_arms'] and 'EffB0' in h['non_distilled_arms']
+
+
+def test_second_backbone_and_frame_level():
+    s = {a: 0.6 for a in ARMS}; s.update(EffB0=0.8, **{'EffB0-KD': 1.8})
+    r = run(s)
+    sb = r['second_backbone']['EffB0-KD - EffB0 (3-OOD)']
+    assert sb['ci90'][0] > 1.5, sb
+    fl = r['frame_level']
+    assert fl['EffB0-KD']['3-OOD'] > fl['EffB0']['3-OOD'] > fl['E0']['3-OOD']
 
 
 if __name__ == '__main__':
     import contextlib, io
-    for t in (test_kd_not_label_smoothing, test_label_smoothing_explains, test_four_seed_and_h4_slope):
+    for t in (test_kd_not_label_smoothing, test_label_smoothing_explains, test_four_seed_and_h4_slope,
+              test_second_backbone_and_frame_level):
         with contextlib.redirect_stdout(io.StringIO()):
             t()
         print('PASS', t.__name__)

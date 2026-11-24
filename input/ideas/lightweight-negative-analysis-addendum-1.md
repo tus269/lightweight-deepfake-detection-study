@@ -26,9 +26,12 @@ committed) before any of its runs starts; any later change is logged as a deviat
 | KD-nogate | KD with gate g = 1 for every sample (α = 1, β = 0.5) | 123, 456, 789, 2026 |
 | LS | E0 with label smoothing ε = 0.1 (targets 0.05 / 0.95), no teacher | 123, 456, 789, 2026 |
 | EffB0 | E0 recipe with EfficientNet-b0 (timm `efficientnet_b0`, ImageNet-1k weights from Hugging Face, pinned revision + SHA-256; exception to the Drive-only rule approved by the user 2026-11-24) | 123, 456, 789, 2026 |
+| EffB0-KD | KD (α = 1, β = 0.5, gate c) on the EfficientNet-b0 student | 123, 456, 789, 2026 |
 | SBI, DEG, RES320 | unchanged arms, fourth seed | 2026 |
 
-Total 23 runs (~10–12 T4 hours).
+Total 27 runs (~13–14 T4 hours). Training order (so that the most informative runs finish first): LS, EffB0, EffB0-KD, KD-logit, KD-feat, SBI/DEG/RES320 seed 2026, KD-nogate.
+
+**Revision 1 (2026-11-24, before any addendum run, no result seen):** added EffB0-KD and analyses 7–8 below, and fixed the training order, to test whether the KD gain carries over to a second lightweight backbone.
 
 ## Evaluation
 Same as the paper run: video-level AUROC, 32 frames, best-validation checkpoint; Celeb-DFv2, DFDC, DFDCP
@@ -51,6 +54,9 @@ checkpoints with the frozen lock (lock SHA 5809dd74…), read-only; DF40 stays s
    change across arms. KD is read as teacher-specific only if its rate reduction lies clearly below what the
    non-distilled arms' AUROC gains predict.
 6. **Held-out:** paired differences for every new arm on DFD and WildDeepfake (DF40 secondary).
+
+7. **Second backbone:** EffB0-KD − EffB0 on 3-OOD, per set and on DFD/WildDeepfake, read with the same ±1.5 rule; reported next to KD − E0 on MobileNetV4.
+8. **Frame-level and cost:** frame-level AUROC (per set and 3-OOD) for every arm, for comparison with DeepfakeBench-style numbers; inference parameters, GMACs and batch-1 latency (GPU fp16, CPU fp32 one thread) for MobileNetV4-Conv-Small and EfficientNet-b0.
 
 ## Reporting
 All addendum results are labelled "exploratory, added after review" in the paper, with this file cited

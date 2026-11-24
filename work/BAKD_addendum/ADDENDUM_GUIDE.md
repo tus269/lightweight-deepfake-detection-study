@@ -16,9 +16,11 @@ Training order: LS → EffB0 → EffB0-KD → KD-logit → KD-feat → SBI/DEG/R
 Evaluation, held-out scoring, cost and statistics run after all training is complete.
 
 ## Steps
-1. Colab, GPU T4, upload the **dry-run** notebook, Run all. It must end with `ADDENDUM COMPLETE`.
-   Paste any error here before continuing.
-2. Disconnect and delete the runtime, upload `MobileNetV4_addendum.ipynb`, Run all.
+The real notebook has a **pre-flight cell (7b)** before training: frozen files and hashes, held-out archives,
+EfficientNet-b0 weights, two real optimisation steps and a save/load round trip for every arm. It stops with
+`PRE-FLIGHT FAILED` before any long training if something is wrong; the dry run is therefore optional.
+1. (optional) Colab, GPU T4, dry-run notebook, Run all; must end with `ADDENDUM COMPLETE`.
+2. Upload `MobileNetV4_addendum.ipynb`, Run all; check that cell 7b prints `PRE-FLIGHT OK`.
    If the session ends, reconnect and Run all again: finished runs, scored sets and archives are skipped.
 3. Outputs: `work/BAKD_addendum/results_addendum/addendum_results.json`, `addendum_tables.md`, `provenance.json`.
 

@@ -71,8 +71,27 @@ def test_no_marker_without_heldout_or_in_dryrun():
         assert (g['WORK']/'paper_results/report.json').is_file() and not (g['WORK']/'PAPER_RUN_COMPLETE.json').is_file()
 
 
+def test_drive_retry_remounts_and_retries():
+    src = SRC.split('# %% code utils\n')[1]
+    snip = src[src.index('DRIVE_ERRNO'):src.index('def free_gb')]
+    calls = dict(n=0, mounts=0)
+    g = dict(time=types.SimpleNamespace(sleep=lambda s: None),
+             drive=types.SimpleNamespace(mount=lambda *a, **k: calls.__setitem__('mounts', calls['mounts'] + 1)))
+    exec(snip, g)
+    def flaky():
+        calls['n'] += 1
+        if calls['n'] < 3:
+            raise OSError(107, 'Transport endpoint is not connected')
+        return 'ok'
+    assert g['drive_retry'](flaky, 'x') == 'ok' and calls == dict(n=3, mounts=2)
+    try:
+        g['drive_retry'](lambda: (_ for _ in ()).throw(OSError(2, 'missing')), 'y'); raise RuntimeError('should raise')
+    except OSError as e:
+        assert e.errno == 2                                    # non-Drive errors are not retried
+
+
 if __name__ == '__main__':
     sys.stdout.reconfigure(encoding='utf-8')
     with contextlib.redirect_stdout(open('nul' if sys.platform == 'win32' else '/dev/null', 'w')):
-        test_complete_run_writes_bundle_once(); test_no_marker_without_heldout_or_in_dryrun()
+        test_complete_run_writes_bundle_once(); test_no_marker_without_heldout_or_in_dryrun(); test_drive_retry_remounts_and_retries()
     print('PASS test_complete_run_writes_bundle_once\nPASS test_no_marker_without_heldout_or_in_dryrun')

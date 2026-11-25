@@ -125,6 +125,17 @@ class Student(nn.Module):
                    "                kind", name)
     elif name == 'run':
         body = rep(body, "T4_MIN = {'E0': 18,", "T4_MIN = {'KD-logit': 23, 'KD-feat': 23, 'KD-nogate': 23, 'LS': 22, 'EffB0': 35, 'EffB0-KD': 38, 'E0': 18,", name)
+        # A session that dies during epoch 1 leaves a run id in mlflow_run.json that the synced MLflow database never received
+        # (sync_mlflow runs at the end of each epoch). Resuming would then crash in mlflow.start_run -> drop such stale ids.
+        body = rep(body, "TRAINED = [train_arm(arm, seed) for seed, arm in RUNS]\n",
+                   "for _s, _a in RUNS:\n"
+                   "    _f = run_dir(_a, _s)/'mlflow_run.json'\n"
+                   "    if _f.is_file() and not (run_dir(_a, _s)/'completed.json').is_file():\n"
+                   "        try:\n"
+                   "            mlflow.get_run(json.loads(_f.read_text())['run_id'])\n"
+                   "        except Exception:\n"
+                   "            _f.unlink(); print('removed stale MLflow run id of', model_name(_a, _s), '(training resumes from last.pt)')\n"
+                   "TRAINED = [train_arm(arm, seed) for seed, arm in RUNS]\n", name)
     elif name == 'eval':
         body = rep(body, "EVAL_DIR = WORK/'eval'/CODE_SIG[:12]; EVAL_DIR.mkdir(parents=True, exist_ok=True)\n", "", name)
         body = rep(body, """        ALL_MODELS[f'{model_name(arm, seed)}@{which}'] = Deploy(

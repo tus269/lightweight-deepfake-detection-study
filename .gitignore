@@ -1,0 +1,32 @@
+# Python
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.venv/
+
+# Data, checkpoints, run outputs (kept on Google Drive, not in git)
+data/
+runs/
+eval/
+mlruns/
+*.pt
+*.pth
+*.safetensors
+*.zip
+*.tar.gz
+
+# Quarto / LaTeX build files
+paper/main.tex
+paper/*.aux
+paper/*.log
+paper/*.out
+paper/*.bbl
+paper/*.blg
+paper/.quarto/
+paper/main_files/
+
+# OS / editors
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

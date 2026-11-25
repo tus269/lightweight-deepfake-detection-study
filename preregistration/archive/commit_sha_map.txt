@@ -1,0 +1,14 @@
+# Commit SHA map after the author-email fix (2026-11-26)
+# Only the author/committer email changed (gmai.com -> gmail.com); trees, messages and dates are identical.
+# The original commits stay reachable via tag prereg-original-history (and prereg-paper-run-2026-11-23).
+# old_sha new_sha subject
+99141f37ea614aa92282fc69e4d322a7124b93aa 0832b068ea4d91cea5370eae50d2036bb41a3625 Paper: add addendum 1 results (exploratory, added after review)
+613e2fe12f45f1ca42fc6fca89bb5e0f21f35785 c8b7d352c379e8b16e465c73ef36a46fb93c8d0b Paper: draft, two review rounds and revisions; verified bibliography
+dd60096ecc93f95157129a5d79474d4617831807 7113b66f64f560ae26612f814e6aeb7a53ab3607 Addendum notebook: drop stale MLflow run ids before resuming
+9bd61d444c0291b3259c515331793152b79ef247 207f13a0246705b5c8ecb69d9c44f6a2ac528467 Notebooks: retry Drive I/O after a dropped mount
+d63a341aa465f8d9ce6b0577a09a673252777d89 35a2eb1b3ffaa4f3d4012c28002f32d90580f8f7 Addendum notebook: pre-flight cell before training; CPU test of patched student (EffB0 pin verified)
+222f9d6e1a5b1fe76753e1cbea8b6b08be1d38d2 c3e36020b091106de644c07d1ea45b08339ca57e Addendum 1 revision 1: EffB0-KD arm, priority training order, cost cell, frame-level and second-backbone analyses
+ba0732bb157c47d8efbbfee12c6616c8840567e6 6e05dc8b1b18bb5ad48235ec21b6c6d1ee579f90 Addendum 1 revision 1 (before any run): EffB0-KD arm, frame-level and cost analyses, run order
+e3eeda58a73e9df44e9481d05ca9164b368840b8 d41ed966187e7033b67b3370cdb69abd2ba04c39 Addendum 1 notebooks and exploratory statistics (built from the frozen paper-run source)
+2d525b41ac2589a043609785c2d5f4106acbb62f a2d449dabba0152f32546faa9880f7b0596721f6 Pre-specify addendum 1: exploratory control runs after peer review
+3d53a08c49ee0684df841116b131d92948a0b6f4 8dc84896a73712070541712a235406eb1471678d Pre-register confirmatory paper run (lightweight-negative-analysis)

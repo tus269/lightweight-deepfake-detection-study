@@ -37,11 +37,14 @@ function Table(tbl)
   local single = tbl.classes:includes('single')
   local env = single and 'table' or 'table*'
   local out = {}
-  out[#out + 1] = '\\begin{' .. env .. '}'
+  local id = tbl.identifier
+  -- Quarto already wraps a cross-referenced one-column table in its own `table` float; nesting a second one fails.
+  -- (After Quarto's cross-ref pass the id has moved to that float, so `.single` alone decides.)
+  local wrap = not single
+  if wrap then out[#out + 1] = '\\begin{' .. env .. '}' end
   out[#out + 1] = '\\centering\\footnotesize'
   local cap = latex(tbl.caption.long)
-  local id = tbl.identifier
-  if cap ~= '' then
+  if cap ~= '' and wrap then
     out[#out + 1] = '\\caption{' .. cap .. '}' .. ((id ~= nil and id ~= '') and ('\\label{' .. id .. '}') or '')
   end
   out[#out + 1] = '\\begin{tabular}{' .. table.concat(spec, ' ') .. '}'
@@ -53,6 +56,6 @@ function Table(tbl)
   end
   out[#out + 1] = '\\bottomrule'
   out[#out + 1] = '\\end{tabular}'
-  out[#out + 1] = '\\end{' .. env .. '}'
+  if wrap then out[#out + 1] = '\\end{' .. env .. '}' end
   return pandoc.RawBlock('latex', table.concat(out, '\n'))
 end

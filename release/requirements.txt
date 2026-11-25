@@ -1,0 +1,17 @@
+# Versions used for the reported runs (Google Colab, Python 3.13, NVIDIA T4).
+torch==2.14.1
+torchvision==0.29.1
+timm==1.0.31
+transformers==4.56.2
+mlflow==3.18.0
+# Unpinned: Colab's preinstalled versions were used.
+numpy
+pandas
+scipy
+scikit-learn
+matplotlib
+pillow
+safetensors
+huggingface_hub
+nbformat
+tqdm

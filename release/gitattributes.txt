@@ -1,0 +1,3 @@
+# Keep the frozen pre-registration files byte-identical on every OS (SHA256SUMS.txt checks them).
+preregistration/archive/** -text
+*.ipynb -text

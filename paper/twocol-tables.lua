@@ -26,15 +26,16 @@ function Table(tbl)
   if not FORMAT:match('latex') then return nil end
   local n = #tbl.colspecs
   local spec = {}
+  local single = tbl.classes:includes('single')
   for i, cs in ipairs(tbl.colspecs) do
     local w = cs[2]
-    if type(w) == 'number' and w > 0 then
+    -- one-column tables use natural column widths (long raw cells such as \cite would otherwise force narrow p-columns)
+    if not single and type(w) == 'number' and w > 0 then
       spec[i] = string.format('>{\\raggedright\\arraybackslash}p{(\\linewidth - %d\\tabcolsep) * \\real{%.4f}}', 2 * n, w)
     else
       spec[i] = align_letter(tostring(cs[1]))
     end
   end
-  local single = tbl.classes:includes('single')
   local env = single and 'table' or 'table*'
   local out = {}
   local id = tbl.identifier

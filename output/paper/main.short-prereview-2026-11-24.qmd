@@ -1,0 +1,101 @@
+---
+title: "Foundation-Model Distillation Improves Cross-Dataset Generalization of a Lightweight Deepfake Detector"
+abstract: |
+  Lightweight deepfake detectors are needed on devices, but they generalise poorly to unseen datasets, and the levers that help large detectors have not been tested on them. We compare five such levers on MobileNetV4-Conv-Small (2.49 M parameters) trained on FF++ c23: self-blended images (SBI), distillation from a CLIP-based foundation-model detector (KD), SBI combined with distillation, degradation augmentation, and a larger input. The hypotheses were pre-registered after one exploratory seed and tested on three to four new seeds against three unseen datasets (Celeb-DFv2, DFDC, DFDC Preview), with three further held-out sets locked before training. Only KD gives a confirmed out-of-domain gain: +3.41 AUROC points on the three-dataset mean (90 % CI 2.46–4.37). It also reduces the videos that the student gets wrong and the teacher gets right by 2.79 points. The other levers give no confirmed gain, and the baseline already separates SBI images from real ones (AUROC 0.914). Conclusions drawn from the single exploratory seed were reversed, which argues for multi-seed evaluation of small detectors.
+format:
+  pdf:
+    documentclass: IEEEtran
+bibliography: ../bibtex/references.bib
+---
+
+# Introduction {#sec-intro}
+
+Deepfake detectors trained on one dataset often lose much of their accuracy on unseen ones [@yan-2023; @li-2023], and more so on deepfakes collected in the wild [@chandra-2025]. Two routes narrow this gap. Synthetic training data such as self-blended images teach generic blending traces [@shiohara-2022], and large pretrained representations, such as a CLIP-based detector, generalise across many benchmarks [@yermakov-2026b]. Both were developed with large backbones, far beyond the budget of a phone, a browser or an edge content filter.
+
+Compact detectors range from very small networks [@afchar-2018] and green-learning models of about 238 K parameters [@chen-2022-dfhpp] to CNNs below 10 M parameters such as LDFnet (963 K) [@guo-2024-ldfnet] and SFMFNet (6.64 M) [@lv-2025]. Several are evaluated only within their training dataset [@chen-2021-dfh; @almuhaideb-2025], as is distillation into small students [@zhou-2023], and cross-dataset protocols differ enough to make comparisons across papers fragile [@deng-2024]. To our knowledge, no study has tested under one protocol whether self-blending or foundation-model distillation helps a small detector generalise.
+
+We train MobileNetV4-Conv-Small [@qin-2024-mobilenetv4] (2.49 M parameters, 0.18 GMACs) on FF++ c23 [@rossler-2019] and compare five levers on one shared recipe: self-blended images (SBI); distillation of the logits and features of the GenD-CLIP teacher [@yermakov-2026b] (KD); SBI combined with KD (BAKD); degradation augmentation (DEG); and a 320 px input (RES320). We wrote the hypotheses after one exploratory seed and tested them on three to four new seeds, on Celeb-DFv2 [@li-2020-celebdf], DFDC [@dolhansky-2020] and DFDC Preview [@dolhansky-2019], with three held-out sets locked before training. Our contributions are:
+
+- **Distillation helps a lightweight detector generalise.** It is the only lever with a confirmed out-of-domain gain (+3.41 AUROC points, 90 % CI [2.46, 4.37]), and it reduces the videos that the student gets wrong and the teacher gets right by 2.79 points, although the transfer is partial.
+- **The other levers give no confirmed out-of-domain gain.** The baseline already detects self-blended images (AUROC 0.914), and a 320 px input doubles the compute for an in-domain gain only.
+- **A pre-registered, multi-seed protocol for lightweight detectors**, under which conclusions drawn from a single exploratory seed were reversed.
+
+# Method {#sec-method}
+
+**Data.** All arms share data, frames and splits. We train on FF++ c23 [@rossler-2019] with its official split (real videos plus Deepfakes, Face2Face, FaceSwap and NeuralTextures), stored as 256 px face crops with landmarks. Training and validation use 8 evenly spaced frames per video; testing uses 32 (all if fewer). The out-of-domain sets are the full test cohorts of Celeb-DFv2 (518 videos) [@li-2020-celebdf], DFDC (4,704) [@dolhansky-2020] and DFDC Preview (654) [@dolhansky-2019]; FF++ test (700) is the in-domain check. The held-out sets are DFD (3,429 videos) [@dufour-2019], WildDeepfake (806 sequences) [@zi-2021-wilddeepfake] and DF40 (20 methods; Celeb-DF-domain fakes with the Celeb-DFv2 test reals) [@yan-2024-df40].
+
+**Shared recipe.** Every arm starts from the same ImageNet-1k checkpoint of MobileNetV4-Conv-Small (timm `mobilenetv4_conv_small.e2400_r224_in1k`) with a zero-initialised binary head. We train for 15 epochs (batch 64; AdamW, learning rate 2×10⁻⁴, weight decay 0.05; one warm-up epoch, then cosine decay; gradient clipping at 1.0; fp16 on one NVIDIA T4). Augmentation is a random resized crop (scale 0.8–1.0), a horizontal flip and JPEG re-compression (quality 40–100, p = 0.3), and the loss is class-weighted binary cross-entropy. We keep the epoch with the best FF++ validation video AUROC. The seed sets the data order, the augmentation and a training-only projection layer; the SBI bank is fixed across runs.
+
+**Levers.** *SBI* is our re-implementation of [@shiohara-2022]. A mask from the convex hull of the landmarks, randomly scaled, eroded or dilated and blurred, blends each real frame with a copy altered in colour, frequency and geometry (blend ratio from {0.25, 0.5, 0.75, 1, 1, 1}). A fixed bank holds four variants per real frame, and each epoch uses one, labelled fake. For *KD*, the teacher (GenD with a CLIP ViT-L/14 backbone [@yermakov-2026b]) is frozen, pinned, and run once on the un-augmented training images to cache its logit $z_t$ and normalised CLS feature $f_t$. The student minimises
+
+$$\mathcal{L} = \mathrm{BCE} + \alpha\,\overline{g\,T^2\,\mathrm{KL}\big(\mathrm{Bern}(\sigma(z_t/T))\,\|\,\mathrm{Bern}(\sigma(z_s/T))\big)} + \beta\,\overline{g\,\big(1-\cos(Pf_s, f_t)\big)},$$
+
+with $T = 2$, $\alpha = 1$, $\beta = 0.5$, batch means (bars) and a training-only linear map $P$ (1280→1024). The gate $g = \mathbb{1}[p_t(y \mid x) \ge 0.7]$ keeps distillation where the teacher is correct and confident. *BAKD* adds the SBI data to KD and scales $g$ by 0.25 on SBI samples. *DEG*, with probability 0.5, downscales and re-upscales a training image (factor 0.35–0.7), blurs it (radius 0–1.2) and JPEG-compresses it (quality 20–60). *RES320* resizes the 256 px crops to 320 px for training and testing (0.38 GMACs).
+
+**Evaluation and statistics.** A video's score is its mean frame probability. The primary metric is video-level AUROC with 32 frames, and 3-OOD is the mean over the three out-of-domain sets. We froze H1–H5 in a time-stamped plan after the exploratory seed 42 and before any confirmatory run. The confirmatory seeds are 123, 456, 789 and 2026 for E0, KD and BAKD, and 123, 456 and 789 for SBI, DEG and RES320. Differences are paired by seed. H1 uses a one-sided 95 % lower bound; H2 a TOST with a ±1.5-point margin (90 % t-interval); H3 one-sided t-tests with Holm correction. H4 is the share of out-of-domain videos that the student gets wrong and the teacher gets right, with equal-error-rate thresholds on the test labels and a −2-point margin. H5 is E0's AUROC separating real from SBI validation videos, both JPEG-compressed at quality 75, against a threshold of 0.85. A hierarchical bootstrap (2,000 draws over videos, then seeds) is secondary. The held-out sets were scored once and analysed descriptively; a set is flagged as pipeline-confounded if file size or image area alone separates its classes with AUROC ≥ 0.75.
+
+# Results {#sec-results}
+
+**Run integrity.** All 21 confirmatory runs completed in one environment (T4, fp16). The held-out frame lists were hash-locked on 23 November 2026, before any confirmatory training, together with the hashes of the training code and statistics scripts. Every checkpoint reaches an FF++ test video AUROC of at least 0.90, and the teacher separates real from SBI frames at 0.938, so both sanity criteria hold. @tbl-verdicts summarises the verdicts.
+
+| | Prediction | Result (confirmatory seeds) | Verdict |
+|---|---|---|---|
+| H1 | E0 above EfficientNet-b0 on Celeb-DFv2 (82.77) and DFDC (73.57) | 77.40 (LB 74.77); 72.19 (LB 71.13) | Refuted |
+| H2 | SBI, KD, BAKD within ±1.5 of E0 on 3-OOD (TOST) | SBI +1.91 [0.45, 3.37]; KD +3.41 [2.46, 4.37]; BAKD +2.50 [1.50, 3.50] | Refuted for KD (beneficial); SBI, BAKD inconclusive |
+| H3 | DEG, RES320 below E0 on 3-OOD (Holm); RES320 above E0 on FF++ | DEG +0.04, RES320 +1.50 (Holm p = 1.0); FF++ +0.81 (p = 0.018) | Refuted |
+| H4 | KD, BAKD reduce student-wrong/teacher-right errors by at most 2 points | KD −2.79 [−3.51, −2.08]; BAKD −2.28 [−3.10, −1.47] | Refuted for KD; BAKD inconclusive |
+| H5 | E0 separates real from SBI frames, AUROC ≥ 0.85 | 0.914 (lowest seed 0.891) | Confirmed |
+
+: Pre-registered hypotheses and verdicts. Differences in AUROC points (H4: percentage points of OOD videos), paired by seed, with 90 % t-intervals (H4: one-sided 95 % bounds); LB = one-sided 95 % lower bound. {#tbl-verdicts}
+
+**H1: the baseline is below the reference.** E0 reaches 77.40 ± 2.23 on Celeb-DFv2 and 72.19 ± 0.90 on DFDC, below the 82.77 and 73.57 of EfficientNet-b0 [@guo-2024], so H1 is refuted. The verdict holds with 8 frames per video, the reference's protocol (76.61 and 71.80). E0 is strong in-domain (97.74 on FF++ test), so the gap opens only out of domain. The exploratory seed 42 gave 84.04 on Celeb-DFv2, about three standard deviations above the confirmatory mean, and alone would have placed E0 above the reference. The reference comes from a different pipeline, so this is a comparison with a published number.
+
+| Arm | Seeds | FF++ test | Celeb-DFv2 | DFDC | DFDCP | 3-OOD |
+|---|---|---|---|---|---|---|
+| E0 | 4 | 97.74 ± 0.29 | 77.40 ± 2.23 | 72.19 ± 0.90 | 76.51 ± 1.83 | 75.37 ± 0.45 |
+| SBI | 3 | 97.23 ± 0.37 | 81.62 ± 0.17 | 73.94 ± 0.93 | 75.77 ± 1.06 | 77.11 ± 0.72 |
+| KD | 4 | 97.84 ± 0.19 | 84.16 ± 1.07 | 74.61 ± 0.82 | 77.56 ± 0.82 | 78.78 ± 0.74 |
+| BAKD | 4 | 97.05 ± 0.20 | 81.41 ± 2.01 | 74.81 ± 0.80 | 77.38 ± 0.98 | 77.87 ± 0.88 |
+| DEG | 3 | 96.75 ± 0.74 | 80.16 ± 1.20 | 72.07 ± 0.65 | 73.47 ± 2.24 | 75.23 ± 0.64 |
+| RES320 | 3 | 98.55 ± 0.13 | 80.81 ± 1.32 | 73.20 ± 0.37 | 76.08 ± 0.23 | 76.70 ± 0.25 |
+
+: Video-level AUROC (%), 32 frames, best-validation checkpoint, mean ± sd over confirmatory seeds. {#tbl-main}
+
+**H2: only distillation clears the equivalence margin.** On the 3-OOD mean (@tbl-main), KD's seed-paired gain over E0 is +3.41 points, with a 90 % t-interval of [2.46, 4.37] that lies wholly above the +1.5 margin (TOST p = 0.991; bootstrap [2.42, 4.48]). H2 is refuted for KD. SBI (+1.91 [0.45, 3.37]) and BAKD (+2.50 [1.50, 3.50]) are positive but cross the margin, so they remain inconclusive; with three or four seeds this means unresolved, not null. The verdicts are unchanged at 8 frames. KD's gain is largest on Celeb-DFv2 (+6.8), smaller on DFDC (+2.4) and DFDCP (+1.1), and comes with no in-domain cost. Its means also exceed the EfficientNet-b0 reference on both H1 sets (84.16 and 74.61), though only descriptively. Adding SBI data to distillation (BAKD) gives nothing over KD alone (77.87 vs 78.78) and costs 0.7 points in-domain.
+
+**H5 and H4: mechanism checks.** SBI can only help if E0 has not already learned the blending cue. Under protocol D1, E0 separates real FF++ validation videos from their SBI versions (both JPEG quality 75) with an AUROC of 0.914, and every seed exceeds 0.85 (lowest 0.891). H5 is confirmed, consistent with SBI's small and inconclusive gain. If KD transfers knowledge, the student should make fewer of the out-of-domain errors that the teacher avoids. That share falls from 22.75–23.63 % per seed for E0 to 19.37–20.95 % for KD, a paired reduction of 2.79 points (one-sided 95 % bounds [−3.51, −2.08]). H4 is refuted for KD and inconclusive for BAKD (−2.28 [−3.10, −1.47]). Because the thresholds are set on test labels, this check is descriptive by design.
+
+**H3: no input trade-off.** DEG removes fine detail, while RES320 upsamples the 256 px crops to 320 px, enlarging the feature maps without new detail. H3 predicted that both would lose out-of-domain AUROC. Neither does: DEG − E0 is +0.04 and RES320 − E0 is +1.50 on 3-OOD (Holm p = 1.0 for both), so H3 is refuted. RES320 does improve FF++ test by 0.81 points (p = 0.018), but at 2.0× the GMACs (0.376 vs 0.185) and 1.5× the single-thread CPU latency (20.3 vs 13.5 ms). Its out-of-domain gain was not a pre-registered test.
+
+**Held-out sets (descriptive).** @tbl-heldout reports seed-paired differences from E0. An audit found that mean frame file size alone separates real from fake with an AUROC of 0.49 on DFD, 0.55 on WildDeepfake and 0.81 on DF40, where 14 of the 20 methods exceed 0.75; DF40 is therefore secondary. On DFD, KD, BAKD and SBI stay within the margin, while DEG loses 3.91 points and RES320 gains 2.20. On WildDeepfake every arm exceeds E0 (67.25), by 2.85 to 5.88 points, but only DEG and RES320 have intervals that exclude zero. On DF40, KD (+9.43), BAKD (+8.46) and DEG (+9.98) gain most, but E0 is below chance (44.60) on the six unflagged methods, so these differences mainly show escape from an E0 failure. The teacher reaches 96.74, 89.19 and 86.27, far above every student. The held-out sets neither overturn nor confirm H1–H5.
+
+| | DFD | WildDF | DF40 † |
+|---|---|---|---|
+| E0 (AUROC) | 87.99 ± 0.77 | 67.25 ± 2.44 | 58.75 ± 3.11 |
+| SBI − E0 | +1.07 [−0.29, 2.44] | +4.88 [−1.03, 10.79] | +5.36 [0.30, 10.43] |
+| KD − E0 | +0.68 [−0.28, 1.65] | +2.85 [−0.60, 6.31] | +9.43 [5.86, 13.01] |
+| BAKD − E0 | +0.56 [−0.64, 1.75] | +3.80 [−0.26, 7.86] | +8.46 [5.80, 11.11] |
+| DEG − E0 | −3.91 [−5.32, −2.49] | +5.88 [1.06, 10.69] | +9.98 [6.06, 13.89] |
+| RES320 − E0 | +2.20 [0.68, 3.72] | +5.03 [0.40, 9.65] | +2.81 [−2.98, 8.59] |
+| Teacher (one model) | 96.74 | 89.19 | 86.27 |
+
+: Held-out sets, video-level AUROC. Differences from E0 in points, paired by seed, with 90 % t-intervals. † Pipeline-confounded (file-size AUROC 0.81); secondary only. {#tbl-heldout}
+
+# Discussion {#sec-discussion}
+
+**One seed was not enough.** The exploratory seed 42 suggested a negative result: every lever within about one point of E0 (3-OOD 78.54), a degradation screen losing 2.45 points, and no distillation arm reducing teacher-correct errors. The confirmatory seeds reverse all three: E0 falls to 75.37, KD gains 3.41 points, DEG is unchanged and KD lowers the H4 rate by 2.79 points. E0's seed spread on Celeb-DFv2 (sd 2.23) is as large as the SBI and BAKD gains, so one high baseline draw can hide them. Seed 42 lies about seven standard deviations above the confirmatory 3-OOD mean, but it was also trained with an earlier code version that we could not verify, so we cannot attribute the gap to seed variance alone. Either way, lever comparisons for small detectors need paired multi-seed designs, and pre-registration kept the reversal visible.
+
+**Distillation helps, but only partly.** KD's AUROC gain and its drop in teacher-correct errors point the same way, but the transfer is small. The teacher's AUROC on the same videos, from a diagnostic run, is 94.9 on Celeb-DFv2, 87.5 on DFDC and 90.9 on DFDCP. Against these values KD closes about 39 %, 16 % and 7 % of the E0–teacher gap, and about one out-of-domain video in five is still one the student gets wrong and the teacher gets right. Adding SBI data with down-weighted distillation (BAKD) does not help. One untested explanation is that we cached the teacher's outputs once on clean frames, the "fixed teacher" setting that @beyer-2022 found weakest; a teacher that sees the student's augmented views is the natural next test. An exploratory check (D5), however, found the teacher unreliable on degraded or mixed FF++ frames, and a 2.5 M-parameter student may also lack the capacity to absorb more.
+
+**Why the other levers do not help.** E0 detects SBI images without having seen any (H5). An exploratory diagnostic (D1, seed 42) suggests that it relies on geometric and resampling inconsistency rather than colour. Geometry-only blends are detected at 0.81 and colour-only blends at 0.57, and whole-image resampling without any boundary still reaches 0.71. FF++ forgeries already carry such traces, so SBI largely repeats a lesson, and its gain is uneven (+4.2 on Celeb-DFv2, −0.7 on DFDCP). SBI's released detector uses a much larger EfficientNet-B4 backbone [@shiohara-2022], so this conclusion is limited to a 2.5 M-parameter model. Removing detail (DEG) or enlarging the input (RES320) does not change out-of-domain AUROC either, and RES320 costs twice the compute. Under a budget of about 0.19 GMACs, distillation, which adds nothing at inference, is the only lever that pays.
+
+**Limitations.** Three or four seeds give little power, so inconclusive verdicts are unresolved, not null. We test one architecture, one training set, one recipe and one teacher. The H1 reference is a published number from a different pipeline [@guo-2024], and the H4 thresholds are set on test labels. DFD is only near-out-of-domain, and DF40 is pipeline-confounded and reuses reals seen during development. The diagnostics D1–D5 and seed 42 come from one seed trained with an earlier code version, and the teacher's out-of-domain AUROC comes from a diagnostic run. These inform interpretation but decide no verdict.
+
+# Conclusion {#sec-conclusion}
+
+Under a pre-registered multi-seed test, distillation from a vision-foundation-model teacher is the one lever that improves a lightweight deepfake detector out of domain (+3.41 AUROC points), although it transfers only part of the teacher's advantage. Self-blending, its combination with distillation, degradation and a larger input give no confirmed gain. We recommend distilling at 224 px and comparing levers with paired multi-seed designs. Natural next steps are a teacher that sees the student's augmented views, and larger students.
+
+# References {.unnumbered}
+
+::: {#refs}
+:::

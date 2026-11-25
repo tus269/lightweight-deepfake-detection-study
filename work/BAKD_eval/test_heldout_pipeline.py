@@ -12,7 +12,7 @@ from PIL import Image
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent/'BAKD_pilot'))
-from bakd_core import auc, even_frames  # noqa: E402
+from bakd_core import auc, even_frames, frame_index  # noqa: E402
 
 SRC = (HERE/'notebook_cells.py').read_text(encoding='utf-8')
 cell = lambda n: SRC.split(f'# %% code {n}\n')[1].split('\n# %% ')[0]
@@ -47,7 +47,7 @@ def make_root():
     # Real layout (seen 2026-11-23): df40_videos/test/<m>.zip holds raw .mp4 only; DF40/<m>.zip holds cropped frames
     # cdf/frames/<video>/<frame>.png + landmarks .npy (+ __MACOSX junk in some zips).
     d40v = root/'df40_videos/test'; d40v.mkdir(parents=True); d40 = root/'DF40'; d40.mkdir()
-    for m in ('simswap', 'one_shot', 'heygen'):
+    for m in ('simswap', 'one_shot', 'heygen', 'mobileswap'):
         with zipfile.ZipFile(d40v/f'{m}.zip', 'w') as z:
             z.writestr(f'{m}/cdf/id0_id1_0000.mp4', b'x')
     for m in ('simswap', 'one_shot_free'):
@@ -62,6 +62,18 @@ def make_root():
     with zipfile.ZipFile(d40/'heygen.zip', 'w') as z:                                    # no cdf domain -> excluded
         z.writestr('heygen/frames/v0/000.png', png(190))
     (d40/'StyleGAN2.zip').write_bytes(open(d40/'heygen.zip', 'rb').read())               # not a swap/reenact method
+    # nested layout seen 2026-11-23 for mobileswap: method zip holds cdf/frames.zip and ff/frames.zip, no images directly
+    inner = io.BytesIO()
+    with zipfile.ZipFile(inner, 'w') as zi:
+        for v in range(2):
+            for f in range(3):
+                zi.writestr(f'frames/mv{v}/{f:03d}.png' if v == 0 else f'frames/mv{v}/img_{"abc"[f]}.png', png(150, 64))
+    ff_inner = io.BytesIO()
+    with zipfile.ZipFile(ff_inner, 'w') as zi:
+        zi.writestr('frames/000_003/000.png', png(150))
+    with zipfile.ZipFile(d40/'mobileswap.zip', 'w') as z:
+        z.writestr('mobileswap/cdf/frames.zip', inner.getvalue())
+        z.writestr('mobileswap/ff/frames.zip', ff_inner.getvalue())
     return root
 
 
@@ -89,7 +101,7 @@ def globals_for(root, mode, run_plan, completed=True):
         return {**{k: x for k in models}, 'GenD_teacher': x}
 
     g = dict(json=json, io=io, np=np, pd=pd, Image=Image, collections=collections, Path=Path, PurePosixPath=PurePosixPath,
-             zipfile=zipfile, shutil=__import__('shutil'), hashlib=hashlib, TRAIN_CODE_SHA='t'*16, STATS_SCRIPTS={'seed_stats.py': 'x'}, STATS_SHA={'seed_stats.py': hashlib.sha256(b'x').hexdigest()}, time=time, torch=torch, gc=__import__('gc'), tqdm=lambda it, **k: it,
+             zipfile=zipfile, shutil=__import__('shutil'), os=__import__('os'), drive_retry=lambda fn, what, tries=4: fn(), hashlib=hashlib, TRAIN_CODE_SHA='t'*16, STATS_SCRIPTS={'seed_stats.py': 'x'}, STATS_SHA={'seed_stats.py': hashlib.sha256(b'x').hexdigest()}, time=time, torch=torch, gc=__import__('gc'), tqdm=lambda it, **k: it,
              ThreadPoolExecutor=concurrent.futures.ThreadPoolExecutor, ROOT=root, WORK=work, LOCAL=local, SEL=SEL,
              MODE=mode, DRY_RUN=mode == 'dryrun', SMOKE=mode == 'dryrun', STAGE_ZIPS=False, free_gb=lambda: 999,
              HELDOUT_CAPS=dict(DFD_videos=4, WildDF_sequences=6, DF40_zips=2, DF40_videos=3) if mode == 'dryrun' else None,
@@ -98,7 +110,7 @@ def globals_for(root, mode, run_plan, completed=True):
                                        Path(p).write_text(json.dumps(v, ensure_ascii=False), encoding='utf-8')),
              copy_atomic=lambda a, b: (Path(b).parent.mkdir(parents=True, exist_ok=True), Path(b).write_bytes(Path(a).read_bytes())),
              file_hash=fh, digest=lambda v: hashlib.sha256(json.dumps(v, sort_keys=True, default=str).encode()).hexdigest(),
-             even_frames=even_frames, auc=auc, RUN_PLAN=run_plan, MODEL_SIZE={}, SCORE=object(), DEVICE='cpu',
+             even_frames=even_frames, frame_index=frame_index, auc=auc, RUN_PLAN=run_plan, MODEL_SIZE={}, SCORE=object(), DEVICE='cpu',
              CFG=dict(eval_batch=4, decode_threads=2), score_batch=score_batch, Deploy=lambda sd: D(),
              model_name=lambda a, s: a if s == 42 else f'{a}#s{s}', run_dir=lambda a, s: runs/f'{a}_{s}',
              train_provenance=lambda c: dict(seed=0), DECODE_TAG='PIL-bilinear-direct', TCFG=dict(weight_sha='w'),
@@ -120,23 +132,23 @@ def run_cells(g, *cells, **overrides):
 def test_dryrun_end_to_end():
     root = make_root()
     g = globals_for(root, 'dryrun', {123: ['E0', 'KD']})
-    run_cells(g, A, B, S, HELDOUT_CAPS=dict(DFD_videos=4, WildDF_sequences=6, DF40_zips=3, DF40_videos=3))
+    run_cells(g, A, B, S, HELDOUT_CAPS=dict(DFD_videos=4, WildDF_sequences=6, DF40_zips=4, DF40_videos=3))
     lock = json.loads((g['WORK']/'heldout_lock.json').read_text(encoding='utf-8'))
     assert set(lock['sets']) == {'DFD', 'WildDF', 'DF40'} and lock['mode'] == 'dryrun'
-    assert set(lock['DF40']['methods']) == {'simswap', 'one_shot'} and 'heygen' in lock['DF40']['excluded'], lock['DF40']
+    assert set(lock['DF40']['methods']) == {'simswap', 'one_shot', 'mobileswap'} and 'heygen' in lock['DF40']['excluded'], lock['DF40']
     inv = json.loads((g['WORK']/'heldout_inventory.json').read_text(encoding='utf-8'))
-    assert [m for m, *_ in inv['DF40_frame_zips_used']] == ['heygen', 'one_shot', 'simswap']
+    assert [m for m, *_ in inv['DF40_frame_zips_used']] == ['heygen', 'mobileswap', 'one_shot', 'simswap']
     rows = json.loads((g['WORK']/'heldout_rows_DF40.json').read_text(encoding='utf-8'))
     assert all('bytes' in r for r in rows) and all(r['member'].endswith('.png') for r in rows)
     assert not any(r['member'].startswith(('ff/', '__MACOSX')) or 'masks' in r['member'] for r in rows if r['label'] == 1)
-    assert {r['archive'] for r in rows if r['label'] == 1} == {'DF40/simswap.zip', 'DF40/one_shot_free.zip'}
+    assert {r['archive'] for r in rows if r['label'] == 1} == {'DF40/simswap.zip', 'DF40/one_shot_free.zip', 'DF40/mobileswap.zip::mobileswap/cdf/frames.zip'}
     res = json.loads((g['WORK']/'heldout/heldout_results.json').read_text(encoding='utf-8'))
-    assert res['results']['DF40']['E0#s123@best'] == 1.0 and set(res['results']['DF40_per_method']) == {'simswap', 'one_shot'}
+    assert res['results']['DF40']['E0#s123@best'] == 1.0 and set(res['results']['DF40_per_method']) == {'simswap', 'one_shot', 'mobileswap'}
     assert 'DF40' in res['trivial_baseline'] and res['per_arm_confirmatory']['E0']['DF40']['n_seeds'] == 1
     # pipeline audit: CDF reals are 40x40, DF40 fakes 64x64 -> DF40 flagged; sizes read for first+last frame per video
     aud = lock['sets']['DF40']['pipeline_audit']
     assert aud['area_sep'] == 1.0 and aud['confound_flag'] and aud['sizes_top5']['0'][0][0] == '40x40', aud
-    assert set(lock['sets']['DF40']['pipeline_audit_per_method']) == {'simswap', 'one_shot'}
+    assert set(lock['sets']['DF40']['pipeline_audit_per_method']) == {'simswap', 'one_shot', 'mobileswap'}
     assert lock['sets']['WildDF']['pipeline_audit']['n_sized'] == lock['sets']['WildDF']['frames']   # tar: every frame
     assert 'DF40' in res['pipeline_confounded'] and 'pipeline_rule' in lock
     sized = [r for r in rows if r.get('wh')]

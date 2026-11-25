@@ -158,7 +158,7 @@ All hypotheses use confirmatory seeds only. "Seed mean" means the mean over conf
 |---|---|
 | DFD | All c23 videos inside `FaceForensics++.zip` (actors = real, DeepFakeDetection = fake), ≤ 32 frames per video. Near-OOD (same FF++ pipeline). A path-level check confirms that no DFD frame is in any train/val/test frame list (it cannot detect identity overlap, which FF++ DFD shares by design with FF++ actors). |
 | WildDeepfake | Every face sequence in `real_test` / `fake_test`, ≤ 32 frames per sequence. The plan expects 806 sequences; the actual count is recorded rather than enforced (`WildDF_matches_806`). |
-| DF40 | Fakes are the `cdf`-domain face crops in `DF40/<m>.zip` for the swap/reenactment methods that have a zip in `df40_videos/test` (`one_shot` → `one_shot_free`). Reals are the Celeb-DFv2 test reals, so DF40 is *near*-held-out. Methods without a `cdf` domain are excluded and listed. Results are given per method and averaged. |
+| DF40 | Fakes are the `cdf`-domain face crops in `DF40/<m>.zip` for the swap/reenactment methods that have a zip in `df40_videos/test` (`one_shot` → `one_shot_free`). Reals are the Celeb-DFv2 test reals, so DF40 is *near*-held-out. Frames are chosen by numeric frame index; for a video whose frame names carry no number, by file name (deterministic). If a method zip holds no images but nested zips (seen for `mobileswap`: `mobileswap/cdf/frames.zip`), the nested zips under a `cdf` folder are extracted once to `/content` and read the same way. Methods without a `cdf` domain are excluded and listed. Results are given per method and averaged. |
 
 **Held-out analysis rule (fixed before scoring; descriptive, not a new hypothesis)**
 - Per set and per lever: arm − E0 AUROC difference paired by confirmatory seed, mean and 90 % t CI in pp (`paired_vs_E0`), read against the same ±1.5 pp margin as H2 (`within_1p5`). Per-seed AUROCs are stored.
@@ -213,7 +213,7 @@ mlflow/                             MLflow store (open locally with `mlflow ui -
 | Held-out inventory + lock (full DFD listing, WildDF tar pass, DF40 listing, header audit) | ~0.5–1 h (once) |
 | Teacher cache | seconds (cache already on Drive) |
 | Training: 3 × (E0 18 + KD 20 + BAKD 30 + SBI 27 + DEG 22 + RES320 30) + (18 + 20 + 30) min | **~8.5 h** |
-| Evaluation of 21 new checkpoints on ~210 k test frames | ~1–1.5 h |
+| Evaluation of 21 new checkpoints + the teacher (the eval-v1 prediction files have no teacher column) on ~188 k test frames | ~1.5–2 h |
 | H5 probe, statistics, descriptive metrics | ~15 min |
 | Held-out scoring (29 checkpoints + teacher; size depends on DF40) | ~2–4 h |
 | **Total** | **~13–16 h on a T4** (≈ 7–9 h on an L4/A100) |

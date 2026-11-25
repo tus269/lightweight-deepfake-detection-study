@@ -151,19 +151,43 @@ def file_hash(path):
             h.update(block)
     return h.hexdigest()
 
+DRIVE_ERRNO = {5, 103, 107, 110, 112}        # EIO, ECONNABORTED, ENOTCONN, ETIMEDOUT, EHOSTDOWN: Drive FUSE dropped
+
+def drive_retry(fn, what, tries=4):
+    """Run fn(); if the Google Drive mount drops (e.g. 'Transport endpoint is not connected'), remount and retry.
+    fn must be idempotent (it is re-run from the start)."""
+    for k in range(tries):
+        try:
+            return fn()
+        except OSError as e:
+            if e.errno not in DRIVE_ERRNO or k == tries - 1:
+                raise
+            print(f'Drive I/O error during {what}: {e} -> remounting Drive, retry {k + 1}/{tries - 1}')
+            time.sleep(15 * (k + 1))
+            try:
+                drive.mount('/content/drive', force_remount=True)
+            except Exception as m:                    # keep retrying; the next attempt reports the real error
+                print('  remount failed:', m)
+
 def atomic_json(path, value):
-    path = Path(path); path.parent.mkdir(parents=True, exist_ok=True)
-    tmp = path.with_suffix(path.suffix + '.tmp')
-    tmp.write_text(json.dumps(value, ensure_ascii=False, indent=2, default=str), encoding='utf-8')
-    os.replace(tmp, path)
+    path = Path(path)
+    def write():
+        path.parent.mkdir(parents=True, exist_ok=True)
+        tmp = path.with_suffix(path.suffix + '.tmp')
+        tmp.write_text(json.dumps(value, ensure_ascii=False, indent=2, default=str), encoding='utf-8')
+        os.replace(tmp, path)
+    drive_retry(write, f'writing {path.name}')
 
 def copy_atomic(src, dst):
-    dst = Path(dst); dst.parent.mkdir(parents=True, exist_ok=True)
-    tmp = dst.with_suffix(dst.suffix + '.tmp')
-    shutil.copyfile(src, tmp)
-    if tmp.stat().st_size != Path(src).stat().st_size:
-        raise IOError(f'Copy is missing bytes: {src}')
-    os.replace(tmp, dst)
+    dst = Path(dst)
+    def copy():
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        tmp = dst.with_suffix(dst.suffix + '.tmp')
+        shutil.copyfile(src, tmp)
+        if tmp.stat().st_size != Path(src).stat().st_size:
+            raise IOError(f'Copy is missing bytes: {src}')
+        os.replace(tmp, dst)
+    drive_retry(copy, f'copying {Path(src).name}')
 
 def free_gb():
     return shutil.disk_usage(LOCAL).free / 1024**3
@@ -398,7 +422,9 @@ elif INV_PATH.is_file():
 # %% code heldout_lock
 LOCK_HELDOUT = True             # the lock is created automatically on the first run, before any training or scoring
 ACCEPT_WILD_COUNT = True        # one-shot run: a WildDF count != 806 is recorded in the lock and the report instead of stopping
-DF40_RULE = 'cdf-domain frames from DF40/<m>.zip for the swap/reenactment methods named in df40_videos/test; real = CelebDFv2 test real'
+DF40_RULE = ('cdf-domain frames from DF40/<m>.zip for the swap/reenactment methods named in df40_videos/test; '
+             'if <m>.zip holds no image files but nested zips, the nested zips under a cdf folder are read instead '
+             '(archive "DF40/<m>.zip::<inner>"); real = CelebDFv2 test real')
 LOCK_PATH = WORK/'heldout_lock.json'
 
 def cap_units(rows, n):
@@ -431,6 +457,49 @@ def audit_pick(rows):
         ms = sorted(ms); pick |= {ms[0], ms[-1]} if AUDIT_FRAMES >= 2 else {ms[0]}
     return pick
 
+def even_frames_ho(rows, k):
+    """even_frames for held-out sets; if some frame names carry no trailing number, frames of that video are
+    ordered by name instead (deterministic) — avoids stopping on an unexpected naming scheme."""
+    bad = set()
+    for r in rows:
+        try:
+            frame_index(r['member'])
+        except ValueError:
+            bad.add(r['video'])
+    if not bad:
+        return even_frames(rows, k)
+    print(f'even_frames_ho: {len(bad)} videos without numeric frame names -> ordered by name')
+    out = even_frames([r for r in rows if r['video'] not in bad], k)
+    by = collections.defaultdict(list)
+    for r in rows:
+        if r['video'] in bad:
+            by[r['video']].append(r)
+    for v in sorted(by):
+        g = sorted(by[v], key=lambda r: r['member']); n = len(g)
+        idx = [0] if n == 1 else sorted({round(i * (n - 1) / (min(k, n) - 1)) for i in range(min(k, n))})
+        out.extend(g[i] for i in idx)
+    return out
+
+def materialize(rel):
+    """Local path of an archive; 'outer.zip::inner.zip' (a zip stored inside a zip) is extracted once to /content."""
+    if '::' not in rel:
+        return ROOT/rel
+    outer, inner = rel.split('::', 1)
+    dst = LOCAL/'nested'/(Path(outer).stem + '__' + inner.replace('/', '_'))
+    drive_retry(lambda: _extract_nested(outer, inner, dst), f'extracting {inner}')
+    return dst
+
+def _extract_nested(outer, inner, dst):
+    with zipfile.ZipFile(ROOT/outer) as z:
+        size = z.getinfo(inner).file_size
+        if not (dst.is_file() and dst.stat().st_size == size):
+            dst.parent.mkdir(parents=True, exist_ok=True); tmp = dst.with_suffix('.tmp')
+            print(f'Extracting nested {inner} ({size/1024**3:.1f} GB) from {outer} ...')
+            with z.open(inner) as src, tmp.open('wb') as out:
+                shutil.copyfileobj(src, out, 16 * 1024**2)
+            assert tmp.stat().st_size == size, f'{outer}::{inner}: incomplete extraction'
+            os.replace(tmp, dst)
+
 def add_sizes_zip(rows):
     """Store 'wh' for the audited frames by reading the first 64 KB of each frame from the zip (no full extraction)."""
     pick = audit_pick(rows)
@@ -439,10 +508,12 @@ def add_sizes_zip(rows):
         if r['member'] in pick and 'wh' not in r:
             by_arc[r['archive']].append(r)
     for arc, rs in by_arc.items():
-        with zipfile.ZipFile(ROOT/arc) as z:
-            for r in rs:
-                with z.open(r['member']) as f:
-                    r['wh'] = head_size(f.read(65536))
+        def read_heads(arc=arc, rs=rs):
+            with zipfile.ZipFile(materialize(arc)) as z:
+                for r in rs:
+                    with z.open(r['member']) as f:
+                        r['wh'] = head_size(f.read(65536))
+        drive_retry(read_heads, f'reading image headers in {arc}')
     return rows
 
 def pipeline_audit(rows):
@@ -470,14 +541,32 @@ def df40_rows():
     rows, layout = [], {}
     methods = df40_methods()
     for method, arc in (methods[:HELDOUT_CAPS['DF40_zips']] if HELDOUT_CAPS else methods):
-        with zipfile.ZipFile(arc) as z:
-            infos = [i for i in z.infolist() if i.filename.lower().endswith(IMG_EXT) and not i.filename.startswith('__MACOSX')]
-        layout[method] = [i.filename for i in infos[:3]]
-        for info in infos:
-            pp = PurePosixPath(info.filename); parts = [x.lower() for x in pp.parts[:-1]]
-            if 'cdf' in parts and not any(('mask' in x or 'landmark' in x) for x in parts):
-                rows.append(dict(member=info.filename, video=f'DF40/{method}/{pp.parent.as_posix()}', label=1, method=method,
-                                 archive=f'DF40/{arc.name}', bytes=info.file_size))
+        def listing(arc=arc):
+            with zipfile.ZipFile(arc) as z:
+                return [i.filename for i in z.infolist() if not i.filename.startswith('__MACOSX')]
+        names = drive_retry(listing, f'listing {arc.name}')
+        sources = [(f'DF40/{arc.name}', '')]                 # (archive id, path prefix of its members inside the method zip)
+        if not any(n.lower().endswith(IMG_EXT) for n in names):
+            nested = [n for n in names if n.lower().endswith('.zip')]
+            # nested layout (e.g. mobileswap/cdf/frames.zip): read only the nested zips that sit under a cdf folder
+            sources = [(f'DF40/{arc.name}::{n}', n + '/') for n in nested
+                       if 'cdf' in [x.lower() for x in PurePosixPath(n).parts[:-1]]]
+            layout[method] = [f'nested: {n}' for n in nested[:3]]
+        for src_id, prefix in sources:
+            with zipfile.ZipFile(materialize(src_id)) as z:
+                infos = [i for i in z.infolist() if i.filename.lower().endswith(IMG_EXT) and not i.filename.startswith('__MACOSX')]
+            if not prefix:
+                layout[method] = [i.filename for i in infos[:3]]
+            elif infos:
+                layout[method] = [prefix + i.filename for i in infos[:3]]
+            else:
+                raise ValueError(f'DF40: nested zip {src_id} has no image frames — not guessing; change the rule and log a deviation')
+            for info in infos:
+                pp = PurePosixPath(prefix + info.filename); parts = [x.lower() for x in pp.parts[:-1]]
+                if 'cdf' in parts and not any(('mask' in x or 'landmark' in x) for x in parts):
+                    rows.append(dict(member=info.filename, video=f'DF40/{method}/{pp.parent.as_posix()}', label=1, method=method,
+                                     archive=src_id, bytes=info.file_size))
+        layout.setdefault(method, [])
     empty = sorted(m for m, names in layout.items() if not names)
     if empty:
         raise ValueError(f'DF40: zip without image frames: {empty} — unexpected layout, not guessing; change the rule and log a deviation')
@@ -489,6 +578,20 @@ def df40_rows():
         rows = [r for m in sorted(layout) for r in cap_units([r for r in rows if r['method'] == m], HELDOUT_CAPS['DF40_videos'])]
     return rows
 
+def stage_any(rel):
+    """Copy an archive to /content if there is room (sequential local reads are faster than random Drive reads); else read from Drive."""
+    if '::' in rel:
+        return materialize(rel)                      # nested zip: extracted once to /content
+    src_p = ROOT/rel; dst = LOCAL/'zips'/src_p.name
+    if not STAGE_ZIPS:
+        return src_p
+    if dst.is_file() and dst.stat().st_size == src_p.stat().st_size:
+        return dst
+    if free_gb() < src_p.stat().st_size / 1024**3 + 8:
+        return src_p
+    copy_atomic(src_p, dst)
+    return dst
+
 def wild_rows():
     """Each folder in a test archive is one face sequence (not a source video); only tar headers are read."""
     import tarfile
@@ -496,13 +599,27 @@ def wild_rows():
     for lab, g in ((0, 'real_test'), (1, 'fake_test')):
         arcs = sorted((ROOT/'WildDeepfake/deepfake_in_the_wild'/g).glob('*.tar.gz'))
         for arc in (arcs[:1] if HELDOUT_CAPS else arcs):        # dry run: one archive per class
-            with tarfile.open(arc, 'r|*') as tar:
-                for t in tar:
-                    pp = PurePosixPath(t.name)
-                    if t.isfile() and pp.suffix.lower() in IMG_EXT and len(pp.parts) >= 2:
-                        rows.append(dict(member=f'{g}/{arc.name}::{t.name}', video=f'{g}/{arc.name}/{pp.parent.as_posix()}',
-                                         label=lab, method='WildDF', archive=f'WildDeepfake/deepfake_in_the_wild/{g}/{arc.name}',
-                                         bytes=t.size, wh=head_size(tar.extractfile(t).read(65536))))
+            rel = f'WildDeepfake/deepfake_in_the_wild/{g}/{arc.name}'
+            cache = WORK/'lock_scan'/f'wild_{g}_{arc.name}.json'  # listing cache (frame names/sizes only, no scores)
+            size = drive_retry(lambda: arc.stat().st_size, f'stat {arc.name}')
+            if cache.is_file():
+                c = json.loads(cache.read_text(encoding='utf-8'))
+                if c.get('v') == 1 and c.get('size') == size:
+                    rows += c['rows']; continue
+            def scan(arc=arc, g=g, lab=lab, rel=rel):
+                local, part = stage_any(rel), []
+                with tarfile.open(local, 'r|*') as tar:
+                    for t in tar:
+                        pp = PurePosixPath(t.name)
+                        if t.isfile() and pp.suffix.lower() in IMG_EXT and len(pp.parts) >= 2:
+                            part.append(dict(member=f'{g}/{arc.name}::{t.name}', video=f'{g}/{arc.name}/{pp.parent.as_posix()}',
+                                             label=lab, method='WildDF', archive=rel,
+                                             bytes=t.size, wh=head_size(tar.extractfile(t).read(65536))))
+                if local != ROOT/rel:
+                    local.unlink(missing_ok=True)
+                return part
+            part = drive_retry(scan, f'scanning {arc.name}')
+            atomic_json(cache, dict(v=1, size=size, rows=part)); rows += part
     return rows
 
 if DRY_RUN and LOCK_PATH.is_file() and 'pipeline_rule' not in json.loads(LOCK_PATH.read_text(encoding='utf-8')):
@@ -531,7 +648,7 @@ if LOCK_HELDOUT and not LOCK_PATH.is_file():
     with zipfile.ZipFile(ARCHIVES['CelebDFv2']) as z:
         cdf_real = [dict(r, archive='rgb/Celeb-DF-v2.zip', bytes=z.getinfo(r['member']).file_size)
                     for r in SEL['CelebDFv2'] if r['label'] == 0]
-    sets['DF40'] = even_frames(df40_rows(), 32) + cdf_real            # SEL already has <=32 frames/video
+    sets['DF40'] = even_frames_ho(df40_rows(), 32) + cdf_real            # SEL already has <=32 frames/video
     for k in ('DFD', 'DF40'):
         add_sizes_zip(sets[k])
     lock = dict(created=time.strftime('%Y-%m-%dT%H:%M:%S%z'), inventory_sha256=file_hash(INV_PATH), mode=MODE, caps=HELDOUT_CAPS,
@@ -1200,18 +1317,6 @@ RES_DIR = WORK/'results'
 CONFIRM_SEEDS = {a: [s for s in RUN_PLAN if s != 42 and a in RUN_PLAN[s]] for a in dict.fromkeys(
     a for s in RUN_PLAN if s != 42 for a in RUN_PLAN[s])}           # derived from RUN_PLAN (single source of truth)
 
-def stage_any(rel):
-    """Copy an archive to /content if there is room (sequential local reads are faster than random Drive reads); else read from Drive."""
-    src_p = ROOT/rel; dst = LOCAL/'zips'/src_p.name
-    if not STAGE_ZIPS:
-        return src_p
-    if dst.is_file() and dst.stat().st_size == src_p.stat().st_size:
-        return dst
-    if free_gb() < src_p.stat().st_size / 1024**3 + 8:
-        return src_p
-    copy_atomic(src_p, dst)
-    return dst
-
 def tar_decoded(arc_path, rows, sizes):
     """Walk a tar once and decode exactly the members in rows; yields (i, {size: image})."""
     import tarfile
@@ -1279,7 +1384,7 @@ elif HELDOUT_GO:
         for i, r in enumerate(rows):
             by_arc[r['archive']].append(i)
         for arc, idxs in sorted(by_arc.items()):
-            part = HO_DIR/'parts'/f"{name}__{arc.replace('/', '_')}.npz"
+            part = HO_DIR/'parts'/f"{name}__{arc.replace('::', '__').replace('/', '_')}.npz"
             if part.is_file():                                # resume per archive after a lost session
                 with np.load(part) as zp:
                     assert str(zp['lock_sha']) == lock_sha, f'{part.name}: belongs to another lock'

@@ -2,7 +2,7 @@
 title: "Addendum 2 — seed 42 retrained with the confirmatory code (exploratory)"
 type: plan-addendum
 created: 2026-11-26
-status: frozen before any run
+status: withdrawn before any run (author decision 2026-11-29: no further experiments)
 parent: input/ideas/lightweight-negative-analysis-plan.md
 ---
 

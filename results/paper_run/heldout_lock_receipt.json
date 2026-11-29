@@ -1,0 +1,10 @@
+{
+  "lock_sha": "5809dd74d1b485b8ac8994838eddc932b523823d69166843e410cc43446efd6b",
+  "created": "2026-11-23T11:56:04+0000",
+  "mode": "full",
+  "train_code_sha": "a8a43503f700ca32ce804651b9166df3e993e689a65ed879300bc6a2526b97ee",
+  "stats_sha": {
+    "seed_stats.py": "53f8eeb004da20c89a097beaae52aa085ba1e660f91605f9dae42b386f084328",
+    "h4h5_stats.py": "2e34c3d509a6be1737ddd845c38fe556c57c780bd48cb045b6ea91db1440eb4c"
+  }
+}

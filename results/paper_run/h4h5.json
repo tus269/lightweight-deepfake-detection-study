@@ -1,0 +1,125 @@
+{
+ "H4": {
+  "rates_pp": {
+   "E0#s123": 23.245863350712625,
+   "E0#s456": 23.631315386721678,
+   "E0#s789": 22.970607988628956,
+   "E0#s2026": 22.75414339634523,
+   "KD#s123": 20.952439989137236,
+   "KD#s456": 20.374796955727493,
+   "KD#s789": 20.729463783199037,
+   "KD#s2026": 19.373770770395932,
+   "BAKD#s123": 21.889734590422666,
+   "BAKD#s456": 20.615308483919232,
+   "BAKD#s789": 20.45451239012838,
+   "BAKD#s2026": 20.507106057564773
+  },
+  "per_arm": {
+   "KD": {
+    "seeds": [
+     123,
+     456,
+     789,
+     2026
+    ],
+    "delta_pp": [
+     -2.293423361575389,
+     -3.256518430994184,
+     -2.2411442054299187,
+     -3.380372625949299
+    ],
+    "mean": -2.7928646559871977,
+    "lower95": -3.509893436322227,
+    "upper95": -2.075835875652168,
+    "verdict": "refuted",
+    "provisional_verdict": "refuted"
+   },
+   "BAKD": {
+    "seeds": [
+     123,
+     456,
+     789,
+     2026
+    ],
+    "delta_pp": [
+     -1.356128760289959,
+     -3.016006902802445,
+     -2.516095598500577,
+     -2.2470373387804585
+    ],
+    "mean": -2.28381715009336,
+    "lower95": -3.102439735743853,
+    "upper95": -1.4651945644428668,
+    "verdict": "inconclusive",
+    "provisional_verdict": "inconclusive"
+   }
+  },
+  "provenance_problems": [],
+  "secondary_not_preregistered": {
+   "E0#s123": {
+    "p_student_wrong_given_teacher_right": 27.865410882596475,
+    "excess_over_independence": -2.768596438039708
+   },
+   "E0#s456": {
+    "p_student_wrong_given_teacher_right": 28.260123787677756,
+    "excess_over_independence": -3.1124610783241864
+   },
+   "E0#s789": {
+    "p_student_wrong_given_teacher_right": 27.483763110946096,
+    "excess_over_independence": -3.105239708370814
+   },
+   "E0#s2026": {
+    "p_student_wrong_given_teacher_right": 27.23525677071777,
+    "excess_over_independence": -2.819647863098998
+   },
+   "KD#s123": {
+    "p_student_wrong_given_teacher_right": 25.145241398665956,
+    "excess_over_independence": -2.965149127419419
+   },
+   "KD#s456": {
+    "p_student_wrong_given_teacher_right": 24.44833206882033,
+    "excess_over_independence": -3.008282630205153
+   },
+   "KD#s789": {
+    "p_student_wrong_given_teacher_right": 24.878946883047803,
+    "excess_over_independence": -3.932029411902409
+   },
+   "KD#s2026": {
+    "p_student_wrong_given_teacher_right": 23.301018781032024,
+    "excess_over_independence": -3.6817541983492306
+   },
+   "BAKD#s123": {
+    "p_student_wrong_given_teacher_right": 26.221278983391045,
+    "excess_over_independence": -3.5820821358775063
+   },
+   "BAKD#s456": {
+    "p_student_wrong_given_teacher_right": 24.697309195506694,
+    "excess_over_independence": -3.416668315240995
+   },
+   "BAKD#s789": {
+    "p_student_wrong_given_teacher_right": 24.532365401554625,
+    "excess_over_independence": -3.4325555435863193
+   },
+   "BAKD#s2026": {
+    "p_student_wrong_given_teacher_right": 24.614316124614433,
+    "excess_over_independence": -3.42180344559608
+   }
+  },
+  "note": "rate averaged over CelebDFv2/DFDC/DFDCP with equal weight; EER thresholds set on test labels (descriptive)",
+  "verdict": "refuted",
+  "analysis_status": "confirmatory"
+ },
+ "H5": {
+  "per_seed": {
+   "123": 0.8908163265306122,
+   "456": 0.9440816326530612,
+   "789": 0.9074489795918367,
+   "2026": 0.9144897959183673
+  },
+  "mean": 0.9142091836734694,
+  "threshold": 0.85,
+  "verdict": "confirmed",
+  "provisional_verdict": "confirmed",
+  "seeds_missing": []
+ }
+}

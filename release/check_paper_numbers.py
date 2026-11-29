@@ -5,7 +5,8 @@ Runs on CPU in seconds, needs only numpy, pandas and scipy:   python analysis/ch
 
 1. The held-out lock file and every result file listed in MANIFEST.json match their recorded SHA-256.
 2. Table II (3-OOD video AUROC, mean ± sd over confirmatory seeds) and the seed-paired differences from E0 with
-   90 % t-intervals (Table I, H2/H3) are recomputed from results/paper_run/video_auroc_per_checkpoint.csv.
+   90 % t-intervals (Table I, H2/H3) are recomputed from the unrounded per-checkpoint scores in
+   results/paper_run/seed_stats.json; the 3-decimal CSV must agree with them to 0.001.
 3. The exploratory addendum differences (Table III) are read from results/addendum/addendum_results.json.
 """
 import hashlib, json, re, sys
@@ -44,7 +45,11 @@ for key, info in manifest.items():
 check(checked > 0 and bad == 0, f'{checked} result files match MANIFEST.json ({bad} mismatches)')
 
 print('2. Table II and paired differences (confirmatory seeds, best-validation checkpoint, 32 frames)')
-v = pd.read_csv(PAPER/'video_auroc_per_checkpoint.csv').set_index('model')['ood3']
+run = json.loads((PAPER/'seed_stats.json').read_text(encoding='utf-8'))['per_run']['video32']
+csv = pd.read_csv(PAPER/'video_auroc_per_checkpoint.csv').set_index('model')['ood3']
+v = {f'{k.split("|")[0]}#s{k.split("|")[1]}@best': x['3-OOD'] for k, x in run.items()
+     if k.endswith('|best') and x['status'] == 'confirmatory'}
+check(all(abs(csv[m] - v[m]) < 0.001 for m in v), f'video_auroc_per_checkpoint.csv agrees with seed_stats.json for {len(v)} checkpoints')
 SEEDS = {'E0': (123, 456, 789, 2026), 'KD': (123, 456, 789, 2026), 'BAKD': (123, 456, 789, 2026),
          'SBI': (123, 456, 789), 'DEG': (123, 456, 789), 'RES320': (123, 456, 789)}
 per = {a: np.array([v[f'{a}#s{s}@best'] for s in ss]) for a, ss in SEEDS.items()}

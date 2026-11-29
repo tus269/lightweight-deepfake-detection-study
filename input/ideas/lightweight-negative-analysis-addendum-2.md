@@ -2,7 +2,7 @@
 title: "Addendum 2 — seed 42 retrained with the confirmatory code (exploratory)"
 type: plan-addendum
 created: 2026-11-26
-status: withdrawn before any run (author decision 2026-11-29: no further experiments)
+status: reinstated 2026-11-29, still before any run (withdrawn earlier the same day, commit b257159; reinstated when the author chose ICIP 2027 as the target and agreed to run it)
 parent: input/ideas/lightweight-negative-analysis-plan.md
 ---
 

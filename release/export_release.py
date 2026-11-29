@@ -28,7 +28,8 @@ MAP = [
     ('input/ideas/lightweight-negative-analysis-addendum-1.md', 'preregistration/lightweight-negative-analysis-addendum-1.md'),
     ('output/prereg_archive/', 'preregistration/archive/'),
     ('output/data-analysis/', 'analysis/'),
-    ('work/BAKD_addendum/results/', 'results/'),
+    ('work/BAKD_addendum/results/', 'results/addendum/'),
+    ('work/BAKD_eval/paper_results/', 'results/paper_run/'),
     ('work/BAKD_eval/', 'notebooks/BAKD_eval/'),
     ('work/BAKD_addendum/', 'notebooks/BAKD_addendum/'),
     ('work/BAKD_diag/', 'notebooks/BAKD_diag/'),
@@ -37,7 +38,8 @@ MAP = [
 SKIP = {'work/BAKD_eval/patch_debug_cell.py'}            # one-off debugging helper, not part of the pipeline
 TEMPLATES = {'README.md': 'README.md', 'LICENSE': 'LICENSE', 'LICENSE-CC-BY-4.0.md': 'LICENSE-CC-BY-4.0.md',
              'CITATION.cff': 'CITATION.cff', 'requirements.txt': 'requirements.txt', 'gitignore.txt': '.gitignore',
-             'gitattributes.txt': '.gitattributes'}
+             'gitattributes.txt': '.gitattributes',
+             'results_README.md': 'results/README.md', 'check_paper_numbers.py': 'analysis/check_paper_numbers.py'}
 BUILDERS = {'notebooks/BAKD_eval/build_notebook.py', 'notebooks/BAKD_addendum/build_addendum.py'}
 GUIDES = ('.md',)                                        # notebook guides: update paths in prose (not hashed)
 

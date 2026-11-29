@@ -1,0 +1,584 @@
+{
+  "created": "2026-11-23T11:56:04+0000",
+  "inventory_sha256": "a3e75f623c1a4686ccad93c2944e45d4fdd1de0ab4a61d095424eec45f5f39a4",
+  "mode": "full",
+  "caps": null,
+  "DF40": {
+    "rule": "cdf-domain frames from DF40/<m>.zip for the swap/reenactment methods named in df40_videos/test; if <m>.zip holds no image files but nested zips, the nested zips under a cdf folder are read instead (archive \"DF40/<m>.zip::<inner>\"); real = CelebDFv2 test real",
+    "methods": [
+      "MRAA",
+      "blendface",
+      "danet",
+      "facedancer",
+      "faceswap",
+      "facevid2vid",
+      "fomm",
+      "fsgan",
+      "hyperreenact",
+      "inswap",
+      "lia",
+      "mcnet",
+      "mobileswap",
+      "one_shot",
+      "pirender",
+      "sadtalker",
+      "simswap",
+      "tpsm",
+      "uniface",
+      "wav2lip"
+    ],
+    "excluded": {
+      "deepfacelab": "no frames under a cdf folder (e.g. deepfacelab/fake/frames/0000_0001/000.png, deepfacelab/fake/frames/0000_0001/009.png)",
+      "heygen": "no frames under a cdf folder (e.g. heygen_new/fake/frames/0/000.png, heygen_new/fake/frames/0/021.png)"
+    }
+  },
+  "WildDF_sequences": 806,
+  "WildDF_matches_806": true,
+  "sets": {
+    "DFD": {
+      "rows_file": "heldout_rows_DFD.json",
+      "sha256": "352825fa3019a3355e26b3921528ad333f4a533c286fdfe1ffaf602e915268b1",
+      "frames": 102541,
+      "units": 3429,
+      "real_units": 363,
+      "fake_units": 3066,
+      "frame_bytes_median": {
+        "0": 78033.0,
+        "1": 77105.0
+      },
+      "pipeline_audit": {
+        "bytes_auc": 0.48759342221359653,
+        "bytes_sep": 0.5124065777864035,
+        "area_auc": 0.5,
+        "area_sep": 0.5,
+        "sizes_top5": {
+          "0": [
+            [
+              "256x256",
+              726
+            ]
+          ],
+          "1": [
+            [
+              "256x256",
+              6126
+            ]
+          ]
+        },
+        "n_sized": 6852,
+        "confound_flag": false
+      }
+    },
+    "WildDF": {
+      "rows_file": "heldout_rows_WildDF.json",
+      "sha256": "0a0c2c77a227d7d31ba4e9a4a16f498dda4f241ce095b1a3e61c2ac7c4a18358",
+      "frames": 25792,
+      "units": 806,
+      "real_units": 396,
+      "fake_units": 410,
+      "frame_bytes_median": {
+        "0": 56909.0,
+        "1": 58978.0
+      },
+      "pipeline_audit": {
+        "bytes_auc": 0.5451219512195122,
+        "bytes_sep": 0.5451219512195122,
+        "area_auc": 0.5,
+        "area_sep": 0.5,
+        "sizes_top5": {
+          "0": [
+            [
+              "224x224",
+              12672
+            ]
+          ],
+          "1": [
+            [
+              "224x224",
+              13120
+            ]
+          ]
+        },
+        "n_sized": 25792,
+        "confound_flag": false
+      }
+    },
+    "DF40": {
+      "rows_file": "heldout_rows_DF40.json",
+      "sha256": "deb3c07d917024eeb6de654264b497f0a982a9d181538bc2953071482c0ed238",
+      "frames": 402280,
+      "units": 12817,
+      "real_units": 178,
+      "fake_units": 12639,
+      "frame_bytes_median": {
+        "0": 60172.0,
+        "1": 73302.0
+      },
+      "pipeline_audit": {
+        "bytes_auc": 0.813253697535095,
+        "bytes_sep": 0.813253697535095,
+        "area_auc": 0.5,
+        "area_sep": 0.5,
+        "sizes_top5": {
+          "0": [
+            [
+              "256x256",
+              356
+            ]
+          ],
+          "1": [
+            [
+              "256x256",
+              26769
+            ]
+          ]
+        },
+        "n_sized": 27125,
+        "confound_flag": true
+      },
+      "pipeline_audit_per_method": {
+        "MRAA": {
+          "bytes_auc": 0.7708055608455533,
+          "bytes_sep": 0.7708055608455533,
+          "area_auc": 0.5,
+          "area_sep": 0.5,
+          "sizes_top5": {
+            "0": [
+              [
+                "256x256",
+                356
+              ]
+            ],
+            "1": [
+              [
+                "256x256",
+                1422
+              ]
+            ]
+          },
+          "n_sized": 1778,
+          "confound_flag": true
+        },
+        "blendface": {
+          "bytes_auc": 0.9133163623595506,
+          "bytes_sep": 0.9133163623595506,
+          "area_auc": 0.5,
+          "area_sep": 0.5,
+          "sizes_top5": {
+            "0": [
+              [
+                "256x256",
+                356
+              ]
+            ],
+            "1": [
+              [
+                "256x256",
+                1279
+              ]
+            ]
+          },
+          "n_sized": 1635,
+          "confound_flag": true
+        },
+        "danet": {
+          "bytes_auc": 0.643940051751385,
+          "bytes_sep": 0.643940051751385,
+          "area_auc": 0.5,
+          "area_sep": 0.5,
+          "sizes_top5": {
+            "0": [
+              [
+                "256x256",
+                356
+              ]
+            ],
+            "1": [
+              [
+                "256x256",
+                1364
+              ]
+            ]
+          },
+          "n_sized": 1720,
+          "confound_flag": false
+        },
+        "facedancer": {
+          "bytes_auc": 0.8906921903176583,
+          "bytes_sep": 0.8906921903176583,
+          "area_auc": 0.5,
+          "area_sep": 0.5,
+          "sizes_top5": {
+            "0": [
+              [
+                "256x256",
+                356
+              ]
+            ],
+            "1": [
+              [
+                "256x256",
+                1408
+              ]
+            ]
+          },
+          "n_sized": 1764,
+          "confound_flag": true
+        },
+        "faceswap": {
+          "bytes_auc": 0.8889810029456899,
+          "bytes_sep": 0.8889810029456899,
+          "area_auc": 0.5,
+          "area_sep": 0.5,
+          "sizes_top5": {
+            "0": [
+              [
+                "256x256",
+                356
+              ]
+            ],
+            "1": [
+              [
+                "256x256",
+                1270
+              ]
+            ]
+          },
+          "n_sized": 1626,
+          "confound_flag": true
+        },
+        "facevid2vid": {
+          "bytes_auc": 0.678108408445487,
+          "bytes_sep": 0.678108408445487,
+          "area_auc": 0.5,
+          "area_sep": 0.5,
+          "sizes_top5": {
+            "0": [
+              [
+                "256x256",
+                356
+              ]
+            ],
+            "1": [
+              [
+                "256x256",
+                1410
+              ]
+            ]
+          },
+          "n_sized": 1766,
+          "confound_flag": false
+        },
+        "fomm": {
+          "bytes_auc": 0.6279717972318218,
+          "bytes_sep": 0.6279717972318218,
+          "area_auc": 0.5,
+          "area_sep": 0.5,
+          "sizes_top5": {
+            "0": [
+              [
+                "256x256",
+                356
+              ]
+            ],
+            "1": [
+              [
+                "256x256",
+                1433
+              ]
+            ]
+          },
+          "n_sized": 1789,
+          "confound_flag": false
+        },
+        "fsgan": {
+          "bytes_auc": 0.8866463592587187,
+          "bytes_sep": 0.8866463592587187,
+          "area_auc": 0.5,
+          "area_sep": 0.5,
+          "sizes_top5": {
+            "0": [
+              [
+                "256x256",
+                356
+              ]
+            ],
+            "1": [
+              [
+                "256x256",
+                1323
+              ]
+            ]
+          },
+          "n_sized": 1679,
+          "confound_flag": true
+        },
+        "hyperreenact": {
+          "bytes_auc": 0.8897614331539554,
+          "bytes_sep": 0.8897614331539554,
+          "area_auc": 0.5,
+          "area_sep": 0.5,
+          "sizes_top5": {
+            "0": [
+              [
+                "256x256",
+                356
+              ]
+            ],
+            "1": [
+              [
+                "256x256",
+                1307
+              ]
+            ]
+          },
+          "n_sized": 1663,
+          "confound_flag": true
+        },
+        "inswap": {
+          "bytes_auc": 0.9214278142887428,
+          "bytes_sep": 0.9214278142887428,
+          "area_auc": 0.5,
+          "area_sep": 0.5,
+          "sizes_top5": {
+            "0": [
+              [
+                "256x256",
+                356
+              ]
+            ],
+            "1": [
+              [
+                "256x256",
+                939
+              ]
+            ]
+          },
+          "n_sized": 1295,
+          "confound_flag": true
+        },
+        "lia": {
+          "bytes_auc": 0.908920930879744,
+          "bytes_sep": 0.908920930879744,
+          "area_auc": 0.5,
+          "area_sep": 0.5,
+          "sizes_top5": {
+            "0": [
+              [
+                "256x256",
+                356
+              ]
+            ],
+            "1": [
+              [
+                "256x256",
+                1388
+              ]
+            ]
+          },
+          "n_sized": 1744,
+          "confound_flag": true
+        },
+        "mcnet": {
+          "bytes_auc": 0.6396332250837921,
+          "bytes_sep": 0.6396332250837921,
+          "area_auc": 0.5,
+          "area_sep": 0.5,
+          "sizes_top5": {
+            "0": [
+              [
+                "256x256",
+                356
+              ]
+            ],
+            "1": [
+              [
+                "256x256",
+                1362
+              ]
+            ]
+          },
+          "n_sized": 1718,
+          "confound_flag": false
+        },
+        "mobileswap": {
+          "bytes_auc": 0.8756195650256645,
+          "bytes_sep": 0.8756195650256645,
+          "area_auc": 0.5,
+          "area_sep": 0.5,
+          "sizes_top5": {
+            "0": [
+              [
+                "256x256",
+                356
+              ]
+            ],
+            "1": [
+              [
+                "256x256",
+                1273
+              ]
+            ]
+          },
+          "n_sized": 1629,
+          "confound_flag": true
+        },
+        "one_shot": {
+          "bytes_auc": 0.5886459545351926,
+          "bytes_sep": 0.5886459545351926,
+          "area_auc": 0.5,
+          "area_sep": 0.5,
+          "sizes_top5": {
+            "0": [
+              [
+                "256x256",
+                356
+              ]
+            ],
+            "1": [
+              [
+                "256x256",
+                1460
+              ]
+            ]
+          },
+          "n_sized": 1816,
+          "confound_flag": false
+        },
+        "pirender": {
+          "bytes_auc": 0.7285969189456576,
+          "bytes_sep": 0.7285969189456576,
+          "area_auc": 0.5,
+          "area_sep": 0.5,
+          "sizes_top5": {
+            "0": [
+              [
+                "256x256",
+                356
+              ]
+            ],
+            "1": [
+              [
+                "256x256",
+                1378
+              ]
+            ]
+          },
+          "n_sized": 1734,
+          "confound_flag": false
+        },
+        "sadtalker": {
+          "bytes_auc": 0.8170582226762002,
+          "bytes_sep": 0.8170582226762002,
+          "area_auc": 0.5,
+          "area_sep": 0.5,
+          "sizes_top5": {
+            "0": [
+              [
+                "256x256",
+                356
+              ]
+            ],
+            "1": [
+              [
+                "256x256",
+                1320
+              ]
+            ]
+          },
+          "n_sized": 1676,
+          "confound_flag": true
+        },
+        "simswap": {
+          "bytes_auc": 0.9266157163140458,
+          "bytes_sep": 0.9266157163140458,
+          "area_auc": 0.5,
+          "area_sep": 0.5,
+          "sizes_top5": {
+            "0": [
+              [
+                "256x256",
+                356
+              ]
+            ],
+            "1": [
+              [
+                "256x256",
+                1407
+              ]
+            ]
+          },
+          "n_sized": 1763,
+          "confound_flag": true
+        },
+        "tpsm": {
+          "bytes_auc": 0.8436517722244412,
+          "bytes_sep": 0.8436517722244412,
+          "area_auc": 0.5,
+          "area_sep": 0.5,
+          "sizes_top5": {
+            "0": [
+              [
+                "256x256",
+                356
+              ]
+            ],
+            "1": [
+              [
+                "256x256",
+                1443
+              ]
+            ]
+          },
+          "n_sized": 1799,
+          "confound_flag": true
+        },
+        "uniface": {
+          "bytes_auc": 0.9516638546864343,
+          "bytes_sep": 0.9516638546864343,
+          "area_auc": 0.5,
+          "area_sep": 0.5,
+          "sizes_top5": {
+            "0": [
+              [
+                "256x256",
+                356
+              ]
+            ],
+            "1": [
+              [
+                "256x256",
+                1252
+              ]
+            ]
+          },
+          "n_sized": 1608,
+          "confound_flag": true
+        },
+        "wav2lip": {
+          "bytes_auc": 0.916801633093768,
+          "bytes_sep": 0.916801633093768,
+          "area_auc": 0.5,
+          "area_sep": 0.5,
+          "sizes_top5": {
+            "0": [
+              [
+                "256x256",
+                356
+              ]
+            ],
+            "1": [
+              [
+                "256x256",
+                1331
+              ]
+            ]
+          },
+          "n_sized": 1687,
+          "confound_flag": true
+        }
+      }
+    }
+  },
+  "pipeline_rule": "separability = max(AUC,1-AUC) of video-mean frame bytes or image area (w*h, header of first+last frame per video); set flagged pipeline-confounded if either >= 0.75; flagged sets are reported as secondary, not as clean held-out evidence"
+}

@@ -52,13 +52,38 @@ notebooks/              one folder per Colab notebook; names match the Google Dr
   BAKD_addendum/        addendum 1: 27 exploratory control runs after review
   BAKD_diag/            exploratory diagnostics (D1–D5)
   BAKD_pilot/           pilot notebook and the shared core (bakd_core.py)
-analysis/               statistics scripts (seed_stats, h4h5_stats, addendum_stats) and their tests
-results/                addendum_results.json (all addendum analyses)
+analysis/               statistics scripts (seed_stats, h4h5_stats, addendum_stats), their tests, check_paper_numbers.py
+results/                the files the paper's tables and figures come from (see results/README.md)
+  paper_run/            confirmatory run: per-checkpoint AUROC, H1–H5 statistics, held-out results and lock
+  addendum/             addendum_results.json (all addendum analyses)
 ```
 
 Every notebook is **generated** by the `build_*.py` script next to it from plain-Python cell sources (`*_cells.py`); edit those, never the `.ipynb`. The statistics scripts in `analysis/` are embedded into the notebooks at build time.
 
+## Where the code is
+
+The training and evaluation code lives in the notebook cell sources, not in an importable package: it is hashed (`TRAIN_CODE_SHA a8a43503…`) and tied to the pre-registration, so it is kept exactly as it ran.
+
+| What | Where |
+|---|---|
+| SBI generation, KD loss and gate, LR schedule, AUROC/EER helpers | [`notebooks/BAKD_pilot/bakd_core.py`](notebooks/BAKD_pilot/bakd_core.py) |
+| data selection and frame splits, teacher caching, held-out lock | [`notebooks/BAKD_eval/notebook_cells.py`](notebooks/BAKD_eval/notebook_cells.py), cells `data`, `heldout_lock`, `teacher` |
+| student and deploy model, augmentation, DEG, training loop | same file, cell `student` (`Student`, `Deploy`, `gpu_view`, `degrade_cpu`, `train_arm`) |
+| evaluation, H5 probe, held-out scoring, verdicts | same file, cells `eval`, `h5_probe`, `heldout_score`, `verdict` |
+| H1–H5 statistics | [`analysis/seed_stats.py`](analysis/seed_stats.py), [`analysis/h4h5_stats.py`](analysis/h4h5_stats.py) |
+| addendum arms (KD-logit, KD-feat, KD-nogate, LS, EfficientNet-b0) | [`notebooks/BAKD_addendum/build_addendum.py`](notebooks/BAKD_addendum/build_addendum.py) |
+
 ## Reproducing
+
+**Compute.** A run takes roughly 20–55 minutes on a T4: the 21 confirmatory runs took about 10 GPU-hours, the 27 addendum runs about 13–14. Everything except the Colab notebooks runs on a laptop CPU.
+
+**Check the paper's numbers without training.** The result files are in [`results/`](results/):
+
+```bash
+python analysis/check_paper_numbers.py
+```
+
+This verifies the file hashes and recomputes Table II, the seed-paired differences with their 90 % intervals and the main addendum differences from the released files.
 
 **Environment.** The runs used Google Colab with one NVIDIA T4, Python 3.13, PyTorch 2.14.1, timm 1.0.31 and transformers 4.56.2 (fp16). `requirements.txt` lists the packages for running the notebooks, statistics and figures outside Colab.
 
@@ -78,7 +103,12 @@ Every notebook is **generated** by the `build_*.py` script next to it from plain
    python analysis/test_h4h5_stats.py
    python analysis/test_addendum_stats.py
    ```
-5. Build the paper (Quarto ≥ 1.4 with a LuaLaTeX distribution that has IEEEtran and natbib):
+5. Redraw the figures (the values are the ones in `results/paper_run/`):
+   ```bash
+   python paper/figures/gen_fig_forest.py
+   python paper/figures/gen_fig_pipeline.py
+   ```
+6. Build the paper (Quarto ≥ 1.4 with a LuaLaTeX distribution that has IEEEtran and natbib):
    ```bash
    cd paper && quarto render main.qmd --to pdf
    ```
@@ -100,6 +130,10 @@ cd preregistration/archive && sha256sum -c SHA256SUMS.txt
 ```
 
 Paths quoted inside the frozen sources refer to the original working layout: `input/ideas/` is now `preregistration/`, `output/data-analysis/` is now `analysis/`, and `work/` is now `notebooks/`.
+
+## Acknowledgements
+
+The experiments build on the [GenD](https://github.com/yermandy/GenD) CLIP detector (the teacher), the self-blended-images method of [Shiohara & Yamasaki](https://github.com/mapooon/SelfBlendedImages) (our SBI is a re-implementation, not their code), the data preparation conventions of [DeepfakeBench](https://github.com/SCLBD/DeepfakeBench), [timm](https://github.com/huggingface/pytorch-image-models) (MobileNetV4-Conv-Small and EfficientNet-b0 weights) and the FF++, Celeb-DF, DFDC, DFD, WildDeepfake and DF40 datasets. Please cite them when you use this work.
 
 ## Citation
 

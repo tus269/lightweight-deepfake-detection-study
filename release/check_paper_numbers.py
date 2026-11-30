@@ -87,14 +87,21 @@ for name, want in {'KD - E0': (0.39, -3.22, 3.99), 'EffB0-KD - EffB0': (4.46, 1.
     got = (round(k['mean'], 2), round(k['ci90'][0], 2), round(k['ci90'][1], 2))
     check(got == want, f'UADFV {name} {got[0]:+.2f} [{got[1]:.2f}, {got[2]:.2f}]   (paper {want[0]:+.2f} [{want[1]:.2f}, {want[2]:.2f}])')
 check(round(fr['teacher_auc'], 2) == 99.17 and round(fr['mean_auc']['E0'], 2) == 89.94, 'UADFV teacher 99.17, E0 89.94')
-lat = json.loads(next((RES/'addendum3').glob('latency_results_*.json')).read_text(encoding='utf-8'))
-rt = lat['ratio_effb0_over_mnv4_224']
-check(round(rt['torch-cpu']['median'], 1) == 2.5 and round(rt['onnxruntime-cpu']['median'], 1) == 4.0,
-      f"latency ratio EffB0/MobileNetV4: PyTorch {rt['torch-cpu']['median']:.2f}, ONNX Runtime {rt['onnxruntime-cpu']['median']:.2f}   (paper 2.5 and 4.0)")
-ms = {k: v['median_ms'] for k, v in lat['results'].items()}
+SESSIONS = sorted((RES/'addendum3').glob('latency_results_*.json'))
+check(len(SESSIONS) == 2, f'two latency sessions present ({len(SESSIONS)})')
+WANT = [[14.4, 5.3, 37.0, 16.9], [15.1, 4.1, 37.2, 16.4]]
 keys = ('MobileNetV4-Conv-Small @224 | torch-cpu', 'MobileNetV4-Conv-Small @224 | onnxruntime-cpu',
         'EfficientNet-b0 @224 | torch-cpu', 'EfficientNet-b0 @224 | onnxruntime-cpu')
-check([round(ms[k], 1) for k in keys] == [14.4, 5.3, 37.0, 16.9], 'latency medians 14.4 / 5.3 ms (MobileNetV4) and 37.0 / 16.9 ms (EfficientNet-b0)')
+for i, f in enumerate(SESSIONS):
+    lat = json.loads(f.read_text(encoding='utf-8'))
+    rt = lat['ratio_effb0_over_mnv4_224']
+    check(round(rt['torch-cpu']['median'], 1) == 2.5 and round(rt['onnxruntime-cpu']['median'], 1) == 4.0,
+          f"session {i + 1}: ratio EffB0/MobileNetV4 PyTorch {rt['torch-cpu']['median']:.2f}, ONNX Runtime {rt['onnxruntime-cpu']['median']:.2f}   (paper 2.5 and 4.0)")
+    ms = {k: v['median_ms'] for k, v in lat['results'].items()}
+    check([round(ms[k], 1) for k in keys] == WANT[i], f'session {i + 1}: medians {WANT[i]} ms (MobileNetV4 PyTorch / ORT, EfficientNet-b0 PyTorch / ORT)')
+ms2 = [{k: v['median_ms'] for k, v in json.loads(f.read_text(encoding='utf-8'))['results'].items()} for f in SESSIONS]
+worst = max(abs(ms2[1][k] - ms2[0][k]) / ms2[0][k] for k in ms2[0] if 'onnxruntime-cpu' in k)
+check(round(100 * worst) == 28, f'largest ONNX Runtime difference between sessions {100 * worst:.0f} %   (paper: up to 28 %)')
 
 print('\nALL CHECKS PASSED' if not failures else f'\n{len(failures)} CHECK(S) FAILED')
 sys.exit(1 if failures else 0)

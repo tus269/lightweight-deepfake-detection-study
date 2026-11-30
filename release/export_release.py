@@ -26,12 +26,18 @@ MAP = [
     ('output/paper/twocol-tables.lua', 'paper/twocol-tables.lua'),
     ('input/ideas/lightweight-negative-analysis-plan.md', 'preregistration/lightweight-negative-analysis-plan.md'),
     ('input/ideas/lightweight-negative-analysis-addendum-1.md', 'preregistration/lightweight-negative-analysis-addendum-1.md'),
+    ('input/ideas/lightweight-negative-analysis-addendum-2.md', 'preregistration/lightweight-negative-analysis-addendum-2.md'),
+    ('input/ideas/lightweight-negative-analysis-addendum-3.md', 'preregistration/lightweight-negative-analysis-addendum-3.md'),
     ('output/prereg_archive/', 'preregistration/archive/'),
     ('output/data-analysis/', 'analysis/'),
     ('work/BAKD_addendum/results/', 'results/addendum/'),
+    ('work/BAKD_rerun42/results/', 'results/addendum2_seed42/'),
+    ('work/BAKD_addendum3/results/', 'results/addendum3/'),
     ('work/BAKD_eval/paper_results/', 'results/paper_run/'),
     ('work/BAKD_eval/', 'notebooks/BAKD_eval/'),
     ('work/BAKD_addendum/', 'notebooks/BAKD_addendum/'),
+    ('work/BAKD_rerun42/', 'notebooks/BAKD_rerun42/'),
+    ('work/BAKD_addendum3/', 'notebooks/BAKD_addendum3/'),
     ('work/BAKD_diag/', 'notebooks/BAKD_diag/'),
     ('work/BAKD_pilot/', 'notebooks/BAKD_pilot/'),
 ]
@@ -105,7 +111,8 @@ for a, b in TEMPLATES.items():
 #    (the pilot notebook is kept as run; its core changed later, so it is not rebuilt)
 before = {p: p.read_bytes() for p in (DST/'notebooks').rglob('*.ipynb') if 'BAKD_pilot' not in p.parts}
 for b in ['notebooks/BAKD_eval/build_notebook.py',
-          'notebooks/BAKD_addendum/build_addendum.py', 'notebooks/BAKD_diag/build_notebook.py']:
+          'notebooks/BAKD_addendum/build_addendum.py', 'notebooks/BAKD_diag/build_notebook.py',
+          'notebooks/BAKD_rerun42/build_rerun42.py', 'notebooks/BAKD_addendum3/build_addendum3.py']:
     subprocess.run([sys.executable, str(DST/b)], cwd=DST, check=True, capture_output=True)
 changed = [str(p.relative_to(DST)) for p, data in before.items() if p.read_bytes() != data]
 assert not changed, f'rebuilt notebooks differ: {changed}'

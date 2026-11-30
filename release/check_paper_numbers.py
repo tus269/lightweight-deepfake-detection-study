@@ -8,6 +8,7 @@ Runs on CPU in seconds, needs only numpy, pandas and scipy:   python analysis/ch
    90 % t-intervals (Table I, H2/H3) are recomputed from the unrounded per-checkpoint scores in
    results/paper_run/seed_stats.json; the 3-decimal CSV must agree with them to 0.001.
 3. The exploratory addendum differences (Table III) are read from results/addendum/addendum_results.json.
+4. The seed-42 retraining, the UADFV contrasts and the latency ratios are read from results/addendum2_seed42 and results/addendum3.
 """
 import hashlib, json, re, sys
 from pathlib import Path
@@ -71,6 +72,29 @@ add = json.loads((RES/'addendum'/'addendum_results.json').read_text(encoding='ut
 for name, m in {'KD - E0': 3.41, 'KD-logit - E0': 3.07, 'KD-nogate - E0': 3.90, 'LS - E0': 1.14,
                 'KD-logit - KD': -0.34}.items():
     check(round(add[name]['mean'], 2) == m, f'{name:15s} {add[name]["mean"]:+.2f}   (paper {m:+.2f})')
+
+print('4. addenda 2 and 3 (exploratory)')
+r2 = json.loads((RES/'addendum2_seed42'/'rerun42_results.json').read_text(encoding='utf-8'))
+E0cur = next(r for r in r2['table'] if r['model'] == 'E0-cur@best')['ood3']
+eff = r2['checks']['code effect E0-cur - E0-old']
+check(round(E0cur, 2) == 74.85 and round(eff, 2) == -3.70, f'seed-42 E0 with the final code {E0cur:.2f}; code effect {eff:+.2f}   (paper 74.85; -3.70)')
+f5 = r2['five_seed_kd_minus_e0']
+check((round(f5['mean'], 2), round(f5['ci90'][0], 2), round(f5['ci90'][1], 2)) == (3.45, 2.78, 4.13),
+      f"five-seed KD - E0 {f5['mean']:+.2f} [{f5['ci90'][0]:.2f}, {f5['ci90'][1]:.2f}]   (paper +3.45 [2.78, 4.13])")
+fr = json.loads((RES/'addendum3'/'fresh_results.json').read_text(encoding='utf-8'))
+for name, want in {'KD - E0': (0.39, -3.22, 3.99), 'EffB0-KD - EffB0': (4.46, 1.25, 7.67), 'DEG - E0': (5.42, 2.17, 8.68)}.items():
+    k = fr['contrasts'][name]
+    got = (round(k['mean'], 2), round(k['ci90'][0], 2), round(k['ci90'][1], 2))
+    check(got == want, f'UADFV {name} {got[0]:+.2f} [{got[1]:.2f}, {got[2]:.2f}]   (paper {want[0]:+.2f} [{want[1]:.2f}, {want[2]:.2f}])')
+check(round(fr['teacher_auc'], 2) == 99.17 and round(fr['mean_auc']['E0'], 2) == 89.94, 'UADFV teacher 99.17, E0 89.94')
+lat = json.loads(next((RES/'addendum3').glob('latency_results_*.json')).read_text(encoding='utf-8'))
+rt = lat['ratio_effb0_over_mnv4_224']
+check(round(rt['torch-cpu']['median'], 1) == 2.5 and round(rt['onnxruntime-cpu']['median'], 1) == 4.0,
+      f"latency ratio EffB0/MobileNetV4: PyTorch {rt['torch-cpu']['median']:.2f}, ONNX Runtime {rt['onnxruntime-cpu']['median']:.2f}   (paper 2.5 and 4.0)")
+ms = {k: v['median_ms'] for k, v in lat['results'].items()}
+keys = ('MobileNetV4-Conv-Small @224 | torch-cpu', 'MobileNetV4-Conv-Small @224 | onnxruntime-cpu',
+        'EfficientNet-b0 @224 | torch-cpu', 'EfficientNet-b0 @224 | onnxruntime-cpu')
+check([round(ms[k], 1) for k in keys] == [14.4, 5.3, 37.0, 16.9], 'latency medians 14.4 / 5.3 ms (MobileNetV4) and 37.0 / 16.9 ms (EfficientNet-b0)')
 
 print('\nALL CHECKS PASSED' if not failures else f'\n{len(failures)} CHECK(S) FAILED')
 sys.exit(1 if failures else 0)

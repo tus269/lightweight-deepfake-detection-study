@@ -27,7 +27,7 @@ Copied unchanged from the result bundle the notebook wrote (`work/BAKD_eval/pape
 
 ## `addendum3/` — latency and UADFV (exploratory)
 
-`fresh_results.json`, `fresh_tables.md`: all 48 trained checkpoints and the GenD teacher on UADFV (98 videos), paired contrasts and bootstrap over videos. `fresh_lock.json`: the frame list's and the archive's SHA-256, written before any score. `latency_results_*.json`, `latency_tables_*.md`: batch-1 latency of MobileNetV4-Conv-Small and EfficientNet-b0 (PyTorch, ONNX Runtime, T4), one session.
+`fresh_results.json`, `fresh_tables.md`: all 48 trained checkpoints and the GenD teacher on UADFV (98 videos), paired contrasts and bootstrap over videos. `fresh_lock.json`: the frame list's and the archive's SHA-256, written before any score. `latency_results_*.json`, `latency_tables_*.md`: batch-1 latency of MobileNetV4-Conv-Small and EfficientNet-b0 (PyTorch, ONNX Runtime, T4), two sessions (two result files).
 
 ## `addendum/` — exploratory control runs after review
 

@@ -36,7 +36,7 @@ Video-level AUROC (%), 32 frames per video, mean over seeds. 3-OOD = mean of Cel
 
 In short:
 - Distillation is the only lever whose gain exceeds the margin on the development benchmarks. It comes from the teacher's logits; the feature term and the confidence gate add nothing.
-- With KD, the 2.49 M student matches a same-pipeline EfficientNet-b0 (0.18 vs 0.38 GMACs). On one CPU thread EfficientNet-b0 needs 2.5 times as long in PyTorch (37.0 vs 14.4 ms) and 4.0 times as long in ONNX Runtime (16.9 vs 5.3 ms), one Colab session. KD does not improve EfficientNet-b0 on the development sets.
+- With KD, the 2.49 M student matches a same-pipeline EfficientNet-b0 (0.18 vs 0.38 GMACs). On one CPU thread EfficientNet-b0 needs 2.5 times as long in PyTorch and 4.0 times as long in ONNX Runtime, in both of two Colab sessions (first-session medians 37.0 vs 14.4 ms and 16.9 vs 5.3 ms). KD does not improve EfficientNet-b0 on the development sets.
 - The exploratory seed 42 had a favourable baseline because of an earlier code version: retrained with the final code, E0 drops from 78.54 to 74.85 and the five-seed KD gain is +3.45 [2.78, 4.13].
 - The KD gain is not found on three independent sets (DFD, WildDeepfake, UADFV with 98 videos); the best lever differs from set to set (RES320 on DFD, DEG on WildDeepfake and UADFV).
 - The baseline already separates SBI images from real ones (AUROC 0.914), which limits what SBI can add.

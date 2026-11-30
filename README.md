@@ -14,7 +14,7 @@ This repository holds the paper, the pre-registration, the Colab notebooks that 
 | **DEG** | strong degradation augmentation (downscale, blur, JPEG) |
 | **RES320** | 320 px input instead of 224 px |
 
-Five hypotheses (H1–H5) were frozen after one exploratory seed and tested on three to four new seeds; three held-out sets were hash-locked before training. After peer review, 27 exploratory control runs (addendum 1) were specified and committed before they started.
+Five hypotheses (H1–H5) were frozen after one exploratory seed and tested on three to four new seeds; three held-out sets were hash-locked before training. After peer review, three exploratory additions were specified and committed before they were run: 27 control runs (addendum 1), a seed-42 retraining with the final code (addendum 2) and a UADFV evaluation plus a latency measurement (addendum 3).
 
 ## Main results
 
@@ -36,8 +36,9 @@ Video-level AUROC (%), 32 frames per video, mean over seeds. 3-OOD = mean of Cel
 
 In short:
 - Distillation is the only lever whose gain exceeds the margin on the development benchmarks. It comes from the teacher's logits; the feature term and the confidence gate add nothing.
-- With KD, the 2.49 M student matches a same-pipeline EfficientNet-b0 (0.18 vs 0.38 GMACs; 15.3 vs 62.8 ms per image on one CPU thread). KD does not improve EfficientNet-b0 itself.
-- On the clean held-out sets (DFD, WildDeepfake) the KD gain is not confirmed; RES320 is the only lever whose interval excludes zero on both.
+- With KD, the 2.49 M student matches a same-pipeline EfficientNet-b0 (0.18 vs 0.38 GMACs). On one CPU thread EfficientNet-b0 needs 2.5 times as long in PyTorch (37.0 vs 14.4 ms) and 4.0 times as long in ONNX Runtime (16.9 vs 5.3 ms), one Colab session. KD does not improve EfficientNet-b0 on the development sets.
+- The exploratory seed 42 had a favourable baseline because of an earlier code version: retrained with the final code, E0 drops from 78.54 to 74.85 and the five-seed KD gain is +3.45 [2.78, 4.13].
+- The KD gain is not found on three independent sets (DFD, WildDeepfake, UADFV with 98 videos); the best lever differs from set to set (RES320 on DFD, DEG on WildDeepfake and UADFV).
 - The baseline already separates SBI images from real ones (AUROC 0.914), which limits what SBI can add.
 
 All verdicts, intervals and deviations are in [`paper/main.pdf`](paper/main.pdf).
@@ -46,16 +47,20 @@ All verdicts, intervals and deviations are in [`paper/main.pdf`](paper/main.pdf)
 
 ```
 paper/                  Quarto source (IEEEtran), PDF, bibliography, figures and their scripts
-preregistration/        pre-registered plan (H1–H5), addendum 1, and archive/ (frozen sources + SHA256SUMS)
+preregistration/        pre-registered plan (H1–H5), addenda 1–3, and archive/ (frozen sources + SHA256SUMS)
 notebooks/              one folder per Colab notebook; names match the Google Drive work folders
   BAKD_eval/            confirmatory paper run (21 runs, evaluation, held-out sets, H1–H5)
   BAKD_addendum/        addendum 1: 27 exploratory control runs after review
+  BAKD_rerun42/         addendum 2: E0 and KD retrained on seed 42 with the final code
+  BAKD_addendum3/       addendum 3: latency (PyTorch, ONNX Runtime) and the UADFV evaluation
   BAKD_diag/            exploratory diagnostics (D1–D5)
   BAKD_pilot/           pilot notebook and the shared core (bakd_core.py)
 analysis/               statistics scripts (seed_stats, h4h5_stats, addendum_stats), their tests, check_paper_numbers.py
 results/                the files the paper's tables and figures come from (see results/README.md)
   paper_run/            confirmatory run: per-checkpoint AUROC, H1–H5 statistics, held-out results and lock
-  addendum/             addendum_results.json (all addendum analyses)
+  addendum/             addendum 1: addendum_results.json (all analyses)
+  addendum2_seed42/     addendum 2: seed 42 retrained with the final code
+  addendum3/            addendum 3: UADFV scores and statistics, frame-list lock, latency
 ```
 
 Every notebook is **generated** by the `build_*.py` script next to it from plain-Python cell sources (`*_cells.py`); edit those, never the `.ipynb`. The statistics scripts in `analysis/` are embedded into the notebooks at build time.

@@ -21,6 +21,14 @@ Copied unchanged from the result bundle the notebook wrote (`work/BAKD_eval/pape
 
 `seed_stats.json` and `tables.md` contain the Colab paths the notebook ran in (`/content/drive/MyDrive/newResearch/…`); they are kept as written so that the hashes match.
 
+## `addendum2_seed42/` — seed 42 retrained with the final code (exploratory)
+
+`rerun42_results.json`, `rerun42_tables.md`: E0 and KD retrained on seed 42 with the unchanged confirmatory training code, the earlier-code seed-42 checkpoints re-scored with the current evaluation, and the five-seed KD − E0 contrast.
+
+## `addendum3/` — latency and UADFV (exploratory)
+
+`fresh_results.json`, `fresh_tables.md`: all 48 trained checkpoints and the GenD teacher on UADFV (98 videos), paired contrasts and bootstrap over videos. `fresh_lock.json`: the frame list's and the archive's SHA-256, written before any score. `latency_results_*.json`, `latency_tables_*.md`: batch-1 latency of MobileNetV4-Conv-Small and EfficientNet-b0 (PyTorch, ONNX Runtime, T4), one session.
+
 ## `addendum/` — exploratory control runs after review
 
 `addendum_results.json`: every analysis of addendum 1 (KD components, label smoothing, EfficientNet-b0 in the same pipeline, four-seed sensitivity, frame-level AUROC, H4-style control, held-out differences). Table III of the paper.

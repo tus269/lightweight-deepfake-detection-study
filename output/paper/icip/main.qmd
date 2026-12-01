@@ -1,7 +1,7 @@
 ---
 title: "WHEN FOUNDATION-MODEL DISTILLATION HELPS LIGHTWEIGHT DEEPFAKE DETECTION"
 abstract: |
-  Deepfake detectors on edge devices must fit a small compute budget and still work on forgeries they were not trained on, yet most generalization methods are built on heavy backbones and are rarely compared under one protocol on a lightweight network. We study how to train a lightweight detector, MobileNetV4-Conv-Small, on FaceForensics++ and compare distillation from a frozen CLIP-based foundation-model detector against self-blended images, blending-aware distillation, degradation augmentation, and a larger input resolution under prespecified statistical rules. Distillation is the only lever that clearly improves cross-dataset AUROC on the development benchmarks. It lets the lightweight student outperform Xception- and EfficientNet-B4-based detectors with several times more parameters and match a larger EfficientNet-B0 at a fraction of its CPU latency, with no inference overhead; ablations trace the gain to the logit term. The gain, however, does not carry over to three independent cohorts, where the best lever changes from dataset to dataset.
+  Deepfake detectors on edge devices must fit a small compute budget and still work on forgeries they were not trained on, yet most generalization methods are built on heavy backbones and are rarely compared under one protocol on a lightweight network. We study how to train a lightweight detector, MobileNetV4-Conv-Small, on FaceForensics++ and compare distillation from a frozen CLIP-based foundation-model detector against self-blended images, blending-aware distillation, degradation augmentation, and larger inputs under prespecified statistical rules. Distillation is the only lever that clearly improves cross-dataset AUROC on the development benchmarks. It lets the lightweight student outperform Xception- and EfficientNet-B4-based detectors with several times more parameters and match a larger EfficientNet-B0 at a fraction of its CPU latency, with no inference overhead; ablations trace the gain to the logit term. The gain, however, does not carry over to three independent cohorts, where the best lever changes from dataset to dataset.
 indent: true
 format:
   pdf:
@@ -24,6 +24,9 @@ format:
         \setlength{\dbltextfloatsep}{7pt plus 2pt minus 2pt}
         \setlength{\floatsep}{6pt plus 2pt minus 2pt}
         \setlength{\intextsep}{6pt plus 2pt minus 2pt}
+        \renewcommand{\dbltopfraction}{0.9}
+        \renewcommand{\topfraction}{0.9}
+        \setcounter{dbltopnumber}{3}
         \name{Anonymous ICIP Submission}
         \address{}
         \AtBeginDocument{\ninept}
@@ -71,15 +74,41 @@ All models are trained on the official FF++ c23 split [@rossler-2019] (Deepfakes
 \end{figure*}
 ```
 
-## Training recipe and levers
+```{=latex}
+\begin{table}[t]
+\centering
+\caption{Frame-level cross-dataset AUROC (\%) of detectors trained on FF++ c23. Other rows are quoted from DeepfakeBench \cite{yan-2023}; parameters are those of the backbone with a binary head (method modules add more). Best per column in bold.}
+\label{tab:overall}
+\footnotesize
+\setlength{\tabcolsep}{3.2pt}
+\begin{tabular}{@{}llrrrrr@{}}
+\toprule
+Method & Backbone & Par.(M) & CDF & DFDC & DFDCP & Avg. \\
+\midrule
+Xception \cite{chollet-2017-xception} & Xception & 20.8 & 73.65 & 70.77 & 73.74 & 72.72 \\
+EffNet-B4 \cite{tan-2019-efficientnet} & EffNet-B4 & 17.6 & 74.87 & 69.55 & 72.83 & 72.42 \\
+F3Net \cite{qian-2020-f3net} & Xception & 20.8 & 73.52 & 70.21 & 73.54 & 72.42 \\
+FFD \cite{dang-2020-ffd} & Xception & 20.8 & 74.35 & 70.29 & 74.26 & 72.97 \\
+CORE \cite{ni-2022-core} & Xception & 20.8 & 74.28 & 70.49 & 73.41 & 72.73 \\
+SRM \cite{luo-2021-srm} & Xception & 20.8 & 75.52 & 69.95 & 74.08 & 73.18 \\
+SPSL \cite{liu-2021-spsl} & Xception & 20.8 & 76.50 & 70.40 & 74.08 & 73.66 \\
+UCF \cite{yan-2023-ucf} & Xception & 20.8 & 75.27 & 71.91 & \textbf{75.94} & 74.37 \\
+\midrule
+Baseline & MNV4-S & 2.5 & 71.22 & 70.54 & 73.30 & 71.69 \\
+\textbf{+ Gated KD (ours)} & MNV4-S & 2.5 & \textbf{76.89} & \textbf{72.52} & 74.22 & \textbf{74.54} \\
+\bottomrule
+\end{tabular}
+\end{table}
+```
 
-Every model starts from the ImageNet-1k MobileNetV4-Conv-Small with a zero-initialized binary head and 224 px inputs (2.49M parameters, 0.185 GMACs). We train for 15 epochs with class-weighted binary cross-entropy (BCE), AdamW (batch 64, peak learning rate $2\times10^{-4}$, weight decay 0.05, one warm-up epoch, cosine decay), random affine crops, horizontal flips, and JPEG compression, on one NVIDIA T4 in FP16.
-
-**Gated distillation (ours).** We cache the teacher logit $z_t$ and normalised CLS feature $f_t$ once and minimize (Fig. \ref{fig:method})
-$$\begin{aligned}\mathcal{L} ={}& \mathcal{L}_{\mathrm{BCE}}(z_s,y) + \alpha T^2 \langle g\,D_{\mathrm{KL}}(\mathrm{Ber}(p_t)\Vert\mathrm{Ber}(p_s))\rangle\\ &+ \beta\langle g\,[1-\cos(Pf_s,f_t)]\rangle,\end{aligned}$$
-where $p_j=\sigma(z_j/T)$, $P$ maps 1,280 to 1,024 channels, $T=2$, $\alpha=1$, $\beta=0.5$, and the gate $g=\mathbb{1}[p_t(y\mid x)\ge 0.7]$ (at $T=1$) keeps only samples the teacher classifies confidently (values fixed in a pilot, not tuned on test sets).
-
-**Compared levers.** *+SBI* re-implements self-blending [@shiohara-2022] with a fixed bank of four blends per real frame; *+SBI+KD* combines SBI with our distillation and down-weights the gate on SBI samples; *+Degradation* replaces JPEG with stronger rescaling, blur, and JPEG; *+320 px* enlarges the input. Exploratory controls remove parts of the loss (logit-only, feature-only, ungated), replace the teacher by label smoothing (targets 0.05/0.95) [@yuan-ls], and swap the backbone for EfficientNet-B0 [@tan-2019-efficientnet] with and without distillation.
+```{=latex}
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{../figures/fig_icip_pareto.pdf}
+\caption{Backbone parameters vs. mean frame-level AUROC on CDF, DFDC, and DFDCP for detectors trained on FF++ c23. Grey: DeepfakeBench \cite{yan-2023}; diamonds: EfficientNet-B0 in our pipeline without and with distillation.}
+\label{fig:pareto}
+\end{figure}
+```
 
 ```{=latex}
 \begin{table*}
@@ -111,6 +140,20 @@ Baseline (BCE) & 97.74 & 77.40 & 72.19 & 76.51 & 75.37 & --- \\
 \end{figure*}
 ```
 
+## Training recipe and levers
+
+Every model starts from the ImageNet-1k MobileNetV4-Conv-Small with a zero-initialized binary head and 224 px inputs (2.49M parameters, 0.185 GMACs). We train for 15 epochs with class-weighted binary cross-entropy (BCE), AdamW (batch 64, peak learning rate $2\times10^{-4}$, weight decay 0.05, one warm-up epoch, cosine decay), random affine crops, horizontal flips, and JPEG compression, on one NVIDIA T4 in FP16.
+
+**Gated distillation (ours).** We cache the teacher logit $z_t$ and normalised CLS feature $f_t$ once and minimize (Fig. \ref{fig:method})
+$$\begin{aligned}\mathcal{L} ={}& \mathcal{L}_{\mathrm{BCE}}(z_s,y) + \alpha T^2 \langle g\,D_{\mathrm{KL}}(\mathrm{Ber}(p_t)\Vert\mathrm{Ber}(p_s))\rangle\\ &+ \beta\langle g\,[1-\cos(Pf_s,f_t)]\rangle,\end{aligned}$$
+where $p_j=\sigma(z_j/T)$, $P$ maps 1,280 to 1,024 channels, $T=2$, $\alpha=1$, $\beta=0.5$, and the gate $g=\mathbb{1}[p_t(y\mid x)\ge 0.7]$ (at $T=1$) keeps only samples the teacher classifies confidently (values fixed in a pilot, not tuned on test sets).
+
+**Compared levers.** *+SBI* re-implements self-blending [@shiohara-2022] with a fixed bank of four blends per real frame; *+SBI+KD* combines SBI with our distillation and down-weights the gate on SBI samples; *+Degradation* replaces JPEG with stronger rescaling, blur, and JPEG; *+320 px* enlarges the input. Exploratory controls remove parts of the loss (logit-only, feature-only, ungated), replace the teacher by label smoothing (targets 0.05/0.95) [@yuan-ls], and swap the backbone for EfficientNet-B0 [@tan-2019-efficientnet] with and without distillation.
+
+
+
+
+
 ## Statistical protocol
 
 Hypotheses, seeds, and decision rules were frozen before the confirmatory runs. We report seed-paired differences with 90% $t$-intervals against a $\pm1.5$-point equivalence margin; exploratory and independent-cohort intervals are descriptive. Single-crop latency is the median of 1,000 passes in two separate sessions on one CPU thread (PyTorch and ONNX Runtime) and on a T4 GPU.
@@ -119,41 +162,7 @@ Hypotheses, seeds, and decision rules were frozen before the confirmatory runs. 
 
 Table \ref{tab:overall} places the distilled student next to detectors with larger backbones evaluated by DeepfakeBench [@yan-2023] under the same FF++ c23 training data; we quote their frame-level AUROC and report ours on the same frames. **With 7--8$\times$ fewer backbone parameters, our student has the highest average AUROC and the best CDF and DFDC scores**, while UCF remains best on DFDCP. Lightweight detectors tuned under their own protocols, such as SFMFNet [@lv-2025] and SBI with EfficientNet-B1 [@shiohara-2022], report higher scores; Section \ref{sec:backbone} compares backbones inside one pipeline. Fig. \ref{fig:pareto} places these detectors by size: **distillation moves the 2.5M-parameter student above every Xception- and EfficientNet-B4-based detector**, and only the same-pipeline EfficientNet-B0 scores higher, at 1.6$\times$ the parameters and 2.5--4$\times$ the CPU latency.
 
-```{=latex}
-\begin{figure}[t]
-\centering
-\includegraphics[width=\columnwidth]{../figures/fig_icip_pareto.pdf}
-\caption{Backbone parameters vs. mean frame-level AUROC on CDF, DFDC, and DFDCP for detectors trained on FF++ c23. Grey: DeepfakeBench \cite{yan-2023}; diamonds: EfficientNet-B0 in our pipeline without and with distillation.}
-\label{fig:pareto}
-\end{figure}
-```
 
-```{=latex}
-\begin{table}[t]
-\centering
-\caption{Frame-level cross-dataset AUROC (\%) of detectors trained on FF++ c23. Other rows are quoted from DeepfakeBench \cite{yan-2023}; parameters are those of the backbone with a binary head (method modules add more). Best per column in bold.}
-\label{tab:overall}
-\footnotesize
-\setlength{\tabcolsep}{3.2pt}
-\begin{tabular}{@{}llrrrrr@{}}
-\toprule
-Method & Backbone & Par.(M) & CDF & DFDC & DFDCP & Avg. \\
-\midrule
-Xception \cite{chollet-2017-xception} & Xception & 20.8 & 73.65 & 70.77 & 73.74 & 72.72 \\
-EffNet-B4 \cite{tan-2019-efficientnet} & EffNet-B4 & 17.6 & 74.87 & 69.55 & 72.83 & 72.42 \\
-F3Net \cite{qian-2020-f3net} & Xception & 20.8 & 73.52 & 70.21 & 73.54 & 72.42 \\
-FFD \cite{dang-2020-ffd} & Xception & 20.8 & 74.35 & 70.29 & 74.26 & 72.97 \\
-CORE \cite{ni-2022-core} & Xception & 20.8 & 74.28 & 70.49 & 73.41 & 72.73 \\
-SRM \cite{luo-2021-srm} & Xception & 20.8 & 75.52 & 69.95 & 74.08 & 73.18 \\
-SPSL \cite{liu-2021-spsl} & Xception & 20.8 & 76.50 & 70.40 & 74.08 & 73.66 \\
-UCF \cite{yan-2023-ucf} & Xception & 20.8 & 75.27 & 71.91 & \textbf{75.94} & 74.37 \\
-\midrule
-Baseline & MNV4-S & 2.5 & 71.22 & 70.54 & 73.30 & 71.69 \\
-\textbf{+ Gated KD (ours)} & MNV4-S & 2.5 & \textbf{76.89} & \textbf{72.52} & 74.22 & \textbf{74.54} \\
-\bottomrule
-\end{tabular}
-\end{table}
-```
 
 # Result analysis
 

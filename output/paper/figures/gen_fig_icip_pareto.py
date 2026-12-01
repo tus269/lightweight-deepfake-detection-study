@@ -67,7 +67,7 @@ ax.annotate("", xy=(2.49, 74.30), xytext=(2.49, 71.95),
             arrowprops=dict(arrowstyle="-|>", color=OURS, lw=1.0, mutation_scale=7), zorder=4)
 ax.annotate("MNV4-S baseline", (2.49, 71.69), xytext=(6, -1), textcoords="offset points",
             fontsize=6.2, color=SLATE, va="center")
-ax.annotate("+ Gated KD (ours)", (2.49, 74.54), xytext=(6, 2), textcoords="offset points",
+ax.annotate("+ KD (ours)", (2.49, 74.54), xytext=(6, 2), textcoords="offset points",
             fontsize=6.6, color=OURS, fontweight="bold", va="center")
 
 ax.set_xlim(1.8, 60)

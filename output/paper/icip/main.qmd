@@ -1,7 +1,7 @@
 ---
-title: "WHEN FOUNDATION-MODEL DISTILLATION HELPS LIGHTWEIGHT DEEPFAKE DETECTION"
+title: "DOES FOUNDATION-MODEL DISTILLATION MAKE LIGHTWEIGHT DEEPFAKE DETECTORS GENERALIZE? A MATCHED STUDY"
 abstract: |
-  Deepfake detectors on edge devices must fit a small compute budget and still work on forgeries they were not trained on, yet most generalization methods are built on heavy backbones and are rarely compared under one protocol on a lightweight network. We study how to train a lightweight detector, MobileNetV4-Conv-Small, on FaceForensics++ and compare distillation from a frozen CLIP-based foundation-model detector against self-blended images, blending-aware distillation, degradation augmentation, and larger inputs under prespecified statistical rules. Distillation is the only lever that clearly improves cross-dataset AUROC on the development benchmarks. It lets the lightweight student outperform Xception- and EfficientNet-B4-based detectors with several times more parameters and match a larger EfficientNet-B0 at a fraction of its CPU latency, with no inference overhead; ablations trace the gain to the logit term. The gain, however, does not carry over to three independent cohorts, where the best lever changes from dataset to dataset.
+  Edge deepfake detectors must fit a small compute budget yet work on forgeries outside their training data, while most generalization methods are developed on heavy backbones. We present a matched, prespecified study of how to train a lightweight MobileNetV4-Conv-Small detector on FaceForensics++, comparing distillation from a frozen CLIP-based foundation-model detector with self-blended images, blending-aware distillation, degradation augmentation, and larger inputs. Contrary to our registered expectation, distillation is the only lever whose gain on the development benchmarks clears the equivalence margin. It brings the student on par with the best heavier Xception-based detectors and level with a same-pipeline EfficientNet-B0 at lower CPU latency. The gain, however, is concentrated on Celeb-DF, where the teacher's model selection may leak information, comes from the logit term alone, and does not carry over to independent cohorts, where the best lever changes with the dataset.
 indent: true
 format:
   pdf:
@@ -27,6 +27,7 @@ format:
         \renewcommand{\dbltopfraction}{0.9}
         \renewcommand{\topfraction}{0.9}
         \setcounter{dbltopnumber}{3}
+        \raggedbottom
         \name{Anonymous ICIP Submission}
         \address{}
         \AtBeginDocument{\ninept}
@@ -45,11 +46,11 @@ Face forgery detectors lose much of their accuracy on datasets they were not tra
 
 Three gaps follow. First, it is unclear which of the generalization levers developed for heavy backbones still help a network with a few million parameters. Second, distilling a foundation-model detector into such a network has rarely been compared with cheaper alternatives, such as self-blending, augmentation, or input resolution, under one matched protocol. Third, gains measured on the usual development benchmarks are seldom checked on cohorts that played no role in development.
 
-We address these gaps with a controlled study of a MobileNetV4-Conv-Small detector [@qin-2024-mobilenetv4] trained on FaceForensics++ (FF++). Our contributions are:
+We address these gaps with a matched study of a MobileNetV4-Conv-Small detector [@qin-2024-mobilenetv4] trained on FaceForensics++ (FF++), with hypotheses and decision rules registered before the confirmatory runs. Our contributions are:
 
-- **A matched comparison of training levers for a lightweight detector.** Under prespecified rules, distillation from the GenD CLIP teacher [@yermakov-2026b] is the only lever that clearly improves cross-dataset AUROC on the development benchmarks; self-blending, blending-aware distillation, degradation, and larger inputs do not.
-- **An efficient distilled student.** The student outperforms heavier Xception- and EfficientNet-B4-based detectors reported under the same training data, matches a same-pipeline EfficientNet-B0 at lower CPU latency, and needs no extra inference cost; ablations show that the logit term carries the gain.
-- **A check on independent cohorts.** On DFD, WildDeepfake, and UADFV, the distillation gain is not reliable and the best lever changes by dataset; a file-size audit also flags DF40 as confounded.
+- **A prespecified comparison of training levers for a lightweight detector.** We report every registered hypothesis and its verdict. Distillation from the GenD CLIP teacher [@yermakov-2026b] is the only lever whose development-benchmark gain clears the equivalence margin, refuting our expectation of no gain; self-blending, blending-aware distillation, and larger inputs stay inconclusive.
+- **What distillation buys and from where.** The distilled student is on par with the best Xception-based detectors in DeepfakeBench and level with a same-pipeline EfficientNet-B0 at lower CPU latency; the logit term alone carries the gain, which is concentrated on Celeb-DF.
+- **Where it fails.** On independent cohorts the distillation gain is not reliable and the best lever changes by dataset; a file-size audit also flags DF40 as confounded.
 
 # Related work
 
@@ -63,13 +64,13 @@ We address these gaps with a controlled study of a MobileNetV4-Conv-Small detect
 
 ## Datasets and evaluation protocol
 
-All models are trained on the official FF++ c23 split [@rossler-2019] (Deepfakes, Face2Face, FaceSwap, NeuralTextures), stored as 256 px face crops with landmarks [@yan-2023]. Training and validation use eight evenly spaced frames per video, and we keep the epoch with the best FF++ validation video AUROC. Testing averages frame probabilities over up to 32 frames per video. The development benchmarks are Celeb-DFv2 (CDF), DFDC, and DFDC Preview (DFDCP) [@li-2020-celebdf; @dolhansky-2020; @dolhansky-2019]; their mean video AUROC (**3-OOD**) is the primary outcome. Frame lists for the independent cohorts DFD, WildDeepfake, and DF40 were hash-locked before training [@dufour-2019; @zi-2021-wilddeepfake; @yan-2024-df40]; UADFV [@yang-2019-uadfv], which the teacher never saw during model selection, was added after training.
+All models are trained on the official FF++ c23 split [@rossler-2019] (Deepfakes, Face2Face, FaceSwap, NeuralTextures), stored as 256 px face crops with landmarks [@yan-2023]. Training and validation use eight evenly spaced frames per video, and we keep the epoch with the best FF++ validation video AUROC. Testing averages frame probabilities over up to 32 frames per video. The development benchmarks are Celeb-DFv2 (CDF, 518 videos), DFDC (4,704), and DFDC Preview (DFDCP, 654) [@li-2020-celebdf; @dolhansky-2020; @dolhansky-2019]; their mean video AUROC (**3-OOD**) is the primary outcome. Frame lists for the independent cohorts DFD, which is distributed with FF++ and is therefore near-domain, WildDeepfake, and DF40 were hash-locked before training [@dufour-2019; @zi-2021-wilddeepfake; @yan-2024-df40]; UADFV [@yang-2019-uadfv] was added after training.
 
 ```{=latex}
 \begin{figure*}[t]
 \centering
 \includegraphics[width=\textwidth]{../figures/fig_icip_method.pdf}
-\caption{Gated distillation (ours); the input example is a real FF++ c23 face crop (video 000). The frozen (snowflake) GenD CLIP ViT-L/14 teacher runs once on un-augmented FF++ frames to cache the logit $z_t$ and the L2-normalised CLS feature $f_t$. The trained (flame) MobileNetV4-Conv-Small student sees augmented views; its pooled feature $f_s$ feeds the binary head ($z_s$) and a training-only projection $P$ (dashed). Ablations set $\beta=0$ (logit-only), $\alpha=0$ (feature-only), or $g=1$ (ungated). Only the student and its head are deployed.}
+\caption{Registered distillation configuration; the input example is a real FF++ c23 face crop (video 000). The frozen (snowflake) GenD CLIP ViT-L/14 teacher runs once on un-augmented FF++ frames to cache the logit $z_t$ and the L2-normalised CLS feature $f_t$. The trained (flame) MobileNetV4-Conv-Small student sees augmented views; its pooled feature $f_s$ feeds the binary head ($z_s$) and a training-only projection $P$ (dashed). Ablations set $\beta=0$ (logit-only), $\alpha=0$ (feature-only), or $g=1$ (ungated). Only the student and its head are deployed.}
 \label{fig:method}
 \end{figure*}
 ```
@@ -77,25 +78,28 @@ All models are trained on the official FF++ c23 split [@rossler-2019] (Deepfakes
 ```{=latex}
 \begin{table}[t]
 \centering
-\caption{Frame-level cross-dataset AUROC (\%) of detectors trained on FF++ c23. Other rows are quoted from DeepfakeBench \cite{yan-2023}; parameters are those of the backbone with a binary head (method modules add more). Best per column in bold.}
+\caption{Frame-level AUROC (\%) of detectors trained on FF++ c23. Upper rows: all DeepfakeBench \cite{yan-2023} detectors with an Xception or EfficientNet-B4 backbone (single runs, quoted). Lower rows: our pipeline (four-seed means). Parameters: backbone with a binary head. Best per column in bold.}
 \label{tab:overall}
 \footnotesize
-\setlength{\tabcolsep}{3.2pt}
+\setlength{\tabcolsep}{3.0pt}
 \begin{tabular}{@{}llrrrrr@{}}
 \toprule
 Method & Backbone & Par.(M) & CDF & DFDC & DFDCP & Avg. \\
 \midrule
 Xception \cite{chollet-2017-xception} & Xception & 20.8 & 73.65 & 70.77 & 73.74 & 72.72 \\
 EffNet-B4 \cite{tan-2019-efficientnet} & EffNet-B4 & 17.6 & 74.87 & 69.55 & 72.83 & 72.42 \\
+FWA \cite{yan-2023} & Xception & 20.8 & 66.80 & 61.32 & 63.75 & 63.96 \\
 F3Net \cite{qian-2020-f3net} & Xception & 20.8 & 73.52 & 70.21 & 73.54 & 72.42 \\
 FFD \cite{dang-2020-ffd} & Xception & 20.8 & 74.35 & 70.29 & 74.26 & 72.97 \\
 CORE \cite{ni-2022-core} & Xception & 20.8 & 74.28 & 70.49 & 73.41 & 72.73 \\
 SRM \cite{luo-2021-srm} & Xception & 20.8 & 75.52 & 69.95 & 74.08 & 73.18 \\
 SPSL \cite{liu-2021-spsl} & Xception & 20.8 & 76.50 & 70.40 & 74.08 & 73.66 \\
-UCF \cite{yan-2023-ucf} & Xception & 20.8 & 75.27 & 71.91 & \textbf{75.94} & 74.37 \\
+UCF \cite{yan-2023-ucf} & Xception & 20.8 & 75.27 & 71.91 & 75.94 & 74.37 \\
 \midrule
 Baseline & MNV4-S & 2.5 & 71.22 & 70.54 & 73.30 & 71.69 \\
-\textbf{+ Gated KD (ours)} & MNV4-S & 2.5 & \textbf{76.89} & \textbf{72.52} & 74.22 & \textbf{74.54} \\
+\textbf{+ KD (ours)} & MNV4-S & 2.5 & \textbf{76.89} & 72.52 & 74.22 & 74.54 \\
+Baseline & EffNet-B0 & 4.0 & 77.08 & 73.57 & 76.76 & 75.80 \\
++ KD & EffNet-B0 & 4.0 & 74.72 & \textbf{73.75} & \textbf{80.07} & \textbf{76.18} \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -105,7 +109,7 @@ Baseline & MNV4-S & 2.5 & 71.22 & 70.54 & 73.30 & 71.69 \\
 \begin{figure}[t]
 \centering
 \includegraphics[width=\columnwidth]{../figures/fig_icip_pareto.pdf}
-\caption{Backbone parameters vs. mean frame-level AUROC on CDF, DFDC, and DFDCP for detectors trained on FF++ c23. Grey: DeepfakeBench \cite{yan-2023}; diamonds: EfficientNet-B0 in our pipeline without and with distillation.}
+\caption{Backbone parameters vs. mean frame-level AUROC on CDF, DFDC, and DFDCP (Table \ref{tab:overall}). Grey: DeepfakeBench \cite{yan-2023} (FWA, 64.0, lies below the axis); diamonds: EfficientNet-B0 in our pipeline without and with distillation.}
 \label{fig:pareto}
 \end{figure}
 ```
@@ -113,7 +117,7 @@ Baseline & MNV4-S & 2.5 & 71.22 & 70.54 & 73.30 & 71.69 \\
 ```{=latex}
 \begin{table*}
 \centering
-\caption{Video AUROC (\%, mean over seeds, 32 frames per video) of MobileNetV4-Conv-Small trained with each lever. $\Delta$ is the seed-paired 3-OOD difference to the baseline with its 90\% $t$-interval; the equivalence margin is $\pm1.5$ points. Best per column in bold.}
+\caption{Video AUROC (\%, mean over seeds, 32 frames per video) of MobileNetV4-Conv-Small trained with each lever, and of the teacher. $\Delta$ is the seed-paired 3-OOD difference to the baseline with its 90\% $t$-interval; the equivalence margin is $\pm1.5$ points. Best student per column in bold.}
 \label{tbl-primary}
 \footnotesize
 \begin{tabular}{lrrrrrl}
@@ -125,7 +129,9 @@ Baseline (BCE) & 97.74 & 77.40 & 72.19 & 76.51 & 75.37 & --- \\
 + SBI + KD & 97.05 & 81.41 & \textbf{74.81} & 77.38 & 77.87 & $+2.50$ [$1.4999, 3.50$] \\
 + Degradation & 96.75 & 80.16 & 72.07 & 73.47 & 75.23 & $+0.04$ [$-1.44, 1.51$] \\
 + 320 px input & \textbf{98.55} & 80.81 & 73.20 & 76.08 & 76.70 & $+1.50$ [$0.72, 2.28$] \\
-\textbf{+ Gated KD (ours)} & 97.84 & \textbf{84.16} & 74.61 & \textbf{77.56} & \textbf{78.78} & $\mathbf{+3.41}$ [$\mathbf{2.46, 4.37}$] \\
+\textbf{+ KD (gated, registered)} & 97.84 & \textbf{84.16} & 74.61 & \textbf{77.56} & \textbf{78.78} & $\mathbf{+3.41}$ [$\mathbf{2.46, 4.37}$] \\
+\midrule
+\textit{GenD teacher (ViT-L/14)} & \textit{97.50} & \textit{95.34} & \textit{86.79} & \textit{90.96} & \textit{91.03} & \\
 \bottomrule
 \end{tabular}
 \end{table*}
@@ -135,51 +141,45 @@ Baseline (BCE) & 97.74 & 77.40 & 72.19 & 76.51 & 75.37 & --- \\
 \begin{figure*}[t]
 \centering
 \includegraphics[width=\textwidth]{../figures/fig_icip_effects.pdf}
-\caption{Seed-paired AUROC differences with 90\% $t$-intervals. (a) Development benchmarks (3-OOD), each model against the baseline of its own backbone. (b) Independent cohorts against the MobileNetV4-Conv-Small baseline. The shaded band is the $\pm1.5$-point equivalence margin. On the development benchmarks only variants with the logit term clear the margin; on independent cohorts no lever wins everywhere.}
+\caption{Seed-paired AUROC differences with 90\% $t$-intervals (four seeds). (a) Development benchmarks (3-OOD), each model against the baseline of its own backbone. (b) Independent cohorts against the MobileNetV4-Conv-Small baseline. The shaded band is the $\pm1.5$-point equivalence margin. On MobileNetV4, the variants with the logit term clear the margin on the development benchmarks; on EfficientNet-B0 distillation does not, and on independent cohorts no lever wins everywhere.}
 \label{fig:effects}
 \end{figure*}
 ```
 
 ## Training recipe and levers
 
-Every model starts from the ImageNet-1k MobileNetV4-Conv-Small with a zero-initialized binary head and 224 px inputs (2.49M parameters, 0.185 GMACs). We train for 15 epochs with class-weighted binary cross-entropy (BCE), AdamW (batch 64, peak learning rate $2\times10^{-4}$, weight decay 0.05, one warm-up epoch, cosine decay), random affine crops, horizontal flips, and JPEG compression, on one NVIDIA T4 in FP16.
+Every model starts from the ImageNet-1k MobileNetV4-Conv-Small with a zero-initialized binary head and 224 px inputs (2.49M parameters, 0.185 GMACs). We train for 15 epochs with class-weighted binary cross-entropy (BCE), AdamW (batch 64, peak learning rate $2\times10^{-4}$, weight decay 0.05, one warm-up epoch, cosine decay), random affine crops, horizontal flips, and JPEG compression, on one NVIDIA T4 in FP16 (about 25 GPU-hours in total).
 
-**Gated distillation (ours).** We cache the teacher logit $z_t$ and normalised CLS feature $f_t$ once and minimize (Fig. \ref{fig:method})
+**Distillation (KD).** We cache the teacher logit $z_t$ and normalised CLS feature $f_t$ once and minimize (Fig. \ref{fig:method})
 $$\begin{aligned}\mathcal{L} ={}& \mathcal{L}_{\mathrm{BCE}}(z_s,y) + \alpha T^2 \langle g\,D_{\mathrm{KL}}(\mathrm{Ber}(p_t)\Vert\mathrm{Ber}(p_s))\rangle\\ &+ \beta\langle g\,[1-\cos(Pf_s,f_t)]\rangle,\end{aligned}$$
-where $p_j=\sigma(z_j/T)$, $P$ maps 1,280 to 1,024 channels, $T=2$, $\alpha=1$, $\beta=0.5$, and the gate $g=\mathbb{1}[p_t(y\mid x)\ge 0.7]$ (at $T=1$) keeps only samples the teacher classifies confidently (values fixed in a pilot, not tuned on test sets).
+where $p_j=\sigma(z_j/T)$, $P$ maps 1,280 to 1,024 channels, $T=2$, $\alpha=1$, $\beta=0.5$, and the gate $g=\mathbb{1}[p_t(y\mid x)\ge 0.7]$ (at $T=1$) keeps only samples the teacher classifies confidently. These values were fixed in a one-seed pilot that was scored on the development sets and were not tuned further.
 
-**Compared levers.** *+SBI* re-implements self-blending [@shiohara-2022] with a fixed bank of four blends per real frame; *+SBI+KD* combines SBI with our distillation and down-weights the gate on SBI samples; *+Degradation* replaces JPEG with stronger rescaling, blur, and JPEG; *+320 px* enlarges the input. Exploratory controls remove parts of the loss (logit-only, feature-only, ungated), replace the teacher by label smoothing (targets 0.05/0.95) [@yuan-ls], and swap the backbone for EfficientNet-B0 [@tan-2019-efficientnet] with and without distillation.
+**Compared levers.** *+SBI* re-implements self-blending [@shiohara-2022] with a fixed bank of four blends per real frame; *+SBI+KD* combines SBI with distillation and down-weights the gate on SBI samples; *+Degradation* replaces JPEG with stronger rescaling, blur, and JPEG; *+320 px* upsamples the 256 px crops to 320 px. Post-hoc controls remove parts of the loss (logit-only, feature-only, ungated), replace the teacher by label smoothing (targets 0.05/0.95) [@yuan-ls], and swap the backbone for EfficientNet-B0 [@tan-2019-efficientnet] with and without distillation.
 
+## Registration and statistical protocol
 
+Five hypotheses, the seeds, and the decision rules were registered in a version-controlled commit after the pilot seed (42) and before the confirmatory runs. The pilot also fixed the $\pm1.5$-point margin and the choice of the degradation and resolution levers, so the development sets are not untouched. The registration predicted that the baseline would reach the EfficientNet-B0 reference of Guo et al. [@guo-2024] (H1), that no lever would move 3-OOD beyond the margin (H2, TOST), that degradation and 320 px inputs would lower 3-OOD (H3, Holm), that distillation would not reduce cases where the student errs but the teacher is right by more than two points (H4), and that the baseline would already separate SBI blends (H5). Baseline, KD, and SBI+KD use four confirmatory seeds; SBI, Degradation, and 320 px use three. We report seed-paired differences with 90% $t$-intervals. The ablations, EfficientNet-B0, label smoothing, UADFV, a fourth seed for the three-seed levers, and the latency study were added afterwards and are descriptive. Single-crop latency is the median of 1,000 passes in two sessions on one thread of a 2-vCPU cloud Xeon (PyTorch, ONNX Runtime) and on a T4 GPU; it is not an edge-device measurement.
 
+## Comparison with larger detectors
 
-
-## Statistical protocol
-
-Hypotheses, seeds, and decision rules were frozen before the confirmatory runs. We report seed-paired differences with 90% $t$-intervals against a $\pm1.5$-point equivalence margin; exploratory and independent-cohort intervals are descriptive. Single-crop latency is the median of 1,000 passes in two separate sessions on one CPU thread (PyTorch and ONNX Runtime) and on a T4 GPU.
-
-## Overall comparison
-
-Table \ref{tab:overall} places the distilled student next to detectors with larger backbones evaluated by DeepfakeBench [@yan-2023] under the same FF++ c23 training data; we quote their frame-level AUROC and report ours on the same frames. **With 7--8$\times$ fewer backbone parameters, our student has the highest average AUROC and the best CDF and DFDC scores**, while UCF remains best on DFDCP. Lightweight detectors tuned under their own protocols, such as SFMFNet [@lv-2025] and SBI with EfficientNet-B1 [@shiohara-2022], report higher scores; Section \ref{sec:backbone} compares backbones inside one pipeline. Fig. \ref{fig:pareto} places these detectors by size: **distillation moves the 2.5M-parameter student above every Xception- and EfficientNet-B4-based detector**, and only the same-pipeline EfficientNet-B0 scores higher, at 1.6$\times$ the parameters and 2.5--4$\times$ the CPU latency.
-
-
+Table \ref{tab:overall} places our pipeline next to all DeepfakeBench [@yan-2023] detectors with an Xception or EfficientNet-B4 backbone, which share the FF++ c23 training data; we report our frame-level AUROC on the same three test sets. The comparison is indicative only: DeepfakeBench rows are single runs with their own checkpoint selection, ours are four-seed means, and our teacher saw additional data. **With 7--8$\times$ fewer backbone parameters, the distilled student is on par with the best of these detectors** (UCF, a difference smaller than our seed standard deviation) and above the plain Xception and EfficientNet-B4 baselines. The same-pipeline EfficientNet-B0 is higher with or without distillation (Fig. \ref{fig:pareto}), and SFMFNet [@lv-2025] reports higher scores under its own protocol.
 
 # Result analysis
 
 ## Which levers help a lightweight detector?
 
-Table \ref{tbl-primary} reports video AUROC averaged over four seeds (three for +SBI, +Degradation, and +320 px). **Gated distillation is the only lever whose gain clears the equivalence margin: +3.41 points on 3-OOD** (90% CI [2.46, 4.37]), positive on every seed and unchanged in-domain. The gain is largest on CDF and smaller on DFDC and DFDCP. +SBI and +SBI+KD improve 3-OOD, but their intervals straddle the margin, and adding SBI to distillation lowers the score. +Degradation and +320 px leave 3-OOD unchanged, although +320 px gives the best FF++ score. Adding the pilot seed, retrained under the final code (the earlier pilot code had given a higher baseline), yields a five-seed gain of +3.45 [2.78, 4.13].
+**Distillation is the only lever whose interval clears the equivalence margin: +3.41 points on 3-OOD** (Table \ref{tbl-primary}; 90% CI [2.46, 4.37]), positive on every seed and unchanged in-domain, which refutes H2 for distillation. +SBI, +SBI+KD, and +320 px also improve 3-OOD, but their intervals reach below the margin, so they are inconclusive; with a fourth seed, +Degradation is equivalent to the baseline ($-0.16$ [$-1.13$, 0.80]). Neither degradation nor 320 px lowers 3-OOD, refuting H3. The baseline does not reach the EfficientNet-B0 reference (H1 refuted), and it already separates our SBI blends at 0.914 AUROC (H5 confirmed), which explains why SBI adds little.
 
-
+**The gain is concentrated on CDF.** On DFDC and DFDCP alone, distillation gains +1.73 [0.53, 2.94], which no longer clears the margin. The teacher's model selection used Celeb-DF++ data [@yermakov-2026b], so part of the CDF gain may reflect leakage rather than transfer. The pilot seed shows a second caveat: under the pilot code, the baseline scored 3.70 points higher and distillation gained nothing ($-0.21$). Before the confirmatory runs we changed the resize path, made FP16 autocast uniform, and pinned seeds; retrained under the final code, the pilot seed gives +3.62 and the five-seed gain is +3.45 [2.78, 4.13]. We cannot isolate which change lowered the baseline, so part of the gain may reflect a weaker baseline under the final code.
 
 ## What drives the distillation gain?
 
-Fig. \ref{fig:effects}a and Table \ref{tbl-addendum-absolute} dissect the loss. **The logit term carries the gain:** logit-only distillation matches full distillation, whereas feature-only distillation gains less than one point. Removing the confidence gate does not hurt, so neither the feature term nor the gate is needed on the development benchmarks. Our distillation beats label smoothing directly (+2.27 [0.66, 3.88]), but label smoothing itself is not separable from the baseline, so the share of the gain that a generic soft target would give remains open. Against the teacher, the student closes about a fifth of the student--teacher gap on 3-OOD. Because the teacher is cached on un-augmented crops, its targets do not match the augmented views the student sees [@beyer-2022], which may explain the weak feature term.
+Fig. \ref{fig:effects}a and Table \ref{tbl-addendum-absolute} dissect the loss. **On the development benchmarks the logit term carries the gain:** logit-only distillation matches the registered loss, feature-only distillation gains less than one point, and removing the gate does not hurt. We therefore recommend plain logit distillation; the gated loss is only the configuration we registered. Distillation beats label smoothing directly (+2.27 [0.66, 3.88]), but label smoothing itself is not separable from the baseline, so the share a generic soft target would give remains open. Distillation does reduce cases where the student errs but the teacher is right (by 2.79 points, refuting H4), but a non-distilled EfficientNet-B0 reduces them almost as much (2.53), so this reduction is not teacher-specific. The student closes about a fifth of the gap to the teacher; because the teacher is cached on un-augmented crops, its targets do not match the augmented views [@beyer-2022].
 
 ```{=latex}
 \begin{table}[t]
 \centering
-\caption{Video AUROC (\%) of exploratory controls on the development benchmarks (3-OOD) and on the independent cohorts.}
+\caption{Video AUROC (\%) of post-hoc controls on the development benchmarks (3-OOD) and on the independent cohorts (UADFV: 98 videos, descriptive).}
 \label{tbl-addendum-absolute}
 \footnotesize
 \setlength{\tabcolsep}{3.6pt}
@@ -188,7 +188,7 @@ Fig. \ref{fig:effects}a and Table \ref{tbl-addendum-absolute} dissect the loss. 
 Method & 3-OOD & DFD & WildDF & UADFV \\
 \midrule
 MNV4-S baseline & 75.37 & 87.99 & 67.25 & 89.94 \\
-\textbf{+ Gated KD (ours)} & \textbf{78.78} & 88.67 & 70.11 & 90.33 \\
++ KD (gated, registered) & 78.78 & 88.67 & 70.11 & 90.33 \\
 \quad logit-only & 78.44 & 88.52 & 70.88 & 92.92 \\
 \quad feature-only & 76.29 & 87.43 & 71.36 & 89.80 \\
 \quad ungated & 79.27 & 88.58 & 72.05 & 92.97 \\
@@ -196,6 +196,8 @@ MNV4-S baseline & 75.37 & 87.99 & 67.25 & 89.94 \\
 \midrule
 EffNet-B0 baseline & 78.80 & 88.80 & 74.46 & 87.45 \\
 EffNet-B0 + KD & 79.13 & 89.20 & 74.68 & 91.91 \\
+\midrule
+\textit{GenD teacher} & \textit{91.03} & \textit{96.74} & \textit{89.19} & \textit{99.17} \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -203,12 +205,12 @@ EffNet-B0 + KD & 79.13 & 89.20 & 74.68 & 91.91 \\
 
 ## Is the distilled student efficient? {#sec:backbone}
 
-**The distilled MobileNetV4 matches a same-pipeline EfficientNet-B0 on 3-OOD (78.78% vs. 78.80%) at 48% of its GMACs** and with 2.5$\times$ (PyTorch) to 4.0$\times$ (ONNX Runtime) lower single-thread CPU latency in both sessions (Table \ref{tbl-cost}). The matched EfficientNet-B0 reproduces the published reference of Guo et al. [@guo-2024] on CDF (82.51% vs. 82.77%), which confirms that our pipeline is calibrated. Distilling into EfficientNet-B0 adds little on 3-OOD, so distillation helps the smaller backbone more.
+**At video level, the distilled MobileNetV4 is equivalent to a same-pipeline EfficientNet-B0 on 3-OOD** (78.78% vs. 78.80%; $-0.02$ [$-1.13$, 1.09]) at 48% of its GMACs and with 2.5$\times$ (PyTorch) to 4.0$\times$ (ONNX Runtime) lower single-thread CPU latency in both sessions (Table \ref{tbl-cost}). At frame level it trails EfficientNet-B0 by 1.26 points, and on WildDeepfake by 4.35. A plain EfficientNet-B0 gains as much over the MobileNetV4 baseline as distillation does, without a teacher, and distillation adds little to it; distillation thus buys EfficientNet-B0-level development accuracy at MobileNetV4 cost. Our EfficientNet-B0 reaches the published CDF reference of Guo et al. [@guo-2024] (82.51% at 32 frames vs. 82.77% at 8 frames) and exceeds its DFDC reference (75.69% vs. 73.57%).
 
 ```{=latex}
 \begin{table}[t]
 \centering
-\caption{Single-crop inference cost at 224 px (batch 1, median of 1,000 passes, session 1 / session 2). CPU: one Xeon 2.0 GHz thread, FP32; T4: FP16.}
+\caption{Single-crop inference cost at 224 px (batch 1, median of 1,000 passes, session 1 / session 2). CPU: one thread of a 2-vCPU cloud Xeon 2.0 GHz, FP32; T4: FP16.}
 \label{tbl-cost}
 \footnotesize
 \setlength{\tabcolsep}{3.2pt}
@@ -217,7 +219,7 @@ EffNet-B0 + KD & 79.13 & 89.20 & 74.68 & 91.91 \\
 Backbone & Par. & GMAC & CPU Torch & CPU ONNX & T4 \\
  & (M) & & (ms) & (ms) & (ms) \\
 \midrule
-\textbf{MNV4-S (ours)} & \textbf{2.49} & \textbf{0.185} & \textbf{14.4 / 15.1} & \textbf{5.3 / 4.1} & \textbf{6.6 / 6.8} \\
+\textbf{MNV4-S} & \textbf{2.49} & \textbf{0.185} & \textbf{14.4 / 15.1} & \textbf{5.3 / 4.1} & \textbf{6.6 / 6.8} \\
 EffNet-B0 & 4.01 & 0.385 & 37.0 / 37.2 & 16.9 / 16.4 & 9.8 / 10.5 \\
 Ratio & 1.6 & 2.1 & 2.5 / 2.5 & 4.0 / 4.0 & 1.5 / 1.5 \\
 \bottomrule
@@ -227,16 +229,16 @@ Ratio & 1.6 & 2.1 & 2.5 / 2.5 & 4.0 / 4.0 & 1.5 / 1.5 \\
 
 ## Does the gain hold on independent cohorts?
 
-**On cohorts not used for development, our distillation is not reliably better than the baseline** (Fig. \ref{fig:effects}b): its intervals include zero on DFD, WildDeepfake, and UADFV. The best lever changes with the dataset: +320 px leads on DFD, while among training levers +Degradation leads on WildDeepfake (+5.73 [2.96, 8.49]) and UADFV (+5.42 [2.17, 8.68]) yet hurts DFD. On WildDeepfake, the ungated and feature-only variants even outscore full distillation, so the logit-only conclusion from the development benchmarks does not transfer. DF40 is excluded from clean transfer claims: frame file size alone separates its real and fake videos (AUROC 0.81, against 0.49 on DFD), and the baseline collapses on its unconfounded methods.
+**On cohorts not used for development, distillation is not reliably better than the baseline** (Fig. \ref{fig:effects}b): its intervals include zero on DFD and WildDeepfake, and UADFV is too small to decide. The teacher leaves ample headroom there (Table \ref{tbl-addendum-absolute}). The best lever changes with the dataset: +320 px leads on DFD, while among training levers +Degradation leads on WildDeepfake (+5.73 [2.96, 8.49]) yet hurts DFD. On WildDeepfake, the ungated and feature-only variants outscore the registered loss, so the logit-only conclusion does not transfer. On DF40, distillation shows its largest gain (+9.31 [5.82, 12.80]), but frame file size alone separates real and fake videos there (AUROC 0.81, against 0.49 on DFD) and the baseline is below chance on the unconfounded methods, so we read DF40 gains as recovery from a confounded baseline, not as transfer.
 
 # Discussion and limitations
 
-**Practical takeaway.** Distillation from a foundation-model detector is a free upgrade at inference time and is the safest default for a lightweight detector when CPU latency is the constraint; the logit term alone suffices on standard benchmarks. Teams that target compressed in-the-wild video should, however, validate on several independent cohorts, because degradation augmentation and larger inputs trade off differently across them.
+**Practical takeaway.** Distillation from a foundation-model detector costs nothing at inference and is worth trying for a lightweight detector, but our evidence supports it on the development benchmarks only, mainly on CDF, and plain logit distillation suffices. A slightly larger backbone gives similar development gains without a teacher. Teams that target compressed in-the-wild video should validate on several independent cohorts, because degradation augmentation and larger inputs trade off differently across them.
 
-**Limitations.** We use one training corpus, one teacher whose model selection involved Celeb-DF++ data [@yermakov-2026b] (consistent with the largest gain on CDF and none on UADFV), and three to five seeds with fixed initialization, SBI bank, and teacher cache. UADFV is small, the exploratory contrasts are uncorrected, and the latency excludes video decoding and face detection. Our SBI re-implementation was not checked against the official code. Online, view-consistent distillation and non-CLIP teachers on other source corpora are natural next steps.
+**Limitations.** We use one training corpus, one teacher whose model selection involved Celeb-DF++ data, and three to five seeds with fixed initialization, SBI bank, and teacher cache. The pilot that fixed hyperparameters and levers was scored on the development sets, and a code change between pilot and confirmatory runs lowered the baseline. The comparison with DeepfakeBench mixes protocols, the post-hoc contrasts are uncorrected, UADFV is small, and latency excludes video decoding, face detection, and edge hardware. Our SBI re-implementation was not checked against the official code.
 
 # Conclusion
 
-A lightweight MobileNetV4-Conv-Small detector gains the most from distilling a frozen CLIP-based detector: among the levers we compared, only distillation clearly improves cross-dataset AUROC, it lifts the student above heavier Xception- and EfficientNet-B4-based detectors, and it matches EfficientNet-B0 at a fraction of the CPU latency. The gain, however, does not transfer uniformly to independent cohorts, so lightweight detectors should be judged on several independent datasets together with matched compute benchmarks.
+In a matched, prespecified comparison, distilling a frozen CLIP-based detector was the only training lever that clearly improved a lightweight MobileNetV4-Conv-Small on the development benchmarks, bringing it level with heavier detectors and with EfficientNet-B0 at lower CPU latency. The gain rests mostly on Celeb-DF, comes from the logit term, and does not transfer reliably to independent cohorts, so lightweight detectors should be judged on several independent datasets together with matched compute benchmarks.
 
 \clearpage

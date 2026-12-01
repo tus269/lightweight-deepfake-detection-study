@@ -74,7 +74,7 @@ fig.subplots_adjust(left=0.175, right=0.985, top=0.875, bottom=0.23, wspace=0.48
 # --- Panel (a): Development 3-OOD ---
 kd = add["kd_components"]
 rows = [
-    ("Gated KD (ours)", kd["KD - E0"]),
+    ("KD (gated)", kd["KD - E0"]),
     ("Logit-only KD", kd["KD-logit - E0"]),
     ("Feature-only KD", kd["KD-feat - E0"]),
     ("Ungated KD", kd["KD-nogate - E0"]),
@@ -98,7 +98,7 @@ for y, (name, r) in enumerate(rows):
 
 left.set_yticks(range(len(rows)), [n for n, _ in rows])
 for tick_lbl in left.get_yticklabels():
-    if tick_lbl.get_text() == "Gated KD (ours)":
+    if tick_lbl.get_text() == "KD (gated)":
         tick_lbl.set_fontweight("bold")
         tick_lbl.set_color(BLUE)
 left.set_ylim(len(rows) - 0.30, -0.88)
@@ -110,7 +110,7 @@ left.text(0.0, -0.60, "±1.5 pp equivalence", fontsize=6.1, color=MUTED, ha="cen
 
 # --- Panel (b): Independent cohorts ---
 arms = ["KD", "KD-nogate", "EffB0", "RES320", "DEG"]
-NAMES = {"KD": "Gated KD (ours)", "KD-nogate": "Ungated KD", "EffB0": "EffNet-B0",
+NAMES = {"KD": "KD (gated)", "KD-nogate": "Ungated KD", "EffB0": "EffNet-B0",
          "RES320": "+ 320 px input", "DEG": "+ Degradation"}
 for y, arm in enumerate(arms):
     if y % 2 == 1:

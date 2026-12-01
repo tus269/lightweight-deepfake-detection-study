@@ -81,13 +81,52 @@ where $p_j=\sigma(z_j/T)$, $P$ maps 1,280 to 1,024 channels, $T=2$, $\alpha=1$, 
 
 **Compared levers.** *+SBI* re-implements self-blending [@shiohara-2022] with a fixed bank of four blends per real frame; *+SBI+KD* combines SBI with our distillation and down-weights the gate on SBI samples; *+Degradation* replaces JPEG with stronger rescaling, blur, and JPEG; *+320 px* enlarges the input. Exploratory controls remove parts of the loss (logit-only, feature-only, ungated), replace the teacher by label smoothing (targets 0.05/0.95) [@yuan-ls], and swap the backbone for EfficientNet-B0 [@tan-2019-efficientnet] with and without distillation.
 
+```{=latex}
+\begin{table*}
+\centering
+\caption{Video AUROC (\%, mean over seeds, 32 frames per video) of MobileNetV4-Conv-Small trained with each lever. $\Delta$ is the seed-paired 3-OOD difference to the baseline with its 90\% $t$-interval; the equivalence margin is $\pm1.5$ points. Best per column in bold.}
+\label{tbl-primary}
+\footnotesize
+\begin{tabular}{lrrrrrl}
+\toprule
+Method (MobileNetV4-Conv-Small) & FF++ (in-domain) & CDF & DFDC & DFDCP & 3-OOD & $\Delta$ 3-OOD [90\% CI] \\
+\midrule
+Baseline (BCE) & 97.74 & 77.40 & 72.19 & 76.51 & 75.37 & --- \\
++ SBI \cite{shiohara-2022} & 97.23 & 81.62 & 73.94 & 75.77 & 77.11 & $+1.91$ [$0.45, 3.37$] \\
++ SBI + KD & 97.05 & 81.41 & \textbf{74.81} & 77.38 & 77.87 & $+2.50$ [$1.4999, 3.50$] \\
++ Degradation & 96.75 & 80.16 & 72.07 & 73.47 & 75.23 & $+0.04$ [$-1.44, 1.51$] \\
++ 320 px input & \textbf{98.55} & 80.81 & 73.20 & 76.08 & 76.70 & $+1.50$ [$0.72, 2.28$] \\
+\textbf{+ Gated KD (ours)} & 97.84 & \textbf{84.16} & 74.61 & \textbf{77.56} & \textbf{78.78} & $\mathbf{+3.41}$ [$\mathbf{2.46, 4.37}$] \\
+\bottomrule
+\end{tabular}
+\end{table*}
+```
+
+```{=latex}
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{../figures/fig_icip_effects.pdf}
+\caption{Seed-paired AUROC differences with 90\% $t$-intervals. (a) Development benchmarks (3-OOD), each model against the baseline of its own backbone. (b) Independent cohorts against the MobileNetV4-Conv-Small baseline. The shaded band is the $\pm1.5$-point equivalence margin. On the development benchmarks only variants with the logit term clear the margin; on independent cohorts no lever wins everywhere.}
+\label{fig:effects}
+\end{figure*}
+```
+
 ## Statistical protocol
 
 Hypotheses, seeds, and decision rules were frozen before the confirmatory runs. We report seed-paired differences with 90% $t$-intervals against a $\pm1.5$-point equivalence margin; exploratory and independent-cohort intervals are descriptive. Single-crop latency is the median of 1,000 passes in two separate sessions on one CPU thread (PyTorch and ONNX Runtime) and on a T4 GPU.
 
 ## Overall comparison
 
-Table \ref{tab:overall} places the distilled student next to detectors with larger backbones evaluated by DeepfakeBench [@yan-2023] under the same FF++ c23 training data; we quote their frame-level AUROC and report ours on the same frames. **With 7--8$\times$ fewer backbone parameters, our student has the highest average AUROC and the best CDF and DFDC scores**, while UCF remains best on DFDCP. Lightweight detectors tuned under their own protocols, such as SFMFNet [@lv-2025] and SBI with EfficientNet-B1 [@shiohara-2022], report higher scores; Section \ref{sec:backbone} compares backbones inside one pipeline.
+Table \ref{tab:overall} places the distilled student next to detectors with larger backbones evaluated by DeepfakeBench [@yan-2023] under the same FF++ c23 training data; we quote their frame-level AUROC and report ours on the same frames. **With 7--8$\times$ fewer backbone parameters, our student has the highest average AUROC and the best CDF and DFDC scores**, while UCF remains best on DFDCP. Lightweight detectors tuned under their own protocols, such as SFMFNet [@lv-2025] and SBI with EfficientNet-B1 [@shiohara-2022], report higher scores; Section \ref{sec:backbone} compares backbones inside one pipeline. Fig. \ref{fig:pareto} places these detectors by size: **distillation moves the 2.5M-parameter student above every Xception- and EfficientNet-B4-based detector**, and only the same-pipeline EfficientNet-B0 scores higher, at 1.6$\times$ the parameters and 2.5--4$\times$ the CPU latency.
+
+```{=latex}
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{../figures/fig_icip_pareto.pdf}
+\caption{Backbone parameters vs. mean frame-level AUROC on CDF, DFDC, and DFDCP for detectors trained on FF++ c23. Grey: DeepfakeBench \cite{yan-2023}; diamonds: EfficientNet-B0 in our pipeline without and with distillation.}
+\label{fig:pareto}
+\end{figure}
+```
 
 ```{=latex}
 \begin{table}[t]
@@ -122,35 +161,7 @@ Baseline & MNV4-S & 2.5 & 71.22 & 70.54 & 73.30 & 71.69 \\
 
 Table \ref{tbl-primary} reports video AUROC averaged over four seeds (three for +SBI, +Degradation, and +320 px). **Gated distillation is the only lever whose gain clears the equivalence margin: +3.41 points on 3-OOD** (90% CI [2.46, 4.37]), positive on every seed and unchanged in-domain. The gain is largest on CDF and smaller on DFDC and DFDCP. +SBI and +SBI+KD improve 3-OOD, but their intervals straddle the margin, and adding SBI to distillation lowers the score. +Degradation and +320 px leave 3-OOD unchanged, although +320 px gives the best FF++ score. Adding the pilot seed, retrained under the final code (the earlier pilot code had given a higher baseline), yields a five-seed gain of +3.45 [2.78, 4.13].
 
-```{=latex}
-\begin{table*}
-\centering
-\caption{Video AUROC (\%, mean over seeds, 32 frames per video) of MobileNetV4-Conv-Small trained with each lever. $\Delta$ is the seed-paired 3-OOD difference to the baseline with its 90\% $t$-interval; the equivalence margin is $\pm1.5$ points. Best per column in bold.}
-\label{tbl-primary}
-\footnotesize
-\begin{tabular}{lrrrrrl}
-\toprule
-Method (MobileNetV4-Conv-Small) & FF++ (in-domain) & CDF & DFDC & DFDCP & 3-OOD & $\Delta$ 3-OOD [90\% CI] \\
-\midrule
-Baseline (BCE) & 97.74 & 77.40 & 72.19 & 76.51 & 75.37 & --- \\
-+ SBI \cite{shiohara-2022} & 97.23 & 81.62 & 73.94 & 75.77 & 77.11 & $+1.91$ [$0.45, 3.37$] \\
-+ SBI + KD & 97.05 & 81.41 & \textbf{74.81} & 77.38 & 77.87 & $+2.50$ [$1.50, 3.50$] \\
-+ Degradation & 96.75 & 80.16 & 72.07 & 73.47 & 75.23 & $+0.04$ [$-1.44, 1.51$] \\
-+ 320 px input & \textbf{98.55} & 80.81 & 73.20 & 76.08 & 76.70 & $+1.50$ [$0.72, 2.28$] \\
-\textbf{+ Gated KD (ours)} & 97.84 & \textbf{84.16} & 74.61 & \textbf{77.56} & \textbf{78.78} & $\mathbf{+3.41}$ [$\mathbf{2.46, 4.37}$] \\
-\bottomrule
-\end{tabular}
-\end{table*}
-```
 
-```{=latex}
-\begin{figure*}[t]
-\centering
-\includegraphics[width=\textwidth]{../figures/fig_icip_effects.pdf}
-\caption{Seed-paired AUROC differences with 90\% $t$-intervals. (a) Development benchmarks (3-OOD), each model against the baseline of its own backbone. (b) Independent cohorts against the MobileNetV4-Conv-Small baseline. The shaded band is the $\pm1.5$-point equivalence margin. On the development benchmarks only variants with the logit term clear the margin; on independent cohorts no lever wins everywhere.}
-\label{fig:effects}
-\end{figure*}
-```
 
 ## What drives the distillation gain?
 

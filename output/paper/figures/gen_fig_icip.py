@@ -30,6 +30,18 @@ add_p = find("work/BAKD_addendum/results/addendum_results.json", "results/addend
 fresh_p = find("work/BAKD_addendum3/results/fresh_results.json", "results/addendum3/fresh_results.json")
 add = json.loads(add_p.read_text(encoding="utf-8"))
 fresh = json.loads(fresh_p.read_text(encoding="utf-8"))
+held_p = find("work/BAKD_eval/paper_results/heldout_results.json", "results/paper_run/heldout_results.json")
+held = json.loads(held_p.read_text(encoding="utf-8"))["paired_vs_E0"]
+
+
+def held_row(arm, cohort):
+    """Confirmatory held-out contrast (paper run) in the addendum format."""
+    r = held[arm][cohort]
+    return {"mean": r["delta_pp"], "ci90": r["ci90"], "n": r["n_seeds"]}
+
+
+def cohort_row(arm, cohort):
+    return add["heldout"][cohort][arm] if arm in add["heldout"][cohort] else held_row(arm, cohort)
 
 plt.rcParams.update({
     "font.family": "sans-serif",
@@ -68,8 +80,8 @@ def draw(ax, y, r, color, mark, ms=4.8):
     return m, lo, hi
 
 
-fig, (left, right) = plt.subplots(1, 2, figsize=(7.02, 2.26))
-fig.subplots_adjust(left=0.175, right=0.985, top=0.875, bottom=0.23, wspace=0.48)
+fig, (left, right) = plt.subplots(1, 2, figsize=(7.02, 2.55))
+fig.subplots_adjust(left=0.175, right=0.985, top=0.89, bottom=0.21, wspace=0.48)
 
 # --- Panel (a): Development 3-OOD ---
 kd = add["kd_components"]
@@ -109,14 +121,14 @@ left.text(0.0, -0.60, "±1.5 pp equivalence", fontsize=6.1, color=MUTED, ha="cen
           bbox=dict(boxstyle="round,pad=0.12", fc="white", ec=BAND_EDGE, lw=0.6, alpha=0.95), zorder=5)
 
 # --- Panel (b): Independent cohorts ---
-arms = ["KD", "KD-nogate", "EffB0", "RES320", "DEG"]
-NAMES = {"KD": "KD (gated)", "KD-nogate": "Ungated KD", "EffB0": "EffNet-B0",
+arms = ["KD", "KD-nogate", "SBI", "BAKD", "EffB0", "RES320", "DEG"]
+NAMES = {"KD": "KD (gated)", "KD-nogate": "Ungated KD", "SBI": "+ SBI", "BAKD": "BAKD", "EffB0": "EffNet-B0",
          "RES320": "+ 320 px input", "DEG": "+ Degradation"}
 for y, arm in enumerate(arms):
     if y % 2 == 1:
         right.axhspan(y - 0.44, y + 0.44, color="#F8FAFC", zorder=0)
-    draw(right, y - 0.23, add["heldout"]["DFD"][arm], BLUE, "o", ms=4.5)
-    draw(right, y, add["heldout"]["WildDF"][arm], ORANGE, "s", ms=4.3)
+    draw(right, y - 0.23, cohort_row(arm, "DFD"), BLUE, "o", ms=4.5)
+    draw(right, y, cohort_row(arm, "WildDF"), ORANGE, "s", ms=4.3)
     draw(right, y + 0.23, fresh["contrasts"][f"{arm} - E0"], GREEN, "^", ms=4.7)
 
 right.set_yticks(range(len(arms)), [NAMES[a] for a in arms])
@@ -125,9 +137,9 @@ right.set_xlim(-9.6, 11.8)
 right.set_title("(b) Independent cohorts (vs. MobileNetV4-S baseline)", loc="left", pad=6, fontsize=8.0, fontweight="bold", color=INK)
 right.set_xlabel("AUROC difference (points, 90% $t$-CI)", labelpad=3, color=INK)
 
-for lab, col, mk in (("DFD", BLUE, "o"), ("WildDeepfake", ORANGE, "s"), ("UADFV", GREEN, "^")):
+for lab, col, mk in (("DFD", BLUE, "o"), ("WildDeepfake", ORANGE, "s"), ("UADFV (post-hoc)", GREEN, "^")):
     right.plot([], [], mk, color=col, markeredgecolor="white", markeredgewidth=0.6, markersize=5.0, label=lab)
-right.legend(loc="upper center", bbox_to_anchor=(0.5, -0.30), ncol=3, frameon=False,
+right.legend(loc="upper center", bbox_to_anchor=(0.5, -0.24), ncol=3, frameon=False,
              borderaxespad=0, handletextpad=0.35, columnspacing=1.2, fontsize=7.2)
 
 for ax in (left, right):

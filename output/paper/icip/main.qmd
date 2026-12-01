@@ -45,6 +45,15 @@ Deepfake detection, knowledge distillation, lightweight networks, cross-dataset 
 
 Face forgery detectors lose much of their accuracy on datasets they were not trained on [@yan-2023; @zi-2021-wilddeepfake], and edge deployments must score several face crops per video on a CPU. The methods that generalize best are built on heavy networks: Xception and EfficientNet-B4 detectors with frequency, blending, or disentanglement modules [@qian-2020-f3net; @luo-2021-srm; @yan-2023-ucf; @shiohara-2022], and CLIP ViT-L/14 models adapted to forgery detection [@khan-2024-clipping; @tan-2025-c2pclip; @yermakov-2026b]. Lightweight detectors [@afchar-2018; @chen-2022-dfhpp; @guo-2024-ldfnet; @lv-2025], in turn, are usually reported under their own protocols, which differ widely across papers [@deng-2024].
 
+```{=latex}
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{../figures/fig_icip_method.pdf}
+\caption{Registered distillation configuration; the input example is a real FF++ c23 face crop (video 000). The frozen (snowflake) GenD CLIP ViT-L/14 teacher runs once on un-augmented FF++ frames to cache the logit $z_t$ and the L2-normalised CLS feature $f_t$. The trained (flame) MobileNetV4-Conv-Small student sees augmented views; its pooled feature $f_s$ feeds the binary head ($z_s$) and a training-only projection $P$ (dashed). Ablations set $\beta=0$ (logit-only), $\alpha=0$ (feature-only), or $g=1$ (ungated). Only the student and its head are deployed.}
+\label{fig:method}
+\end{figure*}
+```
+
 Three gaps follow. First, it is unclear which of the generalization levers developed for heavy backbones still help a network with a few million parameters. Second, distilling a foundation-model detector into such a network has rarely been compared with cheaper alternatives, such as self-blending, augmentation, or input resolution, under one matched protocol. Third, gains measured on the usual development benchmarks are seldom checked on cohorts that played no role in development.
 
 We address these gaps with a matched study of a MobileNetV4-Conv-Small detector [@qin-2024-mobilenetv4] trained on FaceForensics++ (FF++), with hypotheses and decision rules registered before the confirmatory runs. Our contributions are:
@@ -65,21 +74,34 @@ We address these gaps with a matched study of a MobileNetV4-Conv-Small detector 
 
 ## Datasets and evaluation protocol
 
-All models are trained on the official FF++ c23 split [@rossler-2019] (Deepfakes, Face2Face, FaceSwap, NeuralTextures), stored as 256 px face crops with landmarks [@yan-2023]. Training and validation use eight evenly spaced frames per video, and we keep the epoch with the best FF++ validation video AUROC. Testing averages frame probabilities over up to 32 frames per video. The development benchmarks are Celeb-DFv2 (CDF, 518 videos), DFDC (4,704), and DFDC Preview (DFDCP, 654) [@li-2020-celebdf; @dolhansky-2020; @dolhansky-2019]; their mean video AUROC (**3-OOD**) is the primary outcome. Frame lists for the independent cohorts DFD, which is distributed with FF++ and is therefore near-domain, WildDeepfake, and DF40, whose real videos are those of CDF, were hash-locked before training [@dufour-2019; @zi-2021-wilddeepfake; @yan-2024-df40]; UADFV [@yang-2019-uadfv] was added after training.
+All models are trained on the official FF++ c23 split [@rossler-2019] (Deepfakes, Face2Face, FaceSwap, NeuralTextures), stored as 256 px face crops with landmarks [@yan-2023]. Training and validation use eight evenly spaced frames per video, and we keep the epoch with the best FF++ validation video AUROC. Testing averages frame probabilities over up to 32 frames per video. The development benchmarks are Celeb-DFv2 (CDF, 518 videos), DFDC (4,704), and DFDC Preview (DFDCP, 654) [@li-2020-celebdf; @dolhansky-2020; @dolhansky-2019]; their mean video AUROC (**3-OOD**) is the primary outcome. Frame lists for the independent cohorts DFD (3,429 videos), which is distributed with FF++ and is therefore near-domain, WildDeepfake (806 face sequences), and DF40 (20 methods), whose real videos are those of CDF, were hash-locked before training [@dufour-2019; @zi-2021-wilddeepfake; @yan-2024-df40]; UADFV (98 videos) [@yang-2019-uadfv] was added after training.
+
 
 ```{=latex}
-\begin{figure*}[t]
+\begin{table}[!b]
 \centering
-\includegraphics[width=\textwidth]{../figures/fig_icip_method.pdf}
-\caption{Registered distillation configuration; the input example is a real FF++ c23 face crop (video 000). The frozen (snowflake) GenD CLIP ViT-L/14 teacher runs once on un-augmented FF++ frames to cache the logit $z_t$ and the L2-normalised CLS feature $f_t$. The trained (flame) MobileNetV4-Conv-Small student sees augmented views; its pooled feature $f_s$ feeds the binary head ($z_s$) and a training-only projection $P$ (dashed). Ablations set $\beta=0$ (logit-only), $\alpha=0$ (feature-only), or $g=1$ (ungated). Only the student and its head are deployed.}
-\label{fig:method}
-\end{figure*}
+\caption{Registered hypotheses, decision rules (3-OOD video AUROC unless stated), results on the registered seeds, and verdicts.}
+\label{tab:prereg}
+\footnotesize
+\setlength{\tabcolsep}{2pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.40\columnwidth}>{\raggedright\arraybackslash}p{0.33\columnwidth}>{\raggedright\arraybackslash}p{0.23\columnwidth}@{}}
+\toprule
+Hypothesis (rule) & Result & Verdict \\
+\midrule
+H1: baseline beats EffNet-B0 ref. (CDF 82.77, DFDC 73.57) & 77.40, 72.19 & refuted \\
+H2: SBI, KD, BAKD within $\pm1.5$ (TOST) & KD $+3.41$; SBI $+1.91$; BAKD $+2.50$ & KD refuted; others inconcl. \\
+H3: Degr., 320 px lower 3-OOD; 320 px raises FF++ & $+0.04$, $+1.50$ (Holm $p{=}1$); FF++ $+0.81$ ($p{=}0.018$) & 3-OOD refuted; FF++ confirmed \\
+H4: KD, BAKD cut student-wrong/teacher-right by $\le$2 pp & KD $-2.79$; BAKD $-2.28$ & KD refuted; BAKD inconcl. \\
+H5: baseline AUROC real vs.\ SBI $\ge0.85$ & 0.914 & confirmed \\
+\bottomrule
+\end{tabular}
+\end{table}
 ```
 
 ```{=latex}
 \begin{table}[t]
 \centering
-\caption{Frame-level AUROC (\%) of detectors trained on FF++ c23. Upper rows: all DeepfakeBench \cite{yan-2023} detectors with an Xception or EfficientNet-B4 backbone (single runs, quoted). Lower rows: our pipeline (four-seed means). Parameters: backbone with a binary head. Best per column in bold.}
+\caption{Frame-level AUROC (\%) of detectors trained on FF++ c23. Upper rows: all DeepfakeBench \cite{yan-2023} detectors with an Xception or EfficientNet-B4 backbone (single runs, quoted). Lower rows: our pipeline (four-seed means). Parameters: backbone with a binary head. Best deployable model per column in bold; the teacher is shown for reference.}
 \label{tab:overall}
 \footnotesize
 \setlength{\tabcolsep}{3.0pt}
@@ -101,6 +123,8 @@ Baseline & MNV4-S & 2.5 & 71.22 & 70.54 & 73.30 & 71.69 \\
 \textbf{+ KD (ours)} & MNV4-S & 2.5 & 76.89 & 72.52 & 74.22 & 74.54 \\
 Baseline & EffNet-B0 & 4.0 & \textbf{77.08} & 73.57 & 76.76 & 75.80 \\
 + KD & EffNet-B0 & 4.0 & 74.72 & \textbf{73.75} & \textbf{80.07} & \textbf{76.18} \\
+\midrule
+\textit{GenD teacher} & \textit{ViT-L/14} & \textit{303.2} & \textit{89.45} & \textit{83.24} & \textit{85.58} & \textit{86.09} \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -110,31 +134,11 @@ Baseline & EffNet-B0 & 4.0 & \textbf{77.08} & 73.57 & 76.76 & 75.80 \\
 \begin{figure}[t]
 \centering
 \includegraphics[width=\columnwidth]{../figures/fig_icip_pareto.pdf}
-\caption{Backbone parameters vs. mean frame-level AUROC on CDF, DFDC, and DFDCP (Table \ref{tab:overall}). Grey: DeepfakeBench \cite{yan-2023} (FWA, 64.0, lies below the axis); diamonds: EfficientNet-B0 in our pipeline without and with distillation.}
+\caption{Backbone parameters vs. mean frame-level AUROC on CDF, DFDC, and DFDCP (Table \ref{tab:overall}). Grey: DeepfakeBench \cite{yan-2023} (FWA, 64.0, lies below the axis; the teacher, 86.1 at 303M parameters, lies beyond it); diamonds: EfficientNet-B0 in our pipeline without and with distillation.}
 \label{fig:pareto}
 \end{figure}
 ```
 
-```{=latex}
-\begin{table}[t]
-\centering
-\caption{Registered hypotheses, decision rules (3-OOD video AUROC unless stated), results on the registered seeds, and verdicts.}
-\label{tab:prereg}
-\footnotesize
-\setlength{\tabcolsep}{2pt}
-\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.40\columnwidth}>{\raggedright\arraybackslash}p{0.33\columnwidth}>{\raggedright\arraybackslash}p{0.23\columnwidth}@{}}
-\toprule
-Hypothesis (rule) & Result & Verdict \\
-\midrule
-H1: baseline beats EffNet-B0 ref. (CDF 82.77, DFDC 73.57) & 77.40, 72.19 & refuted \\
-H2: SBI, KD, BAKD within $\pm1.5$ (TOST) & KD $+3.41$; SBI $+1.91$; BAKD $+2.50$ & KD refuted; others inconcl. \\
-H3: Degr., 320 px lower 3-OOD; 320 px raises FF++ & $+0.04$, $+1.50$ (Holm $p{=}1$); FF++ $+0.81$ ($p{=}0.018$) & 3-OOD refuted; FF++ confirmed \\
-H4: KD, BAKD cut student-wrong/teacher-right by $\le$2 pp & KD $-2.79$; BAKD $-2.28$ & KD refuted; BAKD inconcl. \\
-H5: baseline AUROC real vs.\ SBI $\ge0.85$ & 0.914 & confirmed \\
-\bottomrule
-\end{tabular}
-\end{table}
-```
 
 ```{=latex}
 \begin{table*}
@@ -227,7 +231,7 @@ EffNet-B0 + KD & 79.13 & 89.20 & 74.68 & 91.91 \\
 
 ## Is the distilled student efficient? {#sec:backbone}
 
-**At video level, the distilled MobileNetV4 is equivalent to a same-pipeline EfficientNet-B0 on 3-OOD** (78.78% vs. 78.80%; $-0.02$ [$-1.13$, 1.09]) at 48% of its GMACs and with 2.5$\times$ (PyTorch) and 3--4$\times$ (ONNX Runtime) lower single-thread CPU latency in both sessions (Table \ref{tab:cost}). At frame level it trails EfficientNet-B0 by 1.26 points, and on WildDeepfake by 4.35. A plain EfficientNet-B0 gains as much over the MobileNetV4 baseline as distillation does, without a teacher, and distillation adds little to it; distillation thus buys EfficientNet-B0-level development accuracy at MobileNetV4 cost. Our EfficientNet-B0 reaches the published CDF reference of Guo et al. [@guo-2024] (82.51% at 32 frames vs. 82.77% at 8 frames) and exceeds its DFDC reference (75.69% vs. 73.57%).
+**At video level, the distilled MobileNetV4 is equivalent to a same-pipeline EfficientNet-B0 on 3-OOD** (78.78% vs. 78.80%; $-0.02$ [$-1.13$, 1.09]) at 48% of its GMACs and with 2.5$\times$ (PyTorch) and 3--4$\times$ (ONNX Runtime) lower single-thread CPU latency in both sessions (Table \ref{tab:cost}). At frame level it trails EfficientNet-B0 by 1.26 points, and on WildDeepfake by 4.35. A plain EfficientNet-B0 gains as much over the MobileNetV4 baseline as distillation does, without a teacher, and distillation adds little to it on 3-OOD, lowering its CDF score ($-1.77$ [$-2.70$, $-0.84$]) while raising DFDCP ($+2.84$ [1.36, 4.31]); distillation thus buys EfficientNet-B0-level development accuracy at MobileNetV4 cost. Our EfficientNet-B0 reaches the published CDF reference of Guo et al. [@guo-2024] (82.51% at 32 frames vs. 82.77% at 8 frames) and exceeds its DFDC reference (75.69% vs. 73.57%).
 
 ```{=latex}
 \begin{table}[t]
@@ -257,10 +261,8 @@ Ratio & 1.6 & 2.1 & 2.5 / 2.5 & 4.0 / 4.0 & 1.5 / 1.5 \\
 
 **Practical takeaway.** Distillation from a foundation-model detector costs nothing at inference and is worth trying for a lightweight detector, but our evidence supports it on the development benchmarks only, mainly on CDF, and plain logit distillation suffices. A slightly larger backbone gives similar development gains without a teacher. Teams that target compressed in-the-wild video should validate on several independent cohorts, because degradation augmentation and larger inputs trade off differently across them.
 
-**Limitations.** We use one training corpus, one teacher whose model selection involved Celeb-DF++ data, and three to five seeds with fixed initialization, SBI bank, and teacher cache. The pilot that fixed hyperparameters and levers was scored on the development sets, and an unexplained difference between pilot and confirmatory training lowered the baseline. The comparison with DeepfakeBench mixes protocols, the post-hoc contrasts are uncorrected, UADFV is small, and latency excludes video decoding, face detection, and edge hardware. Our SBI re-implementation was not checked against the official code.
+**Limitations.** We use one training corpus, one teacher whose model selection involved Celeb-DF++ data, and three to five seeds with fixed initialization, SBI bank, and teacher cache. The pilot that fixed hyperparameters and levers was scored on the development sets, and an unexplained difference between pilot and confirmatory training lowered the baseline. The comparison with DeepfakeBench mixes protocols, the post-hoc contrasts are uncorrected, UADFV is small, and latency excludes video decoding, face detection, and edge hardware. Only best-validation checkpoints were scored for the confirmatory seeds, so sensitivity to checkpoint selection is untested, and our SBI re-implementation was not checked against the official code.
 
 # Conclusion
 
 In a matched, prespecified comparison, distilling a frozen CLIP-based detector was the only training lever whose development-benchmark gain cleared the equivalence margin for a lightweight MobileNetV4-Conv-Small, bringing it level with heavier detectors and, at video level, with EfficientNet-B0 at lower CPU latency. The gain rests mostly on Celeb-DF, comes from the logit term, and is not reliably better than the baseline on independent cohorts, so lightweight detectors should be judged on several independent datasets together with matched compute benchmarks.
-
-\clearpage

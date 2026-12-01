@@ -56,7 +56,7 @@ All arms share the official FF++ c23 split [@rossler-2019] across four manipulat
 \begin{figure*}[t]
 \centering
 \includegraphics[width=\textwidth]{../figures/fig_icip_method.pdf}
-\caption{Gated distillation (full KD). The frozen (snowflake) GenD-CLIP ViT-L/14 teacher runs once on un-augmented FF++ c23 frames to cache logit $z_t$ and L2-normalised CLS feature $f_t$. The trained (flame) MobileNetV4-Conv-Small student sees augmented views; its pooled feature $f_s$ feeds the binary head ($z_s$) and a training-only projection $P$ (dashed). Follow-up ablations test $\beta=0$ (logit-only), $\alpha=0$ (feature-only), and $g=1$ (ungated); BAKD scales $g$ by 0.25 on SBI samples. Only the student and its head are deployed.}
+\caption{Gated distillation (full KD); the input example is a real FF++ c23 face crop (video 000). The frozen (snowflake) GenD-CLIP ViT-L/14 teacher runs once on un-augmented FF++ c23 frames to cache logit $z_t$ and L2-normalised CLS feature $f_t$. The trained (flame) MobileNetV4-Conv-Small student sees augmented views; its pooled feature $f_s$ feeds the binary head ($z_s$) and a training-only projection $P$ (dashed). Follow-up ablations test $\beta=0$ (logit-only), $\alpha=0$ (feature-only), and $g=1$ (ungated); BAKD scales $g$ by 0.25 on SBI samples. Only the student and its head are deployed.}
 \label{fig:method}
 \end{figure*}
 ```

@@ -3,7 +3,7 @@
 into MobileNetV4-Conv-Small.
 
 Visual language follows common A* method figures (tinted grouped panels with titles,
-frozen / trainable markers, stylised input glyphs, the objective at the output); every
+frozen / trainable markers, a real FF++ face crop as input, the objective at the output); every
 shape is drawn here, no image from another paper is used. Student stages follow
 timm `mobilenetv4_conv_small` (stem, 2 conv stages, 2 x 6 UIB blocks, 1x1 conv to 960,
 global pool, 1x1 head conv to 1280).
@@ -19,6 +19,8 @@ from matplotlib.patches import Arc, Ellipse, FancyArrowPatch, FancyBboxPatch, Pa
 from matplotlib.path import Path as MPath
 
 HERE = Path(__file__).resolve().parent
+# Real FF++ c23 face crop (256 px), copied from Drive datasets/FF/real/000/000.png
+FACE = plt.imread(HERE / "assets" / "ffpp_real_000_000.png")
 
 INK, SLATE, MUTED, HAIR = "#1E293B", "#475569", "#64748B", "#CBD5E1"
 T_C, T_BG, T_BD = "#A23B72", "#FBF1F6", "#E7BCD3"   # teacher (frozen)
@@ -87,24 +89,18 @@ def flame(ax, cx, cy, s=0.06, z=7):
     ax.add_patch(Polygon(v, closed=True, fc="#FFC94D", ec="none", zorder=z + 1, joinstyle="round"))
 
 
-def face(ax, x, y, s, grid=0, z=4):
-    """Stylised face crop glyph (no real image)."""
-    rbox(ax, x, y, s, s, fc="#F1F5F9", ec="#94A3B8", lw=0.7, rad=0.02 * s / 0.5, z=z)
-    cx, cy = x + s / 2, y + s * 0.47
-    ax.add_patch(Ellipse((cx, cy + s * 0.07), s * 0.68, s * 0.80, fc="#6B4F3A", ec="none", zorder=z + 1))
-    ax.add_patch(Rectangle((x + s * 0.12, y + s * 0.02), s * 0.76, s * 0.30, fc="#F1F5F9", ec="none", zorder=z + 1))
-    ax.add_patch(Ellipse((cx, cy - s * 0.02), s * 0.56, s * 0.70, fc="#FBE3D0", ec="#9A6B4F", lw=0.6, zorder=z + 2))
-    for ex in (-0.12, 0.12):
-        ax.add_patch(Ellipse((cx + ex * s, cy + 0.06 * s), 0.07 * s, 0.045 * s, fc="#334155", ec="none", zorder=z + 2))
-    ax.plot([cx, cx - 0.03 * s, cx + 0.01 * s], [cy + 0.02 * s, cy - 0.09 * s, cy - 0.10 * s],
-            color="#9A6B4F", lw=0.5, zorder=z + 2)
-    ax.add_patch(Arc((cx, cy - 0.16 * s), 0.18 * s, 0.08 * s, theta1=200, theta2=340,
-                     color="#B4534A", lw=0.8, zorder=z + 2))
+def photo(ax, x, y, s, grid=0, z=4):
+    """Face crop from the dataset, clipped to a rounded square, with an optional patch grid."""
+    clip = FancyBboxPatch((x, y), s, s, boxstyle=f"round,pad=0,rounding_size={0.025 * s / 0.5}",
+                          fc="none", ec="#64748B", lw=0.7, zorder=z + 2)
+    ax.add_patch(clip)
+    im = ax.imshow(FACE, extent=(x, x + s, y, y + s), interpolation="lanczos", zorder=z, aspect="auto")
+    im.set_clip_path(clip)
     if grid:
         for k in range(1, grid):
             t = k / grid
-            ax.plot([x + t * s] * 2, [y, y + s], color="white", lw=0.35, alpha=0.95, zorder=z + 3)
-            ax.plot([x, x + s], [y + t * s] * 2, color="white", lw=0.35, alpha=0.95, zorder=z + 3)
+            ax.plot([x + t * s] * 2, [y, y + s], color="white", lw=0.3, alpha=0.8, zorder=z + 1)
+            ax.plot([x, x + s], [y + t * s] * 2, color="white", lw=0.3, alpha=0.8, zorder=z + 1)
 
 
 def cylinder(ax, x, y, w, h, fc, ec, z=4):
@@ -140,7 +136,7 @@ ax.axis("off")
 # ---------------------------------------------------------------- input + legend (left column)
 FX, FY, FSZ = 0.20, 1.02, 0.52
 label(ax, FX + FSZ / 2, FY + FSZ + 0.10, "Input frame $x$", w="bold")
-face(ax, FX, FY, FSZ)
+photo(ax, FX, FY, FSZ)
 label(ax, FX + FSZ / 2, FY - 0.09, "FF++ c23 face", size=FS_S, color=SLATE)
 label(ax, FX + FSZ / 2, FY - 0.21, "label $y\\in\\{0,1\\}$", size=FS_S, color=SLATE)
 
@@ -168,7 +164,7 @@ snowflake(ax, PX1 - 0.12, TY1 - 0.10, r=0.05)
 tc = 1.73  # row centre
 
 GS = 0.40
-face(ax, 1.14, tc - GS / 2, GS, grid=16)
+photo(ax, 1.14, tc - GS / 2, GS, grid=16)
 label(ax, 1.14 + GS / 2, tc - GS / 2 - 0.08, "16×16 patches", size=5.9, color=SLATE)
 arrow(ax, (1.58, tc), (1.70, tc), col=T_C)
 
@@ -290,6 +286,8 @@ label(ax, 4.31, sc + 0.32, "$z_s$", size=FS_S, color=S_C)
 poly_arrow(ax, [(HX + 0.54, sc - 0.32), (XP, sc - 0.32), (XP, 1.06), (ex - 0.03, 1.06)], col=T_C, dashed=True)
 label(ax, 4.31, sc - 0.24, "$Pf_s$", size=FS_S, color=T_C)
 
+ax.set_xlim(0, W)
+ax.set_ylim(0, H)
 for ext in ("pdf", "png"):
     fig.savefig(HERE / f"fig_icip_method.{ext}", pad_inches=0.0)
 plt.close(fig)

@@ -1,0 +1,21 @@
+\begin{table}[t]
+\centering
+\caption{Seed-paired video-AUROC differences per development benchmark (points). Upper block: registered levers against the MobileNetV4 baseline (registered seeds). Lower block (post-hoc, four seeds): EfficientNet-B0 against the MobileNetV4 baseline, and distillation within EfficientNet-B0. Per-benchmark scores of the other Addendum 1 arms were not exported from the run and are not reported.}
+\label{tab:app-perbench}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Variant & CDF & DFDC & DFDCP & 3-OOD \\
+\midrule
++ SBI & $+5.19$ & $+2.11$ & $-1.56$ & $+1.91$ \\
+KD & $+6.77$ & $+2.42$ & $+1.05$ & $+3.41$ \\
+BAKD & $+4.02$ & $+2.62$ & $+0.87$ & $+2.50$ \\
++ Degradation & $+3.73$ & $+0.24$ & $-3.86$ & $+0.04$ \\
++ 320 px & $+4.38$ & $+1.37$ & $-1.25$ & $+1.50$ \\
+\midrule
+EffNet-B0 & $+5.11$ & $+3.49$ & $+1.68$ & $+3.43$ \\
+EffNet-B0 + KD vs.\ EffNet-B0 & $-1.77$ & $-0.08$ & $+2.84$ & $+0.33$ \\
+\bottomrule
+\end{tabular}
+\end{table}

@@ -1,0 +1,27 @@
+\begin{table}[t]
+\centering
+\caption{Video AUROC (\%) on the independent cohorts, mean over four seeds (BAKD and the locked arms: confirmatory seeds; SBI, Degradation, 320 px include the post-hoc seed). DF40: unweighted mean over its 20 methods, and over the six methods not flagged by the file-size audit (reported for baseline, KD, and BAKD, which have four confirmatory seeds).}
+\label{tab:app-cohorts}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Variant & DFD & WildDF & DF40 & DF40 unfl. & UADFV \\
+\midrule
+Baseline & 87.99 & 67.25 & 59.12 & 44.60 & 89.94 \\
++ SBI & 88.65 & 70.83 & 63.06 & --- & 91.73 \\
+KD (gated) & 88.67 & 70.11 & 68.43 & 59.91 & 90.33 \\
+BAKD & 88.55 & 71.05 & 67.45 & 63.72 & 92.77 \\
++ Degradation & 84.21 & 72.98 & 67.84 & --- & 95.37 \\
++ 320 px & 90.40 & 71.75 & 60.33 & --- & 87.45 \\
+KD logit-only & 88.52 & 70.88 & 64.80 & --- & 92.92 \\
+KD feature-only & 87.43 & 71.36 & 61.52 & --- & 89.80 \\
+KD ungated & 88.59 & 72.05 & 69.63 & --- & 92.97 \\
+Label smoothing & 87.76 & 69.52 & 60.84 & --- & 90.09 \\
+EffNet-B0 & 88.81 & 74.46 & 65.55 & --- & 87.45 \\
+EffNet-B0 + KD & 89.21 & 74.69 & 66.29 & --- & 91.91 \\
+\midrule
+\textit{GenD teacher} & \textit{96.74} & \textit{89.19} & \textit{86.37} & \textit{83.87} & \textit{99.17} \\
+\bottomrule
+\end{tabular}
+\end{table}

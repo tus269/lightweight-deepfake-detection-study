@@ -1,0 +1,27 @@
+\begin{table}[t]
+\centering
+\caption{Addendum 2 per benchmark: seed 42 trained with the earlier and with the final training code (video AUROC, \%). The registered rule used the best-validation checkpoint; the final-epoch rows are a post-hoc view. KD's best-validation checkpoint is its final epoch under both codes.}
+\label{tab:app-rerun42}
+\footnotesize
+\setlength{\tabcolsep}{2.6pt}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Seed 42 & FF++ & CDF & DFDC & DFDCP & 3-OOD \\
+\midrule
+\multicolumn{6}{@{}l}{\textit{Best-validation checkpoint}} \\
+Baseline, earlier code & 97.40 & 84.04 & 73.59 & 78.00 & 78.54 \\
+Baseline, final code & 97.97 & 80.90 & 72.01 & 71.64 & 74.85 \\
+\quad change & +0.57 & -3.14 & -1.59 & -6.36 & -3.70 \\
+KD, earlier code & 97.77 & 82.00 & 74.88 & 78.11 & 78.33 \\
+KD, final code & 97.66 & 84.83 & 74.65 & 75.91 & 78.46 \\
+\quad change & -0.10 & +2.83 & -0.23 & -2.20 & +0.13 \\
+\multicolumn{6}{@{}l}{\textit{Final epoch checkpoint}} \\
+Baseline, earlier code & 97.48 & 83.32 & 73.24 & 76.82 & 77.79 \\
+Baseline, final code & 97.53 & 82.27 & 73.07 & 75.58 & 76.97 \\
+\quad change & +0.04 & -1.05 & -0.17 & -1.24 & -0.82 \\
+KD, earlier code & 97.77 & 82.00 & 74.88 & 78.11 & 78.33 \\
+KD, final code & 97.66 & 84.83 & 74.65 & 75.91 & 78.46 \\
+\quad change & -0.10 & +2.83 & -0.23 & -2.20 & +0.13 \\
+\bottomrule
+\end{tabular}
+\end{table}

@@ -3,7 +3,7 @@ import shutil
 import sys
 from pathlib import Path
 
-ROOT = Path(r"D:\OneDrive\Documents\research\output")
+ROOT = Path(__file__).resolve().parents[2]  # the output/ folder
 ICIP = ROOT / "paper" / "icip"
 OUT = Path(sys.argv[1])
 

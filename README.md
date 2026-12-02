@@ -14,11 +14,12 @@ This is the working branch of a prespecified study of training levers for a ligh
 | `work/BAKD_rerun42/` | Addendum 2: seed-42 retraining under the final code |
 | `work/BAKD_addendum3/` | Addendum 3: UADFV evaluation and latency measurements |
 | `work/BAKD_pilot/`, `work/BAKD_diag/` | Exploratory pilot (seed 42) and diagnostics |
-| `output/paper/icip/` | ICIP 2027 manuscript (`main.qmd`, rendered `main.pdf`) and peer-review rounds in `reviews/` |
-| `output/paper/` | Longer IEEE-format manuscript and figure scripts (`figures/`) |
+| `output/paper/icip/` | ICIP 2027 manuscript (`main.qmd`, rendered `main.pdf`) |
+| `output/paper/journal/` | IEEE journal manuscript (`main.qmd`), analysis scripts, tables and figures |
+| `output/paper/` | Earlier IEEE-format manuscript and figure scripts (`figures/`) |
 | `output/bibtex/references.bib` | Bibliography (entries verified against DOI, arXiv or Crossref) |
 | `output/prereg_archive/` | Archived copies of the registration |
-| `knowledge/_meta/log.md` | Dated log of every decision, deviation, run and review |
+| `knowledge/_meta/log.md` | Dated log of every decision, deviation and run |
 | `release/` | Templates and scripts that build the `main` branch |
 
 ## Main result in brief

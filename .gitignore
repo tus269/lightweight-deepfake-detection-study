@@ -1,2 +1,34 @@
+# Python
 __pycache__/
 *.pyc
+.ipynb_checkpoints/
+
+# LaTeX / Quarto build files
+*.aux
+*.bbl
+*.blg
+*.fdb_latexmk
+*.fls
+*.log
+*.out
+*.synctex.gz
+*_files/
+
+# Build bundles (rebuilt by make_overleaf.py)
+*.zip
+
+# Internal review notes and drafts (kept locally, not part of the study record)
+reviews/
+output/paper/outline/
+output/paper/main.*.qmd
+output/paper/main.*.pdf
+output/paper/main.tex
+output/paper/references.*.bib
+output/paper/journal/figures/DESIGN.md
+
+# Editor and OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini

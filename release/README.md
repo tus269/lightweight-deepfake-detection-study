@@ -122,11 +122,7 @@ This verifies the file hashes and recomputes Table II, the seed-paired differenc
 
 The plan in [`preregistration/`](preregistration/) fixed H1–H5, the ±1.5-point margin, the seeds and the decision rules before any confirmatory run. The held-out frame lists were hash-locked on 2026-11-23 (lock SHA-256 `5809dd74…`) together with the hashes of the training code and statistics scripts.
 
-The commit times are kept in this repository's tags:
-- `prereg-paper-run-2026-11-23` points to the commit that froze the plan (`3d53a08`, 2026-11-23 16:29 +07:00).
-- `prereg-original-history` keeps the original working history. Its commits are the ones cited in `preregistration/archive/plan_commits.txt` and `addendum_commit.txt`.
-
-The `master` branch holds the full working history; `main` holds this cleaned release.
+The plan was frozen in commit `3d53a08` (2026-11-23 16:29 +07:00) of the authors' working repository; `preregistration/archive/plan_commits.txt` and `addendum_commit.txt` list the commits and times of the plan and the addenda. The working repository, with its full history and dated tags, is available to editors and reviewers on request.
 
 `preregistration/archive/` is a byte-identical copy of the frozen sources; verify it with:
 

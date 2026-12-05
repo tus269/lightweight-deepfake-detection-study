@@ -205,6 +205,31 @@ equivalent to the baseline. Compared directly, KD leads BAKD by +0.91
 points (90\% CI \(-0.76\) to 2.58, four seeds) on 3-OOD and by \(-0.01\)
 (\(-1.19\) to 1.17) on DFDC and DFDCP.
 
+\section{Final-epoch checkpoints, thresholds, and calibration (Addendum
+4)}\label{final-epoch-checkpoints-thresholds-and-calibration-addendum-4}
+
+\input{tables/supp_addendum4.tex}
+
+Addendum 4 was registered after the review of the manuscript and before
+any of its scores were computed; it trains nothing. It scores the final
+(epoch 15) checkpoint of all 48 runs on the frozen development frames,
+and both checkpoints on the FF++ validation videos (eight evenly spaced
+frames, decoded at 256 px as in training), whose AUROC reproduced the
+values logged during training within 0.005 points. Table
+\ref{tab:addendum4} reports the 3-OOD differences to the baseline. At
+the final epoch every gain is smaller, but none by more than 1.5 points;
+the KD gain still excludes zero, the BAKD gain does not, and degradation
+falls below the baseline. At the FF++-validation threshold the
+false-positive rate on 3-OOD ranges from 19\% (degradation) to 42\%
+(EfficientNet-B0 with KD), so no threshold transfers from the training
+domain. Distillation lowers the Brier score and raises balanced
+accuracy; its expected calibration error falls on DFDC and DFDCP but not
+on CDF, where most teacher-free variants raise it, and the prespecified
+rule (an interval excluding zero on two of three sets) is met in mixed
+directions by SBI and EfficientNet-B0. Label smoothing does not meet the
+rule. Per-set and per-checkpoint values are released with the analysis
+scripts.
+
 \section{H1 and the published EfficientNet-B0
 reference}\label{h1-and-the-published-efficientnet-b0-reference}
 
@@ -305,10 +330,11 @@ training pipeline rather than the separately seeded blends of D1; the
 frames instead of re-sampling the video; the DF40 fakes were taken from
 the cropped Celeb-DF-domain frames of each method because the video
 archives held raw videos only, and the file-size audit was added after a
-dry run, both before the held-out lock; and the three addenda, each
+dry run, both before the held-out lock; and the four addenda, each
 committed before its runs, added the post-hoc arms, the retrained pilot
-seed, UADFV, and the latency study. No run was excluded or repeated
-because of its results.
+seed, UADFV and the latency study, and the final-epoch, threshold, and
+calibration analysis. No run was excluded or repeated because of its
+results.
 
 
 \bibliography{references.bib}

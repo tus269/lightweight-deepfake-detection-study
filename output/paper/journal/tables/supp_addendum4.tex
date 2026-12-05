@@ -1,0 +1,27 @@
+\begin{table*}[t]
+\centering
+\caption{Addendum 4 (post-hoc): seed-paired differences to the baseline on 3-OOD, four seeds, 90\% t-intervals in brackets; bold intervals exclude zero. AUROC at the best-validation and at the final (epoch 15) checkpoint; the other columns at the best-validation checkpoint. Balanced accuracy at $\tau$, the checkpoint's equal-error threshold on FF++ validation videos. ECE with 15 equal-width bins; Brier score $\times100$. Lower is better for EER, ECE, and Brier.}
+\label{tab:addendum4}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lccccccc@{}}
+\toprule
+Variant & AUROC @best & AUROC @final & AP & EER & BalAcc@$\tau$ & ECE & Brier \\
+\midrule
+Baseline (absolute) & 75.37 & 76.16 & 80.43 & 31.30 & 66.60 & 13.39 & 21.14 \\
+\midrule
+KD & \textbf{+3.41 \scriptsize[2.46, 4.37]} & \textbf{+2.39 \scriptsize[2.14, 2.63]} & \textbf{+2.76 \scriptsize[1.88, 3.64]} & \textbf{$-$2.71 \scriptsize[$-$3.84, $-$1.58]} & \textbf{+2.05 \scriptsize[1.51, 2.59]} & \textbf{$-$2.11 \scriptsize[$-$3.67, $-$0.54]} & \textbf{$-$1.79 \scriptsize[$-$2.05, $-$1.52]} \\
+BAKD & \textbf{+2.50 \scriptsize[1.50, 3.50]} & +1.45 \scriptsize[$-$0.05, 2.94] & \textbf{+1.78 \scriptsize[0.84, 2.73]} & \textbf{$-$2.05 \scriptsize[$-$3.31, $-$0.78]} & \textbf{+2.25 \scriptsize[1.46, 3.04]} & $-$1.88 \scriptsize[$-$4.54, 0.78] & \textbf{$-$1.49 \scriptsize[$-$2.62, $-$0.37]} \\
+SBI & \textbf{+1.72 \scriptsize[0.77, 2.67]} & \textbf{+1.07 \scriptsize[0.21, 1.94]} & \textbf{+1.02 \scriptsize[0.02, 2.03]} & \textbf{$-$1.61 \scriptsize[$-$2.76, $-$0.46]} & +0.32 \scriptsize[$-$0.54, 1.18] & +1.18 \scriptsize[$-$0.99, 3.34] & $-$0.16 \scriptsize[$-$1.07, 0.74] \\
+Degradation & $-$0.16 \scriptsize[$-$1.13, 0.80] & \textbf{$-$1.12 \scriptsize[$-$1.31, $-$0.93]} & +0.18 \scriptsize[$-$0.25, 0.61] & +0.43 \scriptsize[$-$0.82, 1.68] & +0.42 \scriptsize[$-$0.61, 1.45] & +1.08 \scriptsize[$-$1.09, 3.24] & +0.43 \scriptsize[$-$0.59, 1.46] \\
+320 px & \textbf{+1.44 \scriptsize[0.97, 1.91]} & \textbf{+0.41 \scriptsize[0.05, 0.77]} & +0.48 \scriptsize[$-$0.20, 1.17] & \textbf{$-$1.56 \scriptsize[$-$2.12, $-$1.00]} & \textbf{$-$1.79 \scriptsize[$-$2.74, $-$0.84]} & \textbf{+3.18 \scriptsize[0.38, 5.98]} & +0.58 \scriptsize[$-$0.44, 1.60] \\
+Label smoothing & +1.14 \scriptsize[$-$0.37, 2.65] & +0.63 \scriptsize[$-$0.13, 1.40] & +0.50 \scriptsize[$-$1.13, 2.13] & $-$0.32 \scriptsize[$-$1.62, 0.98] & +0.13 \scriptsize[$-$1.93, 2.20] & +1.09 \scriptsize[$-$2.48, 4.66] & +0.09 \scriptsize[$-$1.18, 1.36] \\
+KD logit only & \textbf{+3.07 \scriptsize[2.06, 4.09]} & \textbf{+2.17 \scriptsize[1.40, 2.93]} & \textbf{+2.65 \scriptsize[2.18, 3.12]} & \textbf{$-$2.33 \scriptsize[$-$3.87, $-$0.79]} & \textbf{+2.73 \scriptsize[2.08, 3.37]} & $-$2.56 \scriptsize[$-$5.42, 0.29] & \textbf{$-$1.52 \scriptsize[$-$2.17, $-$0.87]} \\
+KD feature only & +0.92 \scriptsize[$-$0.36, 2.21] & \textbf{+0.73 \scriptsize[0.17, 1.28]} & \textbf{+0.54 \scriptsize[0.04, 1.04]} & $-$0.86 \scriptsize[$-$2.53, 0.81] & +0.10 \scriptsize[$-$0.70, 0.89] & \textbf{+1.67 \scriptsize[0.12, 3.21]} & +0.05 \scriptsize[$-$1.17, 1.27] \\
+KD no gate & \textbf{+3.90 \scriptsize[2.78, 5.03]} & \textbf{+3.62 \scriptsize[2.84, 4.40]} & \textbf{+3.42 \scriptsize[3.07, 3.77]} & \textbf{$-$3.57 \scriptsize[$-$4.45, $-$2.70]} & \textbf{+4.79 \scriptsize[4.17, 5.42]} & \textbf{$-$6.24 \scriptsize[$-$8.22, $-$4.26]} & \textbf{$-$3.05 \scriptsize[$-$4.17, $-$1.93]} \\
+EfficientNet-B0 & \textbf{+3.43 \scriptsize[3.15, 3.71]} & \textbf{+2.05 \scriptsize[1.07, 3.03]} & \textbf{+2.73 \scriptsize[1.91, 3.54]} & \textbf{$-$2.12 \scriptsize[$-$2.62, $-$1.62]} & \textbf{+1.38 \scriptsize[0.15, 2.61]} & \textbf{+1.99 \scriptsize[0.01, 3.97]} & \textbf{$-$0.51 \scriptsize[$-$0.99, $-$0.02]} \\
+EfficientNet-B0 + KD & \textbf{+3.76 \scriptsize[3.39, 4.13]} & \textbf{+2.59 \scriptsize[1.60, 3.59]} & \textbf{+3.93 \scriptsize[3.29, 4.58]} & \textbf{$-$2.36 \scriptsize[$-$3.26, $-$1.47]} & \textbf{+2.15 \scriptsize[1.04, 3.26]} & +0.45 \scriptsize[$-$2.25, 3.16] & \textbf{$-$1.24 \scriptsize[$-$2.00, $-$0.48]} \\
+\bottomrule
+\end{tabular}}
+\end{table*}

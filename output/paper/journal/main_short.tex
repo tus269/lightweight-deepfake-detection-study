@@ -122,7 +122,7 @@
 \setcounter{topnumber}{3}
 \setcounter{totalnumber}{5}
 \newcommand{\ci}[2]{[$#1$, $#2$]}
-\setlength{\bibsep}{0.5pt plus 0.3pt}
+\setlength{\bibsep}{0pt plus 0.3pt}
 \makeatletter
 \@ifpackageloaded{caption}{}{\usepackage{caption}}
 \AtBeginDocument{%
@@ -273,9 +273,9 @@ We answer them with a matched study of MobileNetV4-Conv-Small (MNV4-S)
 \citep{rossler-2019}. All variants share data, frame sampling, schedule,
 checkpoint rule, and evaluation code. The study ran in three phases: a
 one-seed exploratory phase, a confirmatory phase with hypotheses, seeds,
-and decision rules registered in a hash-locked commit, and three
-addenda, each registered before its runs. This is an empirical study,
-and several of its answers are negative. It makes three contributions:
+and decision rules registered in a hash-locked commit, and four addenda,
+each registered before its runs. This is an empirical study, and several
+of its answers are negative. It makes three contributions:
 
 \begin{itemize}
 \tightlist
@@ -619,24 +619,29 @@ and frame-level AUROC gives +2.85 (1.71 to 4.00). BAKD clears the margin
 only at frame level (lower bound 1.504), and SBI, DEG, and RES320 never
 do (supplementary Table S1).
 
-\textbf{The sign of the KD gain is more certain than its size:
-retraining the pilot seed lowered the baseline by 3.70 points, and at
-the final epoch the seed-42 gain is +1.49.} The pilot baseline (78.54)
-scored above every confirmatory baseline (74.79 to 75.88). Addendum 2
-retrained seed 42 under the final code; the prespecified rule (a drop of
-at least 1.5) classes the result as a code-version effect, and with seed
-42 added the KD gain is +3.45 (CI 2.78 to 4.13). The drop is uneven
-(\(-6.36\) on DFDCP and \(-3.14\) on CDF, while FF++ rises by 0.57) and
-depends on the checkpoint: the best-validation epoch moved from 13 to 10
-at nearly equal FF++ validation AUROC (0.985 and 0.981), and at the
-final epoch the two baselines differ by only \(-0.82\), with a seed-42
-KD gain of +0.54 under the earlier code and +1.49 under the final one.
-The baseline's out-of-domain score can thus move by several points
-between checkpoints that look the same on FF++ validation, which may
-explain why every lever gains on CDF and every variant on WildDeepfake.
-The confirmatory final-epoch checkpoints were not scored, so we cannot
-test this, and we are more confident that the registered gains are
-positive than about how large they are.
+\textbf{The sign of the KD gain is more certain than its size: it
+shrinks from +3.41 to +2.39 at the final epoch.} Retraining the pilot
+seed 42 under the final code (Addendum 2) lowered its baseline by 3.70
+points, a code-version effect under the prespecified rule; with seed 42
+added the KD gain is +3.45 (CI 2.78 to 4.13). The drop depends on the
+checkpoint: at the final epoch the two seed-42 baselines differ by only
+\(-0.82\). Scoring the final-epoch checkpoints of the confirmatory seeds
+(Addendum 4, post-hoc; supplementary Table S2) raises the baseline from
+75.37 to 76.16 on 3-OOD. The KD gain (+2.39, CI 2.14 to 2.63) still
+excludes zero, as do those of SBI, RES320, the KD loss variants, and
+both EfficientNet-B0 arms; BAKD (+1.45, CI \(-0.05\) to 2.94) no longer
+does, and degradation turns negative (\(-1.12\)). No gain moves by more
+than the prespecified 1.5 points.
+
+\textbf{At a threshold fixed on FF++ validation, distillation adds two
+points of balanced accuracy and lowers calibration error on DFDC and
+DFDCP (Addendum 4, post-hoc).} At each checkpoint's FF++-validation
+equal-error threshold, the baseline reaches 66.6\% balanced accuracy on
+3-OOD at a 29.4\% false-positive rate. KD raises balanced accuracy by
+2.05 (CI 1.51 to 2.59) and lowers EER by 2.71; its calibration error
+falls on DFDC (\(-5.05\)) and DFDCP (\(-3.73\)) but not on CDF. Label
+smoothing changes calibration on DFDCP only, short of the prespecified
+two of three sets.
 
 \textbf{With three seeds the 90\% half-width (1.43) almost equals the
 margin, so equivalence was nearly unreachable.} Fig. \ref{fig:seeds}
@@ -645,9 +650,8 @@ lever-versus-baseline differences has a median of 0.85 points (range
 0.40 to 1.28), which gives half-widths of 1.43 with three seeds and 1.00
 with four. Equivalence within ±1.5 therefore required an observed
 difference within about 0.1 points of zero with three seeds; DEG (+0.04,
-upper bound 1.51) missed it by 0.01. Eight seeds would narrow the
-half-width to about 0.6 (0.3 to 0.9 over the observed range of standard
-deviations).
+upper bound 1.51) missed it by 0.01. Eight seeds would narrow it to
+about 0.6.
 
 \begin{figure}[t]
 \centering
@@ -904,20 +908,20 @@ which limits what distillation can transfer \citep{beyer-2022}. Each arm
 has three to five seeds, so intervals have two to four degrees of
 freedom. A code-version effect lowered the seed-42 baseline by 3.7
 points at the best-validation checkpoint and 0.8 points at the final
-epoch, and only best-validation checkpoints of the confirmatory seeds
-were scored. The SBI bank and the teacher cache are fixed across seeds,
-so the seed intervals omit their variance. Our SBI re-implementation was
-not validated against the official code. Deviations from the
-registration (H4 thresholded per model on all scored frames, H5 on the
-training-pipeline SBI bank, DF40 fakes taken from cropped
-Celeb-DF-domain frames, and the file-size audit added after a dry run
-but before the lock) are listed in the supplementary material, and the
-registration, frozen results, and analysis scripts will be released. All
-analyses of Section \ref{sec:analysis} after the registered results are
-post-hoc and uncorrected, the rank correlations rest on eleven related
-variants, UADFV has 98 videos, the comparison with published detectors
-mixes protocols, and latency was measured on a cloud CPU without
-decoding and face detection.
+epoch, and at the final epoch of the confirmatory seeds most gains are
+about one point smaller. The SBI bank and the teacher cache are fixed
+across seeds, so the seed intervals omit their variance. Our SBI
+re-implementation was not validated against the official code.
+Deviations from the registration (H4 thresholded per model on all scored
+frames, H5 on the training-pipeline SBI bank, DF40 fakes taken from
+cropped Celeb-DF-domain frames, and the file-size audit added after a
+dry run but before the lock) are listed in the supplementary material,
+and the registration, frozen results, and analysis scripts will be
+released. All analyses of Section \ref{sec:analysis} after the
+registered results are post-hoc and uncorrected, the rank correlations
+rest on eleven related variants, UADFV has 98 videos, the comparison
+with published detectors mixes protocols, and latency was measured on a
+cloud CPU without decoding and face detection.
 
 \section{Conclusion}\label{conclusion}
 
@@ -930,17 +934,17 @@ lowering the development mean, although degradation lowered DFD and
 three teacher-free levers lowered DFDCP. On what distillation transfers
 (RQ2), the gain comes from the teacher's logits, rests mostly on
 Celeb-DF, is matched in part by label smoothing, does not carry to
-EfficientNet-B0, and is measured against a baseline whose out-of-domain
-score shifts with the training code and the selected checkpoint. On
-transfer (RQ3), the registered distillation arm showed no reliable gain
-on any independent cohort, and the development ranking of training
-variants agreed at best moderately with the near-domain cohort. At video
-level the distilled student matches a same-pipeline EfficientNet-B0 (at
-frame level it trails by 1.26 points) at 2.5 to 4 times lower CPU
-latency. Lightweight detectors and the levers proposed for them should
-be judged per benchmark, on several independent cohorts audited for
-pipeline confounds, and against a same-pipeline backbone with measured
-latency.
+EfficientNet-B0, holds at the final epoch at a smaller size (+2.39), and
+is measured against a baseline whose out-of-domain score shifts with the
+training code and the selected checkpoint. On transfer (RQ3), the
+registered distillation arm showed no reliable gain on any independent
+cohort, and the development ranking of training variants agreed at best
+moderately with the near-domain cohort. At video level the distilled
+student matches a same-pipeline EfficientNet-B0 (at frame level it
+trails by 1.26 points) at 2.5 to 4 times lower CPU latency. Lightweight
+detectors and the levers proposed for them should be judged per
+benchmark, on several independent cohorts audited for pipeline
+confounds, and against a same-pipeline backbone with measured latency.
 
 
 \bibliography{references.bib}

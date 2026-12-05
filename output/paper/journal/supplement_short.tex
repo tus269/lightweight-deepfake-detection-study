@@ -1,0 +1,318 @@
+% Options for packages loaded elsewhere
+% Options for packages loaded elsewhere
+\PassOptionsToPackage{unicode}{hyperref}
+\PassOptionsToPackage{hyphens}{url}
+%
+\documentclass[
+  journal]{IEEEtran}
+\usepackage{xcolor}
+\usepackage{amsmath,amssymb}
+\setcounter{secnumdepth}{5}
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+  \usepackage{textcomp} % provide euro and other symbols
+\else % if luatex or xetex
+  \usepackage{unicode-math} % this also loads fontspec
+  \defaultfontfeatures{Scale=MatchLowercase}
+  \defaultfontfeatures[\rmfamily]{Ligatures=TeX,Scale=1}
+\fi
+\usepackage{lmodern}
+\ifPDFTeX\else
+  % xetex/luatex font selection
+  \setmainfont[]{TeX Gyre Termes}
+\fi
+% Use upquote if available, for straight quotes in verbatim environments
+\IfFileExists{upquote.sty}{\usepackage{upquote}}{}
+\IfFileExists{microtype.sty}{% use microtype if available
+  \usepackage[]{microtype}
+  \UseMicrotypeSet[protrusion]{basicmath} % disable protrusion for tt fonts
+}{}
+\makeatletter
+\@ifundefined{KOMAClassName}{% if non-KOMA class
+  \IfFileExists{parskip.sty}{%
+    \usepackage{parskip}
+  }{% else
+    \setlength{\parindent}{0pt}
+    \setlength{\parskip}{6pt plus 2pt minus 1pt}}
+}{% if KOMA class
+  \KOMAoptions{parskip=half}}
+\makeatother
+% Make \paragraph and \subparagraph free-standing
+\makeatletter
+\ifx\paragraph\undefined\else
+  \let\oldparagraph\paragraph
+  \renewcommand{\paragraph}{
+    \@ifstar
+      \xxxParagraphStar
+      \xxxParagraphNoStar
+  }
+  \newcommand{\xxxParagraphStar}[1]{\oldparagraph*{#1}\mbox{}}
+  \newcommand{\xxxParagraphNoStar}[1]{\oldparagraph{#1}\mbox{}}
+\fi
+\ifx\subparagraph\undefined\else
+  \let\oldsubparagraph\subparagraph
+  \renewcommand{\subparagraph}{
+    \@ifstar
+      \xxxSubParagraphStar
+      \xxxSubParagraphNoStar
+  }
+  \newcommand{\xxxSubParagraphStar}[1]{\oldsubparagraph*{#1}\mbox{}}
+  \newcommand{\xxxSubParagraphNoStar}[1]{\oldsubparagraph{#1}\mbox{}}
+\fi
+\makeatother
+
+
+\usepackage{longtable,booktabs,array}
+\newcounter{none} % for unnumbered tables
+\usepackage{calc} % for calculating minipage widths
+% Correct order of tables after \paragraph or \subparagraph
+\usepackage{etoolbox}
+\makeatletter
+\patchcmd\longtable{\par}{\if@noskipsec\mbox{}\fi\par}{}{}
+\makeatother
+% Allow footnotes in longtable head/foot
+\IfFileExists{footnotehyper.sty}{\usepackage{footnotehyper}}{\usepackage{footnote}}
+\makesavenoteenv{longtable}
+\usepackage{graphicx}
+\makeatletter
+\newsavebox\pandoc@box
+\newcommand*\pandocbounded[1]{% scales image to fit in text height/width
+  \sbox\pandoc@box{#1}%
+  \Gscale@div\@tempa{\textheight}{\dimexpr\ht\pandoc@box+\dp\pandoc@box\relax}%
+  \Gscale@div\@tempb{\linewidth}{\wd\pandoc@box}%
+  \ifdim\@tempb\p@<\@tempa\p@\let\@tempa\@tempb\fi% select the smaller of both
+  \ifdim\@tempa\p@<\p@\scalebox{\@tempa}{\usebox\pandoc@box}%
+  \else\usebox{\pandoc@box}%
+  \fi%
+}
+% Set default figure placement to htbp
+\def\fps@figure{htbp}
+\makeatother
+
+
+
+
+
+\setlength{\emergencystretch}{3em} % prevent overfull lines
+
+\providecommand{\tightlist}{%
+  \setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+
+
+
+ 
+\usepackage[numbers,sort,compress]{natbib}
+\bibliographystyle{IEEEtran}
+
+
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{multirow}
+\usepackage{siunitx}
+\sisetup{detect-all}
+\renewcommand{\thetable}{S\arabic{table}}
+\renewcommand{\thefigure}{S\arabic{figure}}
+\renewcommand{\thesection}{S\arabic{section}}
+\newcommand{\ci}[2]{[$#1$, $#2$]}
+\makeatletter
+\@ifpackageloaded{caption}{}{\usepackage{caption}}
+\AtBeginDocument{%
+\ifdefined\contentsname
+  \renewcommand*\contentsname{Table of contents}
+\else
+  \newcommand\contentsname{Table of contents}
+\fi
+\ifdefined\listfigurename
+  \renewcommand*\listfigurename{List of Figures}
+\else
+  \newcommand\listfigurename{List of Figures}
+\fi
+\ifdefined\listtablename
+  \renewcommand*\listtablename{List of Tables}
+\else
+  \newcommand\listtablename{List of Tables}
+\fi
+\ifdefined\figurename
+  \renewcommand*\figurename{Figure}
+\else
+  \newcommand\figurename{Figure}
+\fi
+\ifdefined\tablename
+  \renewcommand*\tablename{Table}
+\else
+  \newcommand\tablename{Table}
+\fi
+}
+\@ifpackageloaded{float}{}{\usepackage{float}}
+\floatstyle{ruled}
+\@ifundefined{c@chapter}{\newfloat{codelisting}{h}{lop}}{\newfloat{codelisting}{h}{lop}[chapter]}
+\floatname{codelisting}{Listing}
+\newcommand*\listoflistings{\listof{codelisting}{List of Listings}}
+\makeatother
+\makeatletter
+\makeatother
+\makeatletter
+\@ifpackageloaded{caption}{}{\usepackage{caption}}
+\@ifpackageloaded{subcaption}{}{\usepackage{subcaption}}
+\makeatother
+\usepackage{bookmark}
+\IfFileExists{xurl.sty}{\usepackage{xurl}}{} % add URL line breaks if available
+\urlstyle{same}
+% fallback for those not using the hyperref driver hyperxmp:
+\makeatletter
+\@ifundefined{xmpquote}{\newcommand{\xmpquote}[1]{#1}}{}
+\makeatother
+\hypersetup{
+  pdftitle={Supplementary Material: Foundation-Model Distillation Improves a Lightweight Deepfake Detector on Development Benchmarks but Not Reliably on Independent Cohorts},
+  pdfauthor={Anonymous Authors},
+  hidelinks,
+  pdfcreator={LaTeX via pandoc}}
+
+
+\title{Supplementary Material: Foundation-Model Distillation Improves a
+Lightweight Deepfake Detector on Development Benchmarks but Not Reliably
+on Independent Cohorts}
+\author{Anonymous Authors}
+\date{}
+\begin{document}
+\maketitle
+
+
+This document accompanies the main paper. Tables and figures are
+numbered S1, S2, and so on; section references without the prefix S
+point to the main paper. All analyses here are post-hoc relative to the
+confirmatory registration unless marked as registered.
+
+\section{Sensitivity of the registered
+contrasts}\label{sensitivity-of-the-registered-contrasts}
+
+\input{tables/supp_robust.tex}
+
+Table \ref{tab:robust} recomputes the seed-paired 3-OOD differences to
+the baseline under other aggregations. The KD lower bound stays above
++1.5 in every row that includes CDF (lowest 1.71, at frame level); BAKD
+clears the margin only at frame level (lower bound 1.504); SBI, DEG, and
+RES320 never do; and without CDF neither KD nor BAKD does.
+
+\textbf{Margin.} The ±1.5-point margin was fixed after the pilot, when
+the pilot differences were known, and was not derived from a variance
+estimate. With a margin of ±1.0, BAKD (lower bound 1.4999) would also be
+beneficial; with ±2.0, KD (lower bound 2.46) would remain the only
+beneficial lever and degradation (CI \(-1.44\) to 1.51) would be
+equivalent to the baseline. Compared directly, KD leads BAKD by +0.91
+points (90\% CI \(-0.76\) to 2.58, four seeds) on 3-OOD and by \(-0.01\)
+(\(-1.19\) to 1.17) on DFDC and DFDCP.
+
+\section{H1 and the published EfficientNet-B0
+reference}\label{h1-and-the-published-efficientnet-b0-reference}
+
+H1 (registered) required the one-sided 95\% lower bound of the baseline
+to exceed the EfficientNet-B0 reference of Guo et al. \citep{guo-2024}
+on CDF (82.77) and DFDC (73.57). Over the four confirmatory seeds the
+baseline reaches 77.40 and 72.19 at 32 frames and 76.61 and 71.80 at 8
+frames, so H1 is refuted under both. The reference was measured under a
+different protocol at 8 frames per video; for this reason the main paper
+answers the backbone question with an EfficientNet-B0 trained in our
+pipeline (Section IV-E), which reaches 82.51 on CDF and 75.69 on DFDC at
+32 frames.
+
+\section{H4 against development
+AUROC}\label{h4-against-development-auroc}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/fig_h4.pdf}
+\caption{Student-wrong/teacher-right rate on the development benchmarks (equal-error threshold per model and set) against 3-OOD AUROC for all 48 checkpoints. Dashed: least-squares line through the non-distilled checkpoints ($r=-0.91$). Distilled checkpoints (triangles) follow the same line. Because each model is thresholded at its own equal-error point, part of this relation follows from how the rate is defined.}
+\label{fig:h4}
+\end{figure}
+
+Fig. \ref{fig:h4} supports the H4 paragraph of Section IV-D: the
+2.79-point reduction observed for KD is close to the 2.44 points that
+its AUROC gain predicts from the non-distilled checkpoints, and
+EfficientNet-B0, which never saw the teacher, reduces the rate by 2.53
+points.
+
+\section{DF40 per forgery method}\label{df40-per-forgery-method}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_df40.pdf}
+\caption{DF40 per forgery method. Left: seed-paired difference of each lever to the baseline (colour), methods sorted by baseline AUROC (numbers above; red: at or below chance). Colour saturates at $\pm20$ points; cells beyond $\pm15$ carry their value. $^{*}$Methods not flagged by the file-size audit. Right: distillation gain against baseline AUROC per method (teal: not flagged).}
+\label{fig:df40-full}
+\end{figure*}
+
+Fig. \ref{fig:df40-full} and Table \ref{tab:app-df40} give the
+per-method values behind Fig. 5 of the main paper.
+
+\input{tables/app_df40.tex}
+
+\section{Settings, teacher, and per-seed
+results}\label{settings-teacher-and-per-seed-results}
+
+\begin{table}[t]
+\centering
+\caption{Training and evaluation settings shared by all arms.}
+\label{tab:app-hparams}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.38\columnwidth}>{\raggedright\arraybackslash}p{0.56\columnwidth}@{}}
+\toprule
+Setting & Value \\
+\midrule
+Backbone & timm \texttt{mobilenetv4\_conv\_small}, ImageNet-1k; zero-initialized binary head \\
+Input & stored 256 px face crops; 224 px network input (320 px, upsampled, for RES320) \\
+Frames & 8 per video for training and validation; up to 32 for testing \\
+Optimizer & AdamW, batch 64, lr $2\times10^{-4}$, weight decay 0.05 \\
+Schedule & 15 epochs, 1 warm-up epoch, cosine decay; gradient clip 1.0 \\
+Loss & class-weighted BCE \\
+Augmentation & crop scale 0.8--1.0, horizontal flip, JPEG ($p=0.3$, quality 40--100) \\
+Degradation (DEG) & $p=0.5$: downscale 0.35--0.7, Gaussian blur $\sigma\in[0,1.2]$, JPEG 20--60 \\
+SBI & bank of 4 blends per real frame, bank seed 7 \\
+Distillation & $T=2$, $\alpha=1$, $\beta=0.5$, gate $\tau=0.7$; BAKD scales SBI terms by 0.25 \\
+Label smoothing & $\varepsilon=0.1$ (targets 0.05/0.95) \\
+Checkpoint & best FF++ validation video AUROC (8 frames); ties to the earlier epoch \\
+Precision & FP16 autocast on NVIDIA T4 \\
+Seeds & 123, 456, 789, 2026 (confirmatory); 42 (pilot) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table \ref{tab:app-hparams} lists the shared settings, Table
+\ref{tab:app-teacher} the teacher's frame-level AUROC against each FF++
+manipulation and our SBI blends, Table \ref{tab:app-seeds} the 3-OOD
+score of every variant per seed, Table \ref{tab:app-cohorts} the
+absolute AUROC on each independent cohort, Table \ref{tab:app-perbench}
+the per-benchmark differences including EfficientNet-B0, and Table
+\ref{tab:app-rerun42} the Addendum 2 results per benchmark.
+
+\input{tables/app_teacher.tex}
+\input{tables/app_seeds.tex}
+\input{tables/app_cohorts.tex}
+\input{tables/app_perbench.tex}
+\input{tables/app_rerun42.tex}
+
+\section{Deviations from the
+registration}\label{deviations-from-the-registration}
+
+All deviations from the registered plan are logged with dates. H4 was
+computed on all scored frames of the full evaluation sets with each
+model thresholded at its own equal-error point, whereas diagnostic D4
+had used 8-frame subsets; H5 used the validation SBI bank of the
+training pipeline rather than the separately seeded blends of D1; the
+8-frame variant takes eight evenly spaced frames among the 32 scored
+frames instead of re-sampling the video; the DF40 fakes were taken from
+the cropped Celeb-DF-domain frames of each method because the video
+archives held raw videos only, and the file-size audit was added after a
+dry run, both before the held-out lock; and the three addenda, each
+committed before its runs, added the post-hoc arms, the retrained pilot
+seed, UADFV, and the latency study. No run was excluded or repeated
+because of its results.
+
+
+\bibliography{references.bib}
+
+
+
+\end{document}

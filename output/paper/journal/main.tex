@@ -1172,7 +1172,7 @@ less-confounded methods (CI 6.89 to 23.74).
 \begin{figure*}[t]
 \centering
 \includegraphics[width=\textwidth]{figures/fig_df40.pdf}
-\caption{DF40, per forgery method. Left: seed-paired difference of each lever to the baseline (colour), methods sorted by baseline AUROC (numbers above; red: at or below chance). $^{*}$Methods not flagged by the file-size audit. Right: distillation gain against baseline AUROC per method (teal: not flagged). The gain is largest where the baseline is below chance and is unrelated to the teacher's own accuracy on the method.}
+\caption{DF40, per forgery method. Left: seed-paired difference of each lever to the baseline (colour), methods sorted by baseline AUROC (numbers above; red: at or below chance). Colour saturates at $\pm20$ points; cells beyond $\pm15$ carry their value. $^{*}$Methods not flagged by the file-size audit. Right: distillation gain against baseline AUROC per method (teal: not flagged). The gain is largest where the baseline is below chance and is unrelated to the teacher's own accuracy on the method.}
 \label{fig:df40}
 \end{figure*}
 
@@ -1353,10 +1353,11 @@ measure}\label{what-the-development-benchmarks-measure}
 The mean over CDF, DFDC, and DFDCP is the standard development target
 for detectors trained on FF++, and we registered it as the primary
 outcome. The analysis shows two weaknesses. CDF responds to every
-registered lever by 3.7 to 6.8 points, so most of the 3-OOD differences
-between levers come from the benchmark that discriminates them least.
-And the 3-OOD ranking of eleven variants carries some information about
-DFD and no demonstrable information about WildDeepfake and UADFV, which
+registered lever by 3.7 to 6.8 points, so most of each lever's gain over
+the baseline comes from the benchmark that discriminates the levers
+least, while the order between levers is set by DFDC and DFDCP. And the
+3-OOD ranking of eleven variants carries some information about DFD and
+no demonstrable information about WildDeepfake and UADFV, which
 themselves disagree. These results echo general findings that in- and
 out-of-distribution accuracy need not move together \citep{teney-2023}
 and that benchmarks can be misspecified for measuring generalization

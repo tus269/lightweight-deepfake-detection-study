@@ -455,7 +455,7 @@ DF40 [@yan-2024-df40] contributes 20 recent forgery methods, but our locked copy
 \begin{figure*}[t]
 \centering
 \includegraphics[width=\textwidth]{figures/fig_df40.pdf}
-\caption{DF40, per forgery method. Left: seed-paired difference of each lever to the baseline (colour), methods sorted by baseline AUROC (numbers above; red: at or below chance). $^{*}$Methods not flagged by the file-size audit. Right: distillation gain against baseline AUROC per method (teal: not flagged). The gain is largest where the baseline is below chance and is unrelated to the teacher's own accuracy on the method.}
+\caption{DF40, per forgery method. Left: seed-paired difference of each lever to the baseline (colour), methods sorted by baseline AUROC (numbers above; red: at or below chance). Colour saturates at $\pm20$ points; cells beyond $\pm15$ carry their value. $^{*}$Methods not flagged by the file-size audit. Right: distillation gain against baseline AUROC per method (teal: not flagged). The gain is largest where the baseline is below chance and is unrelated to the teacher's own accuracy on the method.}
 \label{fig:df40}
 \end{figure*}
 ```
@@ -547,7 +547,7 @@ One hypothesis fits these observations, although we have not tested it directly:
 
 ## What the development benchmarks measure
 
-The mean over CDF, DFDC, and DFDCP is the standard development target for detectors trained on FF++, and we registered it as the primary outcome. The analysis shows two weaknesses. CDF responds to every registered lever by 3.7 to 6.8 points, so most of the 3-OOD differences between levers come from the benchmark that discriminates them least. And the 3-OOD ranking of eleven variants carries some information about DFD and no demonstrable information about WildDeepfake and UADFV, which themselves disagree. These results echo general findings that in- and out-of-distribution accuracy need not move together [@teney-2023] and that benchmarks can be misspecified for measuring generalization [@salaudeen-2025], and they extend them to the cross-dataset protocol that dominates deepfake detection.
+The mean over CDF, DFDC, and DFDCP is the standard development target for detectors trained on FF++, and we registered it as the primary outcome. The analysis shows two weaknesses. CDF responds to every registered lever by 3.7 to 6.8 points, so most of each lever's gain over the baseline comes from the benchmark that discriminates the levers least, while the order between levers is set by DFDC and DFDCP. And the 3-OOD ranking of eleven variants carries some information about DFD and no demonstrable information about WildDeepfake and UADFV, which themselves disagree. These results echo general findings that in- and out-of-distribution accuracy need not move together [@teney-2023] and that benchmarks can be misspecified for measuring generalization [@salaudeen-2025], and they extend them to the cross-dataset protocol that dominates deepfake detection.
 
 Three practices follow. Report each development benchmark separately next to any mean, so that a CDF-driven gain is visible as such. Score at least two independent cohorts that played no role in development and report whether the development ranking holds on them; a rank correlation over the compared variants is a cheap summary. Audit every cohort for pipeline differences between its classes before trusting it; on DF40 our audit, a file-size check that takes seconds, flagged 14 of 20 methods, and the apparent distillation gain there was largest where the baseline had inverted its decisions.
 

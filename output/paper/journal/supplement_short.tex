@@ -230,6 +230,29 @@ directions by SBI and EfficientNet-B0. Label smoothing does not meet the
 rule. Per-set and per-checkpoint values are released with the analysis
 scripts.
 
+\section{Logit-only distillation without the gate (Addendum
+5)}\label{logit-only-distillation-without-the-gate-addendum-5}
+
+Addendum 5 was registered after the review and before its runs. It
+trains one arm, the registered KD loss with the feature term removed
+(\(\beta=0\)) and a uniform gate (\(g=1\)), on the four confirmatory
+seeds, and scores it on the frozen frames of the development and
+held-out sets. Its primary contrast, against the ungated variant on
+3-OOD, is \(+0.74\) (90\% CI \(-0.10\) to 1.57); by the prespecified
+rule this shows no added gain. Against the baseline it gains \(+4.64\)
+(3.25 to 6.03; CDF \(+6.21\), DFDC \(+3.20\), DFDCP \(+4.50\)), reaching
+a 3-OOD mean of 80.01, and \(+4.34\) (4.00 to 4.68) at the final epoch,
+where it leads the ungated variant by \(+0.72\) (\(-0.15\) to 1.59).
+Against the registered loss it gains \(+1.23\) (\(-0.06\) to 2.52) and
+against logit-only distillation \(+1.57\) (0.01 to 3.12). Its expected
+calibration error on 3-OOD is 6.20 points below the baseline (\(-6.86\)
+to \(-5.55\)) and equal to that of the ungated variant (\(+0.04\),
+\(-2.35\) to 2.43). On the held-out cohorts it gains \(+1.10\)
+(\(-0.82\) to 3.02) on DFD, \(+4.98\) (1.78 to 8.18) on WildDeepfake,
+and \(+8.98\) (4.41 to 13.54) on the flagged DF40 set, within 1.6 points
+of the ungated variant on each. The arm was not scored on UADFV and
+enters no registered ranking.
+
 \section{H1 and the published EfficientNet-B0
 reference}\label{h1-and-the-published-efficientnet-b0-reference}
 
@@ -330,11 +353,11 @@ training pipeline rather than the separately seeded blends of D1; the
 frames instead of re-sampling the video; the DF40 fakes were taken from
 the cropped Celeb-DF-domain frames of each method because the video
 archives held raw videos only, and the file-size audit was added after a
-dry run, both before the held-out lock; and the four addenda, each
+dry run, both before the held-out lock; and the five addenda, each
 committed before its runs, added the post-hoc arms, the retrained pilot
-seed, UADFV and the latency study, and the final-epoch, threshold, and
-calibration analysis. No run was excluded or repeated because of its
-results.
+seed, UADFV and the latency study, the final-epoch, threshold, and
+calibration analysis, and the combined logit-only, ungated distillation
+arm. No run was excluded or repeated because of its results.
 
 
 \bibliography{references.bib}

@@ -273,7 +273,7 @@ We answer them with a matched study of MobileNetV4-Conv-Small (MNV4-S)
 \citep{rossler-2019}. All variants share data, frame sampling, schedule,
 checkpoint rule, and evaluation code. The study ran in three phases: a
 one-seed exploratory phase, a confirmatory phase with hypotheses, seeds,
-and decision rules registered in a hash-locked commit, and four addenda,
+and decision rules registered in a hash-locked commit, and five addenda,
 each registered before its runs. This is an empirical study, and several
 of its answers are negative. It makes three contributions:
 
@@ -455,6 +455,7 @@ Upsampled 320 px (RES320) & 256 px crops resized to 320 px & 3 (+1) & registered
 KD logit-only & KD with $\beta=0$ & 4 & Add.\ 1 \\
 KD feature-only & KD with $\alpha=0$ & 4 & Add.\ 1 \\
 KD ungated & KD with $g=1$ & 4 & Add.\ 1 \\
+KD logit-only, ungated & KD with $\beta=0$, $g=1$ & 4 & Add.\ 5 \\
 Label smoothing (LS) & $\varepsilon=0.1$, no teacher & 4 & Add.\ 1 \\
 EfficientNet-B0 (+ KD) & 4.01M backbone (with KD) & 4 & Add.\ 1 \\
 \bottomrule
@@ -665,7 +666,7 @@ about 0.6.
 
 \begin{table*}[t]
 \centering
-\caption{Seed-paired differences to the MobileNetV4 baseline (video AUROC points, mean with 90\% $t$-interval, four seeds) on the development benchmarks and the independent cohorts. First row: baseline AUROC (\%); last row: teacher AUROC (\%). SBI, Degradation, and 320 px include the post-hoc fourth seed; rows below the first block, UADFV, and EfficientNet-B0 rows are post-hoc. Bold: interval wholly above $+1.5$.}
+\caption{Seed-paired differences to the MobileNetV4 baseline (video AUROC points, mean with 90\% $t$-interval, four seeds) on the development benchmarks and the independent cohorts. First row: baseline AUROC (\%); last row: teacher AUROC (\%). SBI, Degradation, and 320 px include the post-hoc fourth seed; rows below the first block, UADFV, and EfficientNet-B0 rows are post-hoc. $^{\dagger}$Addendum 5, no UADFV. Bold: interval wholly above $+1.5$.}
 \label{tab:controls}
 \footnotesize
 \setlength{\tabcolsep}{5pt}
@@ -684,6 +685,7 @@ BAKD & $+2.50$ \ci{1.50}{3.50} & $+0.56$ \ci{-0.64}{1.75} & $+3.80$ \ci{-0.26}{7
 KD logit-only & $\mathbf{+3.07}$ \ci{\mathbf{2.06}}{\mathbf{4.09}} & $+0.53$ \ci{-0.49}{1.54} & $+3.63$ \ci{0.74}{6.52} & $+2.98$ \ci{-0.08}{6.04} \\
 KD feature-only & $+0.92$ \ci{-0.36}{2.21} & $-0.56$ \ci{-3.68}{2.56} & $+4.11$ \ci{1.46}{6.76} & $-0.15$ \ci{-4.90}{4.61} \\
 KD ungated & $\mathbf{+3.90}$ \ci{\mathbf{2.78}}{\mathbf{5.03}} & $+0.59$ \ci{-1.05}{2.24} & $\mathbf{+4.79}$ \ci{\mathbf{3.10}}{\mathbf{6.49}} & $+3.03$ \ci{1.09}{4.97} \\
+KD logit-only, ungated$^{\dagger}$ & $\mathbf{+4.64}$ \ci{\mathbf{3.25}}{\mathbf{6.03}} & $+1.10$ \ci{-0.82}{3.02} & $\mathbf{+4.98}$ \ci{\mathbf{1.78}}{\mathbf{8.18}} & -- \\
 Label smoothing & $+1.14$ \ci{-0.37}{2.65} & $-0.24$ \ci{-2.62}{2.14} & $+2.27$ \ci{-0.43}{4.96} & $+0.15$ \ci{-3.38}{3.67} \\
 \midrule
 EfficientNet-B0 & $\mathbf{+3.43}$ \ci{\mathbf{3.15}}{\mathbf{3.71}} & $+0.81$ \ci{-1.18}{2.81} & $\mathbf{+7.21}$ \ci{\mathbf{5.07}}{\mathbf{9.35}} & $-2.49$ \ci{-6.73}{1.75} \\
@@ -700,8 +702,9 @@ indistinguishable from the registered loss (\(-0.34\), CI \(-1.22\) to
 0.54), while feature-only distillation loses 2.49 points against it and
 does not separate from the baseline (Table \ref{tab:controls}). Removing
 the confidence gate does not hurt (+0.49 against the registered loss),
-and the ungated variant has the highest 3-OOD mean of all MobileNetV4
-variants (79.27); the two changes were never combined.
+and removing both the gate and the feature term (Addendum 5, post-hoc)
+gives the highest MobileNetV4 mean (80.01) but no prespecified added
+gain over the ungated variant (+0.74, CI \(-0.10\) to 1.57).
 
 \textbf{A uniform soft target recovers part of the gain (+1.14 of
 +3.41), by an amount we cannot bound.} Label smoothing gains +1.14 over
@@ -754,31 +757,28 @@ and 78.80).
 WildDeepfake, and +0.39 on UADFV, and every interval includes zero.} For
 UADFV, Addendum 3 had required both the seed interval and a video
 bootstrap to exclude zero, and neither does (Table \ref{tab:controls}).
-Some post-hoc distillation variants do exclude zero, ungated KD on
-WildDeepfake (+4.79) and UADFV (+3.03), logit-only and feature-only KD
-on WildDeepfake, and BAKD on UADFV (+2.83), but only ungated KD on
-WildDeepfake clears the margin, where teacher-free levers gain as much.
+Several post-hoc distillation variants exclude zero on WildDeepfake or
+UADFV, but only the ungated variants on WildDeepfake clear the margin,
+where teacher-free levers gain as much.
 
 \textbf{Development gains rank-correlate with cohort gains at
 \(\rho=0.60\) on DFD, 0.30 on WildDeepfake, and 0.10 on UADFV, all with
 wide uncertainty.} Across eleven variants (Fig. \ref{fig:cohorts}), a
 bootstrap that resamples seeds within each variant gives 90\% intervals
-of 0.10 to 0.68, 0.03 to 0.55, and \(-0.22\) to 0.27, and leaving out
-one variant at a time moves the DFD coefficient between 0.47 and 0.81.
-The cohorts also disagree with one another (0.28 between DFD and
-WildDeepfake, \(-0.44\) between DFD and UADFV). With eleven related
-variants none of the coefficients reaches the 5\% critical value (about
-0.62); DFD, which shares its capture pipeline with FF++, shows the
-strongest and most stable agreement.
+of 0.10 to 0.68, 0.03 to 0.55, and \(-0.22\) to 0.27. The cohorts also
+disagree with one another (0.28 between DFD and WildDeepfake, \(-0.44\)
+between DFD and UADFV). With eleven related variants none of the
+coefficients reaches the 5\% critical value (about 0.62); DFD, which
+shares its capture pipeline with FF++, shows the strongest and most
+stable agreement.
 
 \textbf{The best lever changes with the cohort: 320 px inputs on DFD
 (+2.40), degradation on UADFV (+5.42).} On DFD degradation loses 3.79
 points. On WildDeepfake all eleven variants gain 2.27 to 7.43 points and
 five clear the margin, but the baseline explains much of this: at 67.25
-it is weak there (the pilot checkpoint reached 73.99), and almost any
-change recovers several points. The loss ablations do not transfer
-either: on WildDeepfake feature-only distillation (+4.11) does as well
-as logit-only (+3.63).
+it is weak there, and almost any change recovers several points. The
+loss ablations do not transfer either: on WildDeepfake feature-only
+distillation (+4.11) does as well as logit-only (+3.63).
 
 \subsection{DF40: a confounded benchmark}\label{sec:df40}
 
@@ -887,7 +887,7 @@ deepfake detection. Three practices follow: report each development
 benchmark next to any mean; score at least two untouched cohorts and
 report whether the development ranking holds on them; and audit every
 cohort for class-dependent pipeline differences, a check that takes
-seconds and flagged 14 of 20 DF40 methods here.
+seconds.
 
 \section{Limitations}\label{sec:limits}
 
@@ -909,13 +909,12 @@ has three to five seeds, so intervals have two to four degrees of
 freedom. A code-version effect lowered the seed-42 baseline by 3.7
 points at the best-validation checkpoint and 0.8 points at the final
 epoch, and at the final epoch of the confirmatory seeds most gains are
-about one point smaller. The SBI bank and the teacher cache are fixed
-across seeds, so the seed intervals omit their variance. Our SBI
-re-implementation was not validated against the official code.
-Deviations from the registration (H4 thresholded per model on all scored
-frames, H5 on the training-pipeline SBI bank, DF40 fakes taken from
-cropped Celeb-DF-domain frames, and the file-size audit added after a
-dry run but before the lock) are listed in the supplementary material,
+about one point smaller. The SBI bank and teacher cache are fixed across
+seeds. Our SBI re-implementation was not validated against the official
+code. Deviations from the registration (H4 thresholded per model on all
+scored frames, H5 on the training-pipeline SBI bank, DF40 fakes taken
+from cropped Celeb-DF-domain frames, and the file-size audit added after
+a dry run but before the lock) are listed in the supplementary material,
 and the registration, frozen results, and analysis scripts will be
 released. All analyses of Section \ref{sec:analysis} after the
 registered results are post-hoc and uncorrected, the rank correlations

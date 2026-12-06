@@ -253,6 +253,38 @@ and \(+8.98\) (4.41 to 13.54) on the flagged DF40 set, within 1.6 points
 of the ungated variant on each. The arm was not scored on UADFV and
 enters no registered ranking.
 
+\section{MobileNetV3-Large without and with distillation (Addendum
+6)}\label{mobilenetv3-large-without-and-with-distillation-addendum-6}
+
+Addendum 6 was registered after the review and before its runs. It
+trains MobileNetV3-Large (timm \texttt{mobilenetv3\_large\_100},
+ImageNet-1k weights pinned by revision and SHA-256) with the baseline
+recipe and with the registered distillation recipe, unchanged, on the
+four confirmatory seeds. Its primary contrast, distillation on
+MobileNetV3-Large on 3-OOD, is \(+1.70\) (90\% CI 0.57 to 2.83),
+inconclusive under the \(\pm1.5\) rule; it is \(+1.74\) (0.94 to 2.54)
+at the final epoch. Per set it is \(+1.35\) (\(-1.48\) to 4.18) on CDF,
+\(+0.67\) (0.11 to 1.23) on DFDC, and \(+3.08\) (\(-0.67\) to 6.84) on
+DFDCP. Without a teacher MobileNetV3-Large is level with the MobileNetV4
+baseline (\(-0.14\), \(-1.19\) to 0.90; 3-OOD means 75.22 and 75.37) and
+3.57 points below EfficientNet-B0; distilled, it reaches 76.93, 1.85
+points below distilled MobileNetV4. The per-seed difference between the
+distillation gains on the two mobile backbones is \(-1.71\) (\(-3.77\)
+to 0.35). Distillation lowers the Brier score by 1.08 points on 3-OOD
+(\(-2.68\) to 0.53) and the expected calibration error by 1.98
+(\(-5.52\) to 1.56). On the held-out cohorts distillation adds \(+0.38\)
+(\(-0.92\) to 1.68) on DFD, \(+1.06\) (\(-2.61\) to 4.72) on
+WildDeepfake, and \(+3.14\) (0.90 to 5.37) on the flagged DF40 set;
+against the MobileNetV4 baseline the two MobileNetV3-Large arms gain
+\(+6.57\) and \(+7.63\) on WildDeepfake. In the same Colab session (mean
+of 30 single-thread CPU runs, batch 1, 224 px), MobileNetV3-Large (4.20M
+parameters, 0.215 GMAC) took 18.9 ms, MNV4-S 19.9 ms, and
+EfficientNet-B0 31.5 ms; this session's EfficientNet-B0 to MNV4-S ratio
+(1.6) is smaller than the 2.5 of the dedicated latency study in the main
+paper, which used medians over two sessions. The arms enter no
+registered ranking and none of the rank correlations, and were not
+scored on UADFV.
+
 \section{H1 and the published EfficientNet-B0
 reference}\label{h1-and-the-published-efficientnet-b0-reference}
 
@@ -292,7 +324,15 @@ points.
 \end{figure*}
 
 Fig. \ref{fig:df40-full} and Table \ref{tab:app-df40} give the
-per-method values behind Fig. 5 of the main paper.
+per-method values behind Fig. 5 of the main paper. Because all methods
+share the same 178 reals, a shift in how a model scores them moves all
+20 AUROCs together; the method summaries cannot rule this out, although
+across seven variants the CDF gain, computed on the same reals, does not
+predict the DF40 gain (\(\rho=-0.04\)). On the other cohorts, the rank
+correlations of the development gains also disagree with one another
+(0.28 between DFD and WildDeepfake, \(-0.44\) between DFD and UADFV),
+and on WildDeepfake feature-only distillation (+4.11) does as well as
+logit-only distillation (+3.63).
 
 \input{tables/app_df40.tex}
 
@@ -353,11 +393,12 @@ training pipeline rather than the separately seeded blends of D1; the
 frames instead of re-sampling the video; the DF40 fakes were taken from
 the cropped Celeb-DF-domain frames of each method because the video
 archives held raw videos only, and the file-size audit was added after a
-dry run, both before the held-out lock; and the five addenda, each
+dry run, both before the held-out lock; and the six addenda, each
 committed before its runs, added the post-hoc arms, the retrained pilot
 seed, UADFV and the latency study, the final-epoch, threshold, and
-calibration analysis, and the combined logit-only, ungated distillation
-arm. No run was excluded or repeated because of its results.
+calibration analysis, the combined logit-only, ungated distillation arm,
+and MobileNetV3-Large with and without distillation. No run was excluded
+or repeated because of its results.
 
 
 \bibliography{references.bib}

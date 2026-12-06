@@ -1,0 +1,73 @@
+{
+  "train_code_sha": "62c8cc4c32f0bbb9b3ab500bebd5edd935098d8dcec29bb9da961e23f670e4f4",
+  "addendum6_stats_sha": "2969f09a37a72408a230415984cc237ca1d9ebcbff4590145e9a69ad22c681c2",
+  "frozen_lock_sha": "5809dd74d1b485b8ac8994838eddc932b523823d69166843e410cc43446efd6b",
+  "code_sig": "68cc3de2c29202ab05be3e866cbfa25f1f6b8740f381906200fa3ea0108f97cc",
+  "env": {
+    "python": "3.13.16",
+    "torch": "2.14.1+cu130",
+    "torchvision": "0.29.1+cu130",
+    "timm": "1.0.31",
+    "transformers": "4.56.2",
+    "mlflow": "3.18.0",
+    "gpu": "Tesla T4",
+    "amp": "torch.float16"
+  },
+  "mode": "addendum6",
+  "runs": [
+    "MNV3#s123",
+    "MNV3#s456",
+    "MNV3#s789",
+    "MNV3#s2026",
+    "MNV3-KD#s123",
+    "MNV3-KD#s456",
+    "MNV3-KD#s789",
+    "MNV3-KD#s2026"
+  ],
+  "cost": {
+    "mobilenetv4_conv_small.e2400_r224_in1k": {
+      "infer_params_M": 2.494305,
+      "gmacs_224": 0.184726848,
+      "latency_cpu1t_ms_bs1": 19.89944306660618,
+      "latency_gpu_ms_bs1": 11.103189470013604,
+      "cpu": "Intel(R) Xeon(R) CPU @ 2.00GHz",
+      "gpu": "Tesla T4"
+    },
+    "efficientnet_b0": {
+      "infer_params_M": 4.008829,
+      "gmacs_224": 0.384536032,
+      "latency_cpu1t_ms_bs1": 31.530051900093287,
+      "latency_gpu_ms_bs1": 10.924085870010458,
+      "cpu": "Intel(R) Xeon(R) CPU @ 2.00GHz",
+      "gpu": "Tesla T4"
+    },
+    "mobilenetv3_large_100": {
+      "infer_params_M": 4.203313,
+      "gmacs_224": 0.21531104,
+      "latency_cpu1t_ms_bs1": 18.89995759993326,
+      "latency_gpu_ms_bs1": 9.179031219991884,
+      "cpu": "Intel(R) Xeon(R) CPU @ 2.00GHz",
+      "gpu": "Tesla T4"
+    }
+  },
+  "training_order": [
+    "MNV3#s123",
+    "MNV3#s456",
+    "MNV3#s789",
+    "MNV3#s2026",
+    "MNV3-KD#s123",
+    "MNV3-KD#s456",
+    "MNV3-KD#s789",
+    "MNV3-KD#s2026"
+  ],
+  "train_min": {
+    "MNV3#s123": 23.80541455745697,
+    "MNV3#s456": 23.491163520018258,
+    "MNV3#s789": 24.226930769284568,
+    "MNV3#s2026": 25.130179270108542,
+    "MNV3-KD#s123": 25.305499064922333,
+    "MNV3-KD#s456": 24.61377170483271,
+    "MNV3-KD#s789": 24.98283559878667,
+    "MNV3-KD#s2026": 25.01562027533849
+  }
+}

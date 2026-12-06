@@ -286,7 +286,7 @@ of its answers are negative. It makes three contributions:
   margin, contrary to our registered expectation of no gain; it costs
   almost nothing in training, and the distilled 2.49M-parameter student
   matches a same-pipeline EfficientNet-B0 at video level (though not at
-  frame level) at 2.5 to 4 times lower CPU latency.
+  frame level) at 1.6 to 4 times lower CPU latency.
 \item
   \textbf{A dissection of the distillation gain (RQ2).} The gain comes
   from the teacher's logits, not its features, rests mostly on Celeb-DF,
@@ -841,7 +841,7 @@ Ratio B0 / MNV4-S & 1.6 & 2.1 & 2.5 / 2.5 & 4.0 / 4.0 & 1.5 / 1.5 \\
 \end{tabular}
 \end{table}
 
-\textbf{MNV4-S runs 2.5 to 4 times faster than EfficientNet-B0 on a CPU
+\textbf{MNV4-S runs 1.6 to 4 times faster than EfficientNet-B0 on a CPU
 and, distilled, is level with UCF at frame level (74.54 vs.~74.37).} At
 frame level, which DeepfakeBench \citep{yan-2023} reports for detectors
 trained on FF++ c23, the distilled student averages 74.54 over the three
@@ -856,11 +856,11 @@ of 0.62, and our teacher saw data beyond FF++; SFMFNet \citep{lv-2025}
 reports 80.07 under its own protocol; we found no public code for it or
 for LDFnet, so neither was retrained under ours. MNV4-S needs 48\% of
 the multiply-accumulates of EfficientNet-B0, and its CPU speed-up (2.5
-times in PyTorch, 4 in ONNX Runtime) shrinks to 1.5 times on a T4 (Table
-\ref{tab:cost}). Distillation adds almost nothing to training (23.5
-vs.~23.2 minutes per run) because the teacher outputs are cached after
-one pass over the training frames, whereas SBI adds about 40\% and
-degradation nearly doubles the training time.
+times in PyTorch, 1.6 in a later session, 4 in ONNX Runtime) shrinks to
+1.5 times on a T4 (Table \ref{tab:cost}). Distillation adds almost
+nothing to training (23.5 vs.~23.2 minutes per run) because the teacher
+outputs are cached after one pass over the training frames, whereas SBI
+adds about 40\% and degradation nearly doubles the training time.
 
 \section{Discussion}\label{sec:discussion}
 
@@ -938,7 +938,7 @@ transfer (RQ3), the registered distillation arm showed no reliable gain
 on any independent cohort, and the development ranking of training
 variants agreed at best moderately with the near-domain cohort. At video
 level the distilled student matches a same-pipeline EfficientNet-B0 (at
-frame level it trails by 1.26 points) at 2.5 to 4 times lower CPU
+frame level it trails by 1.26 points) at 1.6 to 4 times lower CPU
 latency. Lightweight detectors and the levers proposed for them should
 be judged per benchmark, on several independent cohorts audited for
 pipeline confounds, and against a same-pipeline backbone with measured

@@ -32,3 +32,6 @@ output/paper/journal/figures/DESIGN.md
 .DS_Store
 Thumbs.db
 desktop.ini
+
+# local Drive-mount helper (machine-specific temp path)
+work/BAKD_addendum6/drivemount.sh

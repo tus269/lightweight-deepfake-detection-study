@@ -201,13 +201,13 @@ blending-aware distillation, degradation augmentation, or upsampled
 inputs, and add loss ablations, a label-smoothing control, two other
 backbones, and independent cohorts audited for pipeline confounds.
 Distillation is the only lever whose development gain clears the
-equivalence margin; the gain comes from the teacher's logits, rests
-mostly on Celeb-DF, shrinks or vanishes on two other backbones, and is
-absent or uncertain on every independent cohort, where the development
-ranking of training variants holds at best moderately. Lightweight
-detectors should therefore be reported per benchmark, on independent
-cohorts audited for pipeline confounds, and against a same-pipeline
-backbone with measured latency.
+equivalence margin (+3.41 AUROC points, 90\% CI 2.46 to 4.37); the gain
+comes from the teacher's logits, rests mostly on Celeb-DF, shrinks or
+vanishes on two other backbones, and is absent or uncertain on every
+independent cohort, where the development ranking of training variants
+holds at best moderately. Lightweight detectors should therefore be
+reported per benchmark, on independent cohorts audited for pipeline
+confounds, and against a same-pipeline backbone with measured latency.
 \end{abstract}
 
 
@@ -853,14 +853,14 @@ by 1.26 points at frame level although the two are level at video level
 (78.78 vs.~78.80). The comparison is indicative: the DeepfakeBench rows
 are single runs, ours are four-seed means with a seed standard deviation
 of 0.62, and our teacher saw data beyond FF++; SFMFNet \citep{lv-2025}
-reports 80.07 under its own protocol, and we did not retrain it or
-LDFnet under ours. MNV4-S needs 48\% of the multiply-accumulates of
-EfficientNet-B0, and its CPU speed-up (2.5 times in PyTorch, 4 in ONNX
-Runtime) shrinks to 1.5 times on a T4 (Table \ref{tab:cost}).
-Distillation adds almost nothing to training (23.5 vs.~23.2 minutes per
-run) because the teacher outputs are cached after one pass over the
-training frames, whereas SBI adds about 40\% and degradation nearly
-doubles the training time.
+reports 80.07 under its own protocol; we found no public code for it or
+for LDFnet, so neither was retrained under ours. MNV4-S needs 48\% of
+the multiply-accumulates of EfficientNet-B0, and its CPU speed-up (2.5
+times in PyTorch, 4 in ONNX Runtime) shrinks to 1.5 times on a T4 (Table
+\ref{tab:cost}). Distillation adds almost nothing to training (23.5
+vs.~23.2 minutes per run) because the teacher outputs are cached after
+one pass over the training frames, whereas SBI adds about 40\% and
+degradation nearly doubles the training time.
 
 \section{Discussion}\label{sec:discussion}
 

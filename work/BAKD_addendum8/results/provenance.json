@@ -1,0 +1,91 @@
+{
+  "train_code_sha": "4d7334c5e1e95fb3fd900877a42241f6593b01a37ecafd44d231ab32febc1ccf",
+  "addendum8_stats_sha": "211898e6b5de39f49a19cbc1c20c46ce742dd0a571b9aaeca9353848e4c76089",
+  "frozen_lock_sha": "5809dd74d1b485b8ac8994838eddc932b523823d69166843e410cc43446efd6b",
+  "code_sig": "68cc3de2c29202ab05be3e866cbfa25f1f6b8740f381906200fa3ea0108f97cc",
+  "env": {
+    "python": "3.13.16",
+    "torch": "2.14.1+cu130",
+    "torchvision": "0.29.1+cu130",
+    "timm": "1.0.31",
+    "transformers": "4.56.2",
+    "mlflow": "3.18.0",
+    "gpu": "Tesla T4",
+    "amp": "torch.float16"
+  },
+  "mode": "addendum8",
+  "runs": [
+    "E0-W#s123",
+    "E0-W#s456",
+    "E0-W#s789",
+    "E0-W#s2026",
+    "KD-W#s123",
+    "KD-W#s456",
+    "KD-W#s789",
+    "KD-W#s2026",
+    "KD-FFHQ#s123",
+    "KD-FFHQ#s456",
+    "KD-FFHQ#s789",
+    "KD-FFHQ#s2026"
+  ],
+  "ffhq": {
+    "crop_fraction": 1.0,
+    "ff_interocular_median": 0.23162585707194672,
+    "pack_sig": "7e674840c4f932a6",
+    "n": 20000,
+    "teacher_mean_p_fake": 0.32626038789749146
+  },
+  "avg_cfg": {
+    "ema_decay": 0.999,
+    "swa_epochs": [
+      11,
+      12,
+      13,
+      14,
+      15
+    ],
+    "bn_frames": 4096,
+    "bn_size": 224
+  },
+  "ffhq_cfg": {
+    "dir": "FFHQ_20k",
+    "manifest_sha": "23d31b5486c0f77fe3545215802949d105de37fa586e1f7b0ef44a67d17173d9",
+    "n_zips": 20,
+    "per_zip": 1000,
+    "batch": 32,
+    "ffhq_interocular": 0.25,
+    "crop_clip": [
+      0.6,
+      1.0
+    ],
+    "ff_landmark_frames": 512
+  },
+  "training_order": [
+    "E0-W#s123",
+    "E0-W#s456",
+    "E0-W#s789",
+    "E0-W#s2026",
+    "KD-W#s123",
+    "KD-W#s456",
+    "KD-W#s789",
+    "KD-W#s2026",
+    "KD-FFHQ#s123",
+    "KD-FFHQ#s456",
+    "KD-FFHQ#s789",
+    "KD-FFHQ#s2026"
+  ],
+  "train_min": {
+    "E0-W#s123": 27.94435544013977,
+    "E0-W#s456": 28.175844832261404,
+    "E0-W#s789": 28.291623616218565,
+    "E0-W#s2026": 28.756507539749144,
+    "KD-W#s123": 29.001772960027058,
+    "KD-W#s456": 28.447001572450002,
+    "KD-W#s789": 28.907617219289143,
+    "KD-W#s2026": 28.635563321908315,
+    "KD-FFHQ#s123": 46.27125667730967,
+    "KD-FFHQ#s456": 46.11585313081741,
+    "KD-FFHQ#s789": 46.368350168069206,
+    "KD-FFHQ#s2026": 46.374634118874866
+  }
+}

@@ -1,0 +1,65 @@
+{
+  "train_code_sha": "051a3ed4b6f8b8b9d3a89f32b349ec0062335750058f2ff0f21b4ffd2cc317df",
+  "addendum9_stats_sha": "519a99d3e902bd58344068374162a97cb6657c512d9fbcebee940277f48336c2",
+  "frozen_lock_sha": "5809dd74d1b485b8ac8994838eddc932b523823d69166843e410cc43446efd6b",
+  "code_sig": "68cc3de2c29202ab05be3e866cbfa25f1f6b8740f381906200fa3ea0108f97cc",
+  "env": {
+    "python": "3.13.16",
+    "torch": "2.14.1+cu130",
+    "torchvision": "0.29.1+cu130",
+    "timm": "1.0.31",
+    "transformers": "4.56.2",
+    "mlflow": "3.18.0",
+    "gpu": "Tesla T4",
+    "amp": "torch.float16"
+  },
+  "mode": "addendum9",
+  "runs": [
+    "SRM#s123",
+    "SRM#s456",
+    "SRM#s789",
+    "SRM#s2026",
+    "SRM-KD#s123",
+    "SRM-KD#s456",
+    "SRM-KD#s789",
+    "SRM-KD#s2026"
+  ],
+  "cost": {
+    "mobilenetv4_conv_small.e2400_r224_in1k": {
+      "infer_params_M": 2.494305,
+      "gmacs_224": 0.184726848,
+      "latency_cpu1t_ms_bs1": 15.695705899997847,
+      "latency_gpu_ms_bs1": 9.39648555999156,
+      "cpu": "Intel(R) Xeon(R) CPU @ 2.00GHz",
+      "gpu": "Tesla T4"
+    },
+    "mnv4s_srm": {
+      "infer_params_M": 2.495169,
+      "gmacs_224": 0.206854464,
+      "latency_cpu1t_ms_bs1": 24.169192966777096,
+      "latency_gpu_ms_bs1": 9.133540415004973,
+      "cpu": "Intel(R) Xeon(R) CPU @ 2.00GHz",
+      "gpu": "Tesla T4"
+    }
+  },
+  "training_order": [
+    "SRM#s123",
+    "SRM#s456",
+    "SRM#s789",
+    "SRM#s2026",
+    "SRM-KD#s123",
+    "SRM-KD#s456",
+    "SRM-KD#s789",
+    "SRM-KD#s2026"
+  ],
+  "train_min": {
+    "SRM#s123": 21.53865640560786,
+    "SRM#s456": 20.925217958291373,
+    "SRM#s789": 21.406557941436766,
+    "SRM#s2026": 21.60204858382543,
+    "SRM-KD#s123": 22.023966336250304,
+    "SRM-KD#s456": 22.06943199237188,
+    "SRM-KD#s789": 22.21841998497645,
+    "SRM-KD#s2026": 22.2452774922053
+  }
+}

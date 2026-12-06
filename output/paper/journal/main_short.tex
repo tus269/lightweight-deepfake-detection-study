@@ -203,11 +203,12 @@ backbones, and independent cohorts audited for pipeline confounds.
 Distillation is the only lever whose development gain clears the
 equivalence margin (+3.41 AUROC points, 90\% CI 2.46 to 4.37); the gain
 comes from the teacher's logits, rests mostly on Celeb-DF, shrinks or
-vanishes on two other backbones, and is absent or uncertain on every
-independent cohort, where the development ranking of training variants
-holds at best moderately. Lightweight detectors should therefore be
-reported per benchmark, on independent cohorts audited for pipeline
-confounds, and against a same-pipeline backbone with measured latency.
+vanishes on two other backbones and in a same-code rerun, and is absent
+or uncertain on every independent cohort, where the development ranking
+of training variants holds at best moderately. Lightweight detectors
+should therefore be reported per benchmark, on independent cohorts
+audited for pipeline confounds, and against a same-pipeline backbone
+with measured latency.
 \end{abstract}
 
 
@@ -273,9 +274,9 @@ We answer them with a matched study of MobileNetV4-Conv-Small (MNV4-S)
 \citep{rossler-2019}. All variants share data, frame sampling, schedule,
 checkpoint rule, and evaluation code. The study ran in three phases: a
 one-seed exploratory phase, a confirmatory phase with hypotheses, seeds,
-and decision rules registered in a hash-locked commit, and six addenda,
-each registered before its runs. This is an empirical study, and several
-of its answers are negative. It makes three contributions:
+and decision rules registered in a hash-locked commit, and eight
+addenda, each registered before its runs. This is an empirical study,
+and several of its answers are negative. It makes three contributions:
 
 \begin{itemize}
 \tightlist
@@ -291,7 +292,7 @@ of its answers are negative. It makes three contributions:
   \textbf{A dissection of the distillation gain (RQ2).} The gain comes
   from the teacher's logits, not its features, rests mostly on Celeb-DF,
   is matched in part by label smoothing, and shrinks or vanishes on two
-  other backbones.
+  other backbones and on a rerun.
 \item
   \textbf{A test of whether development gains transfer (RQ3).} On locked
   cohorts the registered distillation arm shows no gain that excludes
@@ -635,6 +636,15 @@ both EfficientNet-B0 arms; BAKD (+1.45, CI \(-0.05\) to 2.94) no longer
 does, and degradation turns negative (\(-1.12\)). No gain moves by more
 than the prespecified 1.5 points.
 
+\textbf{A same-code rerun shrinks the KD gain to +1.01 (Addendum 8,
+post-hoc).} Retrained in a new session, the baseline rose by +1.83 on
+3-OOD (CI 0.83 to 2.83) and KD stayed level, so the gain fell to +1.01
+(CI \(-0.69\) to 2.72); neither weight averaging nor distillation on
+20,000 unlabelled FFHQ faces restored it. A high-frequency SRM input
+stream (Addendum 9, post-hoc) lies +1.02 above the paper's baseline (CI
+0.35 to 1.69), within this shift, and distillation on it adds +1.77 (CI
+0.56 to 2.97) in the same session.
+
 \textbf{At a threshold fixed on FF++ validation, distillation adds two
 points of balanced accuracy and lowers calibration error on DFDC and
 DFDCP (Addendum 4, post-hoc).} At each checkpoint's FF++-validation
@@ -652,8 +662,7 @@ lever-versus-baseline differences has a median of 0.85 points (range
 0.40 to 1.28), which gives half-widths of 1.43 with three seeds and 1.00
 with four. Equivalence within ±1.5 therefore required an observed
 difference within about 0.1 points of zero with three seeds; DEG (+0.04,
-upper bound 1.51) missed it by 0.01. Eight seeds would narrow it to
-about 0.6.
+upper bound 1.51) missed it by 0.01.
 
 \begin{figure}[t]
 \centering
@@ -866,28 +875,25 @@ adds about 40\% and degradation nearly doubles the training time.
 
 \textbf{Distilled students fit the labels less tightly (BCE 0.053
 vs.~0.036) at the same FF++ validation AUROC (0.979 vs.~0.980), which
-suggests a regularizing soft target.} These values were read post-hoc
-from the training histories, and any added loss term raises the label
-loss, so this is an untested hypothesis; it agrees with label smoothing
-recovering part of the gain and EfficientNet-B0 reaching the same level
-from labels alone. Because the teacher is queried only on un-augmented
-FF++ frames, its logits carry nothing about its behaviour outside FF++;
-transferring its out-of-domain advantage probably requires a transfer
-set from other sources.
+suggests a regularizing soft target.} This post-hoc reading is untested,
+since any added loss term raises the label loss; it agrees with label
+smoothing recovering part of the gain and EfficientNet-B0 reaching the
+same level from labels alone. The teacher is queried only on
+un-augmented FF++ frames, so its logits carry nothing about its
+behaviour outside FF++, and adding 20,000 unlabelled real faces as a
+transfer set did not change the gain (Addendum 8).
 
 \textbf{Celeb-DF rewards every lever, so most of each development gain
 measures what the levers share.} CDF responds to every registered lever
 by 3.7 to 6.8 points and supplies most of each gain over the baseline,
 while the order between levers is set by DFDC and DFDCP; the resulting
 ranking agrees moderately with DFD, weakly with WildDeepfake, and not
-demonstrably with UADFV. These results extend general findings that in-
-and out-of-distribution accuracy need not move together
-\citep{teney-2023, salaudeen-2025} to the cross-dataset protocol of
-deepfake detection. Three practices follow: report each development
-benchmark next to any mean; score at least two untouched cohorts and
-report whether the development ranking holds on them; and audit every
-cohort for class-dependent pipeline differences, a check that takes
-seconds.
+demonstrably with UADFV. This extends findings that in- and
+out-of-distribution accuracy need not move together
+\citep{teney-2023, salaudeen-2025} to cross-dataset deepfake detection.
+Three practices follow: report each development benchmark next to any
+mean; check the development ranking on at least two untouched cohorts;
+and audit every cohort for class-dependent pipeline differences.
 
 \section{Limitations}\label{sec:limits}
 
@@ -909,11 +915,11 @@ has three to five seeds, so intervals have two to four degrees of
 freedom. A code-version effect lowered the seed-42 baseline by 3.7
 points (0.8 at the final epoch), and at the final epoch most gains are
 about one point smaller. The SBI bank and teacher cache are fixed across
-seeds. Our SBI re-implementation was not validated against the official
-code. Deviations from the registration (H4 thresholded per model on all
-scored frames, H5 on the training-pipeline SBI bank, DF40 fakes taken
-from cropped Celeb-DF-domain frames, and the file-size audit added after
-a dry run but before the lock) are listed in the supplementary material,
+seeds. Our SBI code was not validated against the official one.
+Deviations from the registration (H4 thresholded per model on all scored
+frames, H5 on the training-pipeline SBI bank, DF40 fakes taken from
+cropped Celeb-DF-domain frames, and the file-size audit added after a
+dry run but before the lock) are listed in the supplementary material,
 and the registration, frozen results, and analysis scripts will be
 released. All analyses of Section \ref{sec:analysis} after the
 registered results are post-hoc and uncorrected, the rank correlations
@@ -927,22 +933,21 @@ On which levers help a 2.49M-parameter MobileNetV4 deepfake detector
 (RQ1), distilling a frozen CLIP-based detector was, contrary to our
 registered expectation, the only lever whose development gain cleared
 the equivalence margin, with blending-aware distillation just short of
-it and no lever measurably lowering the development mean, although
-degradation lowered DFD and three teacher-free levers lowered DFDCP. On
-what distillation transfers (RQ2), the gain comes from the teacher's
-logits, rests mostly on Celeb-DF, is matched in part by label smoothing,
-shrinks on two other backbones, holds at the final epoch at a smaller
-size (+2.39), and is measured against a baseline whose out-of-domain
-score shifts with the training code and the selected checkpoint. On
-transfer (RQ3), the registered distillation arm showed no reliable gain
-on any independent cohort, and the development ranking of training
-variants agreed at best moderately with the near-domain cohort. At video
-level the distilled student matches a same-pipeline EfficientNet-B0 (at
-frame level it trails by 1.26 points) at 1.6 to 4 times lower CPU
-latency. Lightweight detectors and the levers proposed for them should
-be judged per benchmark, on several independent cohorts audited for
-pipeline confounds, and against a same-pipeline backbone with measured
-latency.
+it and no lever measurably lowering the development mean. On what
+distillation transfers (RQ2), the gain comes from the teacher's logits,
+rests mostly on Celeb-DF, is matched in part by label smoothing, shrinks
+on two other backbones, holds at the final epoch at a smaller size
+(+2.39), and is measured against a baseline whose out-of-domain score
+shifts with the training code, the selected checkpoint, and the training
+session. On transfer (RQ3), the registered distillation arm showed no
+reliable gain on any independent cohort, and the development ranking of
+training variants agreed at best moderately with the near-domain cohort.
+At video level the distilled student matches a same-pipeline
+EfficientNet-B0 (at frame level it trails by 1.26 points) at 1.6 to 4
+times lower CPU latency. Lightweight detectors and the levers proposed
+for them should be judged per benchmark, on several independent cohorts
+audited for pipeline confounds, and against a same-pipeline backbone
+with measured latency.
 
 
 \bibliography{references.bib}

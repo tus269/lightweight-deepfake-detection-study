@@ -74,13 +74,18 @@ r'''# 4. One forward pass and the output format
 import inspect
 print(inspect.getsource(fa_ds.DS.forward)[:3000])
 net.eval()
-x = torch.rand(2, 3, 224, 224)
+# The model takes the config resolution (256 px): the adapter patchifies it at 16 px (256 tokens + 128 queries),
+# and CLIP sees the same image resized to 224 px inside forward().
+R = cfg['resolution']
+mean = torch.tensor(cfg['mean']).view(1, 3, 1, 1); std = torch.tensor(cfg['std']).view(1, 3, 1, 1)
+x = (torch.rand(2, 3, R, R) - mean) / std
+t = time.time()
 with torch.no_grad():
-    try:
-        out = net({'image': x, 'label': torch.zeros(2, dtype=torch.long), 'xray': None}, inference=True)
-    except TypeError:
-        out = net({'image': x, 'label': torch.zeros(2, dtype=torch.long), 'xray': None})
+    out = net({'image': x, 'label': torch.zeros(2, dtype=torch.long), 'xray': None,
+               'if_boundary': torch.ones(2, (R // 16) ** 2)}, inference=True)
+print(f'forward on 2 images, CPU: {time.time()-t:.1f} s')
 print({k: (tuple(v.shape) if hasattr(v, 'shape') else type(v).__name__) for k, v in out.items()})
+print('logits', out['cls'], 'prob', out['prob'])
 print('INSPECT DONE')
 ''',
 ]

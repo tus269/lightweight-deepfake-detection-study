@@ -114,7 +114,7 @@ for ck, lab in (("best", "Best-validation"), ("final", "Final epoch")):
         rows.append(r"\quad change & " + " & ".join(f"{r[c]['diff']:+.2f}" for c in cols) + r" \\")
 write("app_rerun42", "\n".join([
     r"\begin{table}[t]", r"\centering",
-    r"\caption{Addendum 2 per benchmark: seed 42 trained with the earlier and with the final training code (video AUROC, \%). The registered rule used the best-validation checkpoint; the final-epoch rows are a post-hoc view. KD's best-validation checkpoint is its final epoch under both codes.}",
+    r"\caption{Addendum 2 per benchmark: seed 42 trained with the earlier and with the final training code (video AUROC, \%). The registered rule used the best-validation checkpoint; final-epoch rows are post-hoc (for KD the two coincide).}",
     r"\label{tab:app-rerun42}", r"\footnotesize", r"\setlength{\tabcolsep}{2.6pt}",
     r"\begin{tabular}{@{}lrrrrr@{}}", r"\toprule", r"Seed 42 & FF++ & CDF & DFDC & DFDCP & 3-OOD \\", r"\midrule", *rows,
     r"\bottomrule", r"\end{tabular}", r"\end{table}"]))
@@ -132,7 +132,7 @@ rows.append(r"EffNet-B0 + KD vs.\ EffNet-B0 & " + " & ".join(
     f"${sb['EffB0-KD - EffB0 (' + k + ')']['mean']:+.2f}$" for k in ("CelebDFv2", "DFDC", "DFDCP", "3-OOD")) + r" \\")
 write("app_perbench", "\n".join([
     r"\begin{table}[t]", r"\centering",
-    r"\caption{Seed-paired video-AUROC differences per development benchmark (points). Upper block: registered levers against the MobileNetV4 baseline (registered seeds). Lower block (post-hoc, four seeds): EfficientNet-B0 against the MobileNetV4 baseline, and distillation within EfficientNet-B0. Per-benchmark scores of the other Addendum 1 arms were not exported from the run and are not reported.}",
+    r"\caption{Seed-paired video-AUROC differences per development benchmark (points). Upper block: registered levers against the MobileNetV4 baseline (registered seeds). Lower block (post-hoc, four seeds): EfficientNet-B0 against the MobileNetV4 baseline, and distillation within EfficientNet-B0. Other Addendum 1 arms were not exported per benchmark.}",
     r"\label{tab:app-perbench}", r"\footnotesize", r"\setlength{\tabcolsep}{3pt}",
     r"\begin{tabular}{@{}lrrrr@{}}", r"\toprule", r"Variant & CDF & DFDC & DFDCP & 3-OOD \\", r"\midrule", *rows,
     r"\bottomrule", r"\end{tabular}", r"\end{table}"]))

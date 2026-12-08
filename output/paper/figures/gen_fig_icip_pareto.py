@@ -57,7 +57,9 @@ ax.scatter(20.81, core, s=18, color=OTHER, edgecolor="white", lw=0.5, zorder=3)
 # same-pipeline EfficientNet-B0 (four seeds)
 ax.scatter(4.01, 75.80, s=22, marker="D", facecolor="white", edgecolor=EFF, lw=0.9, zorder=4)
 ax.scatter(4.01, 76.18, s=22, marker="D", color=EFF, edgecolor="white", lw=0.5, zorder=4)
-ax.annotate("EffNet-B0 / + KD\n(same pipeline)", (4.01, 75.99), xytext=(-6, 0), textcoords="offset points",
+ax.annotate("EffNet-B0 + KD", (4.01, 76.18), xytext=(-6, 1), textcoords="offset points",
+            fontsize=6.2, color=EFF, va="center", ha="right")
+ax.annotate("EffNet-B0", (4.01, 75.80), xytext=(-6, -1), textcoords="offset points",
             fontsize=6.2, color=EFF, va="center", ha="right")
 
 # SFMFNet, quoted from its paper (own protocol, 6.64M parameters; mean 80.07 lies above the axis)
@@ -73,7 +75,7 @@ ax.annotate("", xy=(2.49, 74.30), xytext=(2.49, 71.95),
             arrowprops=dict(arrowstyle="-|>", color=OURS, lw=1.0, mutation_scale=7), zorder=4)
 ax.annotate("MNV4-S baseline", (2.49, 71.69), xytext=(6, -1), textcoords="offset points",
             fontsize=6.2, color=SLATE, va="center")
-ax.annotate("+ KD (ours)", (2.49, 74.54), xytext=(6, 2), textcoords="offset points",
+ax.annotate("MNV4-S + KD", (2.49, 74.54), xytext=(6, 2), textcoords="offset points",
             fontsize=6.6, color=OURS, fontweight="bold", va="center")
 
 ax.set_xlim(1.45, 60)

@@ -39,7 +39,7 @@ def num(x, fmt="{:.2f}"):
     return fmt.format(x).replace("-", "−")
 
 
-def place_labels(ax, pts, labels, colors, fs=5.6, pad=2.5):
+def place_labels(ax, pts, labels, colors, fs=6, pad=2.5):
     """Greedy placement: for each point try a ring of offsets and keep the first label box that overlaps
     no marker or earlier label and stays inside the axes."""
     fig = ax.figure
@@ -81,7 +81,7 @@ def place_labels(ax, pts, labels, colors, fs=5.6, pad=2.5):
 
 
 def margin_label(ax, x, y, ha="left", va="bottom"):
-    ax.text(x, y, "±1.5 margin", fontsize=5.4, color=MUTED, ha=ha, va=va)
+    ax.text(x, y, "±1.5 margin", fontsize=6, color=MUTED, ha=ha, va=va)
 LABEL = {"E0": "Baseline", "SBI": "+ SBI", "KD": "KD (gated)", "BAKD": "BAKD", "DEG": "+ Degradation",
          "RES320": "+ 320 px", "KD-logit": "KD logit-only", "KD-feat": "KD feature-only", "KD-nogate": "KD ungated",
          "LS": "Label smoothing", "EffB0": "EffNet-B0", "EffB0-KD": "EffNet-B0 + KD"}
@@ -112,24 +112,28 @@ def timeline():
     ax.set_xlim(-0.5, 100.5)
     ax.set_ylim(-0.6, 19.5)
     ax.axis("off")
+    X = [0, 16.0, 32.0, 51.6, 68.0, 84.4]
+    Wd = [14.8, 14.8, 18.4, 15.2, 15.2, 15.6]
     phases = [
-        (0, 17.5, "Exploratory", "#E2E8F0", ["Pilot, seed 42", "6 arms + SBI+KD", "Diagnostics D1–D5", "DEG screen"]),
-        (19.5, 17.5, "Registration", "#CCFBF1", ["H1–H5, decision rules", "4 seeds fixed", "±1.5-point margin", "hash-locked"]),
-        (39, 22, "Confirmatory run", "#99F6E4", ["6 arms × 3–4 seeds", "FF++ / CDF / DFDC / DFDCP", "H4, H5 diagnostics", "DFD, WildDF, DF40"]),
-        (63, 13, "Addendum 1", "#FDE68A", ["KD ablations", "label smoothing", "EffNet-B0 ± KD", "4th seed"]),
-        (78, 10.5, "Addendum 2", "#FDE68A", ["seed 42 under", "final code"]),
-        (90, 10, "Addendum 3", "#FDE68A", ["UADFV", "latency"]),
+        ("Exploratory", "#E2E8F0", ["Pilot, seed 42", "6 arms + SBI+KD", "Diagnostics D1–D5", "DEG screen"]),
+        ("Registration", "#CCFBF1", ["H1–H5, decision rules", "4 seeds fixed", "±1.5-point margin", "hash-locked"]),
+        ("Confirmatory run", "#99F6E4", ["6 arms × 3–4 seeds", "FF++ / CDF / DFDC / DFDCP", "H4, H5 diagnostics", "DFD, WildDF, DF40"]),
+        ("Addenda 1–3", "#FDE68A", ["KD ablations, LS", "EffNet-B0 ± KD", "seed 42 retrained", "UADFV, latency"]),
+        ("Addenda 4–6", "#FDE68A", ["final epoch,", "thresholds, calibration", "KD logit-only, ungated", "MobileNetV3-L ± KD"]),
+        ("Addenda 7–11", "#FDE68A", ["4 new seeds", "same-code rerun", "SRM stem; 2nd teacher", "DF26 (2026 video)"]),
     ]
-    for x, w, title, col, lines in phases:
+    for x, w, (title, col, lines) in zip(X, Wd, phases):
         ax.add_patch(FancyBboxPatch((x, 2), w, 17, boxstyle="round,pad=0,rounding_size=1.2", fc=col, ec="none"))
-        ax.text(x + w / 2, 16.6, title, ha="center", va="center", fontsize=6.8, fontweight="bold", color=INK)
+        ax.text(x + w / 2, 16.6, title, ha="center", va="center", fontsize=7, fontweight="bold", color=INK)
         for i, ln in enumerate(lines):
-            ax.text(x + w / 2, 12.6 - 3.0 * i, ln, ha="center", va="center", fontsize=5.9, color=SLATE)
-    for x in (18.5, 38.0, 62.0, 77.0, 89.0):
-        ax.annotate("", xy=(x + 0.9, 10.5), xytext=(x - 0.7, 10.5),
+            ax.text(x + w / 2, 12.6 - 3.0 * i, ln, ha="center", va="center", fontsize=6.2, color=SLATE)
+    for x0, w in zip(X[:-1], Wd[:-1]):
+        x = x0 + w + 0.6
+        ax.annotate("", xy=(x + 0.7, 10.5), xytext=(x - 0.5, 10.5),
                     arrowprops=dict(arrowstyle="-|>", color=SLATE, lw=0.8, mutation_scale=6))
-    ax.text(50, 0.4, "verdicts use only this run", fontsize=5.8, color=OURS, ha="center", style="italic")
-    ax.text(81.5, 0.4, "post-hoc and descriptive", fontsize=5.8, color=WARM, ha="center", style="italic")
+    ax.text(X[2] + Wd[2] / 2, 0.4, "verdicts use only this run", fontsize=6, color=OURS, ha="center", style="italic")
+    ax.text((X[3] + X[5] + Wd[5]) / 2, 0.4, "each registered before its runs; post-hoc and descriptive",
+            fontsize=6, color=WARM, ha="center", style="italic")
     save(fig, "fig_timeline")
 
 
@@ -150,7 +154,7 @@ def perdataset():
             ax.scatter(r["per_seed"], [yi + 0.26] * len(r["per_seed"]), s=5, color=c, alpha=0.4, lw=0)
             ax.scatter(r["mean"], yi, s=18 if a == "KD" else 13, color=c, zorder=3, edgecolor="white", lw=0.5)
             ax.annotate(num(r["mean"], "{:+.1f}"), (r["ci90"][1], yi), xytext=(2.5, 0), textcoords="offset points",
-                        fontsize=5.0, color=c, va="center")
+                        fontsize=6, color=c, va="center")
         ax.set_title(DS[ds], fontsize=7, color=INK, pad=3)
         ax.grid(axis="x", color=GRID, lw=0.4)
         ax.set_xlim(-8, 13) if ds != "FFpp_test" else ax.set_xlim(-2.5, 3.2)
@@ -238,11 +242,11 @@ def h4():
     for p in h["points"]:
         if p["arm"] in ("E0", "KD", "EffB0") and p["ckpt"].endswith("s123@best"):
             ax.annotate(LABEL[p["arm"]], (p["auc"], p["rate"]), xytext=(3, 3), textcoords="offset points",
-                        fontsize=5.6, color=SLATE)
+                        fontsize=6, color=SLATE)
     ax.set_xlabel("3-OOD video AUROC (%)")
     ax.set_ylabel("student-wrong / teacher-right (%)")
     ax.legend(frameon=False, fontsize=6, loc="upper right", handletextpad=0.2)
-    ax.text(0.03, 0.04, f"non-distilled fit: r = {num(h['r'])}", transform=ax.transAxes, fontsize=5.6, color=SLATE)
+    ax.text(0.03, 0.04, f"non-distilled fit: r = {num(h['r'])}", transform=ax.transAxes, fontsize=6, color=SLATE)
     ax.grid(color=GRID, lw=0.4)
     ax.tick_params(length=2, pad=1.5)
     save(fig, "fig_h4")
@@ -263,14 +267,14 @@ def df40():
     for i in range(M.shape[0]):
         for j in range(M.shape[1]):
             if abs(M[i, j]) >= 15:
-                ax.text(j, i, f"{M[i, j]:.0f}", ha="center", va="center", fontsize=4.8, color="white")
+                ax.text(j, i, f"{M[i, j]:.0f}", ha="center", va="center", fontsize=6, color="white")
     ax.set_yticks(range(len(arms)), [LABEL[a] for a in arms])
     ax.set_xticks(range(len(ms)), [m + ("" if rows[m]["flag"] else "*") for m in ms], rotation=60, ha="right",
-                  fontsize=5.8)
+                  fontsize=6)
     for j, m in enumerate(ms):
-        ax.text(j, -0.85, f"{rows[m]['E0']:.0f}", ha="center", va="center", fontsize=5.2,
+        ax.text(j, -0.85, f"{rows[m]['E0']:.0f}", ha="center", va="center", fontsize=6,
                 color=WARM if rows[m]["E0"] < 50 else SLATE)
-    ax.text(-0.7, -0.85, "baseline AUROC", ha="right", va="center", fontsize=5.6, color=SLATE)
+    ax.text(-0.7, -0.85, "baseline AUROC", ha="right", va="center", fontsize=6, color=SLATE)
     ax.set_ylim(len(arms) - 0.5, -1.3)
     for s in ax.spines.values():
         s.set_visible(False)
@@ -287,8 +291,8 @@ def df40():
     ax2.set_ylabel("KD − baseline (points)", fontsize=6.2, labelpad=1)
     r = d["kd_gain_vs_E0"]["spearman"]
     ax2.set_title(f"Spearman ρ = {num(r)}", fontsize=6.5, color=INK, pad=2)
-    ax2.text(0.97, 0.96, "not flagged", transform=ax2.transAxes, ha="right", va="top", fontsize=5.4, color=OURS)
-    ax2.text(0.97, 0.88, "flagged", transform=ax2.transAxes, ha="right", va="top", fontsize=5.4, color=MUTED)
+    ax2.text(0.97, 0.96, "not flagged", transform=ax2.transAxes, ha="right", va="top", fontsize=6, color=OURS)
+    ax2.text(0.97, 0.88, "flagged", transform=ax2.transAxes, ha="right", va="top", fontsize=6, color=MUTED)
     ax2.grid(color=GRID, lw=0.4)
     ax2.tick_params(length=2, pad=1.5, labelsize=5.8)
     save(fig, "fig_df40")
@@ -309,11 +313,11 @@ def df40_small():
                    edgecolor=OURS, lw=0.7, zorder=3)
     r = d["kd_gain_vs_E0"]["spearman"]
     ax.text(0.97, 0.96, f"KD (Spearman ρ = {num(r)} with baseline)", transform=ax.transAxes, ha="right", va="top",
-            fontsize=5.8, color=OURS)
+            fontsize=6, color=OURS)
     ax.text(0.97, 0.87, "filled: not flagged by file-size audit", transform=ax.transAxes, ha="right", va="top",
-            fontsize=5.4, color=SLATE)
+            fontsize=6, color=SLATE)
     ax.text(0.97, 0.79, "×  Degradation (teacher-free)", transform=ax.transAxes, ha="right", va="top",
-            fontsize=5.6, color=SLATE)
+            fontsize=6, color=SLATE)
     ax.set_xlabel("baseline AUROC on the DF40 method (%)")
     ax.set_ylabel("gain over baseline (points)")
     ax.grid(color=GRID, lw=0.4)

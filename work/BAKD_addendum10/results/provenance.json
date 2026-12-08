@@ -1,0 +1,149 @@
+{
+  "train_code_sha": "493d3b1de79823c6f6b86f008c3c5ecd1d1db9d2bec5568a5e2bcdc36ea752d9",
+  "addendum10_stats_sha": "78a2d712a702f522f1ce1f6cfdac883c791cfab1cce672d44c75882ddf7956ab",
+  "frozen_lock_sha": "5809dd74d1b485b8ac8994838eddc932b523823d69166843e410cc43446efd6b",
+  "code_sig": "68cc3de2c29202ab05be3e866cbfa25f1f6b8740f381906200fa3ea0108f97cc",
+  "env": {
+    "python": "3.13.16",
+    "torch": "2.14.1+cu130",
+    "torchvision": "0.29.1+cu130",
+    "timm": "1.0.31",
+    "transformers": "4.56.2",
+    "mlflow": "3.18.0",
+    "gpu": "Tesla T4",
+    "amp": "torch.float16"
+  },
+  "mode": "addendum10",
+  "runs": [
+    "E0-S#s123",
+    "KDL-G#s123",
+    "KDL-FA#s123",
+    "E0-S#s456",
+    "KDL-G#s456",
+    "KDL-FA#s456",
+    "E0-S#s789",
+    "KDL-G#s789",
+    "KDL-FA#s789",
+    "E0-S#s2026",
+    "KDL-G#s2026",
+    "KDL-FA#s2026"
+  ],
+  "cost": {},
+  "fa": {
+    "path": "ckpt_best.pth",
+    "drive_id": "1UlaAUTtsX87ofIibf38TtfAKIsnA7WVm",
+    "bytes": 962621690,
+    "sha256": "3d87f9bfabb2a4ab3ad5fa0c2bf43bd0b41377b7546fdad0a9b61a1d4adfbddb",
+    "repo": "https://github.com/OUC-VAS/ForensicsAdapter.git",
+    "commit": "a4cc94fa4255d2baa85cb26989fb884b098010e3"
+  },
+  "teacher_diag": {
+    "forensics_adapter": {
+      "val_auc": 0.9371628336739256,
+      "train_logit_quantiles_real": [
+        -3.98,
+        -2.979,
+        -2.266,
+        -1.352,
+        0.479
+      ],
+      "train_logit_quantiles_fake": [
+        -1.866,
+        1.07,
+        4.097,
+        6.498,
+        8.938
+      ],
+      "train_gate_c_coverage": 0.7740845084190369,
+      "val_logit_quantiles_real": [
+        -3.668,
+        -2.773,
+        -1.951,
+        -0.868,
+        1.068
+      ],
+      "val_logit_quantiles_fake": [
+        -1.581,
+        1.499,
+        4.517,
+        6.913,
+        9.246
+      ],
+      "val_gate_c_coverage": 0.7867143154144287,
+      "fp16_vs_fp32_corr": 0.9999885400641433,
+      "fp16_vs_fp32_max_abs": 0.0660409927368164,
+      "sign_agreement": 0.984375
+    },
+    "gend": {
+      "val_auc": 0.9570772000127722,
+      "train_logit_quantiles_real": [
+        -3.953,
+        -3.126,
+        -2.45,
+        -1.599,
+        0.737
+      ],
+      "train_logit_quantiles_fake": [
+        -1.114,
+        2.232,
+        3.269,
+        4.028,
+        4.901
+      ],
+      "train_gate_c_coverage": 0.8794229030609131,
+      "val_logit_quantiles_real": [
+        -3.911,
+        -3.041,
+        -2.427,
+        -1.195,
+        1.736
+      ],
+      "val_logit_quantiles_fake": [
+        -1.119,
+        2.344,
+        3.419,
+        4.152,
+        5.044
+      ],
+      "val_gate_c_coverage": 0.8742925524711609
+    },
+    "cache_min": 0.006813176472981771,
+    "cache": "fa_8522371be90e53e5.pt",
+    "fa": {
+      "path": "ckpt_best.pth",
+      "drive_id": "1UlaAUTtsX87ofIibf38TtfAKIsnA7WVm",
+      "bytes": 962621690,
+      "sha256": "3d87f9bfabb2a4ab3ad5fa0c2bf43bd0b41377b7546fdad0a9b61a1d4adfbddb",
+      "repo": "https://github.com/OUC-VAS/ForensicsAdapter.git",
+      "commit": "a4cc94fa4255d2baa85cb26989fb884b098010e3"
+    }
+  },
+  "training_order": [
+    "E0-S#s123",
+    "KDL-G#s123",
+    "KDL-FA#s123",
+    "E0-S#s456",
+    "KDL-G#s456",
+    "KDL-FA#s456",
+    "E0-S#s789",
+    "KDL-G#s789",
+    "KDL-FA#s789",
+    "E0-S#s2026",
+    "KDL-G#s2026",
+    "KDL-FA#s2026"
+  ],
+  "train_min": {
+    "E0-S#s123": 24.221106775601704,
+    "KDL-G#s123": 23.81087055603663,
+    "KDL-FA#s123": 23.783152786890664,
+    "E0-S#s456": 23.871814533074698,
+    "KDL-G#s456": 23.754747915267945,
+    "KDL-FA#s456": 19.57594528992971,
+    "E0-S#s789": 20.29179038206736,
+    "KDL-G#s789": 20.43433008591334,
+    "KDL-FA#s789": 19.817819607257842,
+    "E0-S#s2026": 19.886190605163574,
+    "KDL-G#s2026": 19.86495872735977,
+    "KDL-FA#s2026": 20.10125463406245
+  }
+}

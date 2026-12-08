@@ -166,3 +166,5 @@
 
 ## [2026-12-02] review | constructive | main_short number-first revision: 7 major (RQs unanswered, CDF-ranking error, overclaimed LS/cohort/cost headers), all accepted and fixed
 ## [2026-12-02] review | adversarial | main_short number-first revision: 14 major (CDF-ranking arithmetic, false cohort claim, overclaimed gaps, thin post-hoc labels), all accepted; 6 minors deferred
+
+## [2026-12-08] literature-review | Q1 journal references for main_full | 125 hits, 24 graded (7 A, 13 B, 4 C), 17 BibTeX entries from Crossref merged into output/paper/journal/references.bib; guide input/bibliography/literaturguide-q1.md

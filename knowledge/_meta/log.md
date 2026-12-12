@@ -184,3 +184,5 @@
 ## [2026-12-09] analysis | M7 audits: final-epoch KD gains S1 +2.39 / S6 +0.91 / S7 +0.85 (gap not from early stopping); dev-set confound audit CDF 0.54, DFDC 0.52, DFDCP 0.58, none flagged; Celeb-DF++ overlap not checkable (no data on Drive); written into main_short_q1 and supplement
 ## [2026-12-12] review | constructive | IEEE Access port: minor revision; 31 numbers verified; deployment, low-FPR and ablation framing fixed
 ## [2026-12-12] review | adversarial | IEEE Access port: numbers reproduce; low-FPR threshold rule, DF26 strat/IPW weakness, cross-session ablation rows fixed; cohort TPR and GPU experiments deferred
+## [2026-12-12] review | constructive | IEEE Access alignment with Zafar et al. 2025: citations accurate; temperature, metric-definition, notation and availability gaps; text fixes applied, author block/availability deferred
+## [2026-12-12] review | adversarial | IEEE Access alignment: metric definitions now match scripts (TPR interpolation, EER-threshold BAcc, T=1), related-work over-claims removed; no verdict changed

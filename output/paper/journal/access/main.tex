@@ -175,6 +175,26 @@ spatio-temporal transformers initialized from a face encoder
 higher test-time cost; we ask what training-time supervision alone
 gives a student that keeps the cost of MNV4-S.
 
+Recent studies in IEEE Access either trade accuracy against cost or
+target transfer. Zafar et al.\ pair an EfficientNet-B0 backbone with a
+temporal convolutional network and train and test on FaceForensics in
+the Wild (FFIW-10K) \citep{zafar-2025}; HybridNet combines residual,
+squeeze-and-excitation, and depthwise convolutions
+\citep{kumar-2025-hybridnet}; and Shah et al.\ distill decision-,
+feature-, and attention-level knowledge from an Xception teacher into an
+EfficientNet-B0 student under a custom temperature schedule
+\citep{shah-2026-kd}. Their teacher is a convolutional neural network
+(CNN), whereas ours is a CLIP foundation model. Khan and Dang-Nguyen compare eight supervised CNNs
+and transformers with DINO- and CLIP-pretrained transformers within and
+across four benchmarks, find that the transformers perform best, and
+relate accuracy to model size \citep{khan-2024-generalization}.
+Diversified self-blending, tested on FF++ and WildDeepfake
+\citep{liu-2024-dsbi}, and supervised contrastive learning across FF++,
+CDF, and DFDC \citep{son-2025-supcon} target unseen manipulations. We
+keep the deployed student fixed and vary only its supervision, and for
+the main levers we repeat the comparison over paired seeds and
+sessions.
+
 Work on distillation for deepfakes and for vision in general motivates
 separating logit from feature targets and testing the limits of soft
 targets. ADD distills frequency and attention maps \citep{add-aaai};
@@ -220,6 +240,7 @@ Table~\ref{tab:litcomp} shows where each line of work enters our design.
 \midrule
 GenD, Forensics Adapter \citep{yermakov-2026b,cui-2025-fa} & CLIP encoders adapted for detection & Two teachers against one student baseline \\
 ADD, DSC-Light \citep{add-aaai,yang-2026-dsclight} & Distillation into compact detectors & Fixed student, varied supervision \\
+EfficientNet-B0 detectors \citep{zafar-2025,shah-2026-kd} & Compact CNN; multi-level KD & EfficientNet-B0 context; no attention KD \\
 Label smoothing, consistent-view KD \citep{yuan-ls,beyer-2022} & Soft targets; matched teacher and student views & Soft-target control; cached teacher targets \\
 DeepfakeBench, DF40 \citep{yan-2023,yan-2024-df40} & Standard crops and benchmark tooling & Shared crops; confound audit of DF40 \\
 Benchmark variance \citep{bouthillier-2021,summers-2021} & Variation across training runs & Seed pairing within and across sessions \\
@@ -281,11 +302,14 @@ DF26$^{\dagger}$ \cite{shykula-2026-df26} & indep. & 2,680 (269/2,411) \\
 Students start from ImageNet-1k MNV4-S weights with a new binary head.
 The model has 2.49M parameters and needs 0.185 GMACs (giga
 multiply--accumulate operations) at 224 px. Each run trains for 15
-epochs with class-weighted binary cross-entropy (BCE) and AdamW, using
-random crops, flips, and JPEG augmentation, in half precision (FP16) on
-one Google Colab T4. cuDNN autotuning was enabled and deterministic
+epochs with class-weighted binary cross-entropy (BCE) and AdamW (batch
+64, learning rate $2\times10^{-4}$, weight decay 0.05, one warm-up
+epoch, then cosine decay, gradient clipping at 1.0), using random crops,
+flips, and JPEG augmentation on 224 px inputs (a batch is 64 frames),
+with FP16 mixed precision (autocast) on one Google Colab T4, PyTorch,
+and timm 1.0.31. cuDNN autotuning was enabled and deterministic
 kernels were not enforced. We keep the checkpoint with the best FF++
-validation video AUROC. Supplementary Table S5 lists every setting.
+validation video AUROC. Supplementary Table S5 lists the remaining settings.
 
 The main teacher is the frozen GenD CLIP ViT-L/14 detector
 \citep{yermakov-2026b}, with 303M parameters (Supplementary Table S4).
@@ -303,10 +327,10 @@ It runs once on un-augmented training frames, and we cache its logit
 \end{equation}
 
 where \(D_{\mathrm{KL}}\) is the Kullback--Leibler divergence between
-Bernoulli outputs, \(p_j=\sigma(z_j/T)\), \(f_s\) is the pooled student
+Bernoulli outputs, \(p_j=\sigma(z_j/T)\) inside the KL term, \(f_s\) is the pooled student
 feature, and \(P\) is a projection used only in training. The gate
-\(g=\mathbb{1}[p_t(y\mid x)\ge 0.7]\) keeps the frames that the teacher
-classifies correctly and confidently. We set \(T=2\), \(\alpha=1\), and
+\(g=\mathbb{1}[p_t(y\mid x)\ge 0.7]\), with \(p_t\) taken at \(T=1\),
+keeps the frames that the teacher classifies correctly and confidently. We set \(T=2\), \(\alpha=1\), and
 \(\beta=0.5\). Only the student backbone and head are deployed. Session
 S9 adds a second teacher in the logit-only setup: Forensics Adapter (FA)
 \citep{cui-2025-fa}, a CLIP adapter trained on FF++ alone.
@@ -344,6 +368,64 @@ S9 & Second teacher & yes & conf. \\
 \bottomrule
 \end{tabular}
 \end{table}
+
+\subsection{Evaluation metrics}\label{sec:metrics}
+
+Fake is the positive class throughout, and all test-time probabilities
+use $T=1$. A video $v$ receives the mean fake probability of its scored
+frames $\mathcal{F}_v$ (up to 32),
+\begin{equation}
+q(v)=\frac{1}{|\mathcal{F}_v|}\sum_{x\in\mathcal{F}_v}\sigma\big(z_s(x)\big).
+\label{eq:video}
+\end{equation}
+For a test set with $M_+$ fake and $M_-$ real videos, the area under the
+receiver operating characteristic (ROC) curve is the probability that a
+fake video outscores a real one,
+\begin{equation}
+\mathrm{AUROC}=\frac{1}{M_+M_-}\sum_{i=1}^{M_+}\sum_{j=1}^{M_-}
+\Big(\mathbb{1}[q_i>q_j]+\tfrac12\,\mathbb{1}[q_i=q_j]\Big),
+\label{eq:auroc}
+\end{equation}
+where $i$ runs over fake and $j$ over real videos. AUROC is reported in
+percent, except for the shortcut audits, H5, and FF++ validation, which
+use the 0--1 scale. For every metric, 3-OOD is the unweighted mean of
+the values on CDF, DFDC, and DFDCP. For an arm $a$ and seeds
+$k=1,\dots,n$, the seed-paired effect is
+$d_k=\mathrm{AUROC}_{a,k}-\mathrm{AUROC}_{\mathrm{E0},k}$, summarized by
+the 90\% $t$ confidence interval (CI)
+\begin{equation}
+\bar d \pm t_{0.95,\,n-1}\,\frac{\mathrm{sd}(d)}{\sqrt{n}},
+\label{eq:ci}
+\end{equation}
+where $t_{0.95,\,n-1}$ is the 95\% quantile of the $t$ distribution and
+$\mathrm{sd}$ uses $n-1$. This interval gives the registered H2
+verdicts and every post-hoc contrast; H1, H3, H4, and H5 use the tests
+stated with each hypothesis below.
+
+Video AUROC, 3-OOD, and this interval were registered; the remaining
+metrics were added post hoc. Average precision (AP) summarizes the
+precision--recall curve. At a false-positive rate (FPR) $\phi$, the
+true-positive rate $\mathrm{TPR}@\phi$ is read from the test set's ROC
+curve by linear interpolation between its points, so the threshold
+comes from that set's own real videos and is an oracle operating point;
+the pooled variant fits one ROC curve to the three development sets
+together, and Supplementary Table S2 instead takes the largest TPR with
+an FPR of at most $\phi$. The equal error rate (EER) is the mean of the
+FPR and the false-negative rate at the ROC point where the two are
+closest, which is also an oracle threshold. Balanced accuracy (BAcc) is
+the mean of the true-positive and true-negative rates at $\theta$, the
+threshold at which the checkpoint's FF++ validation videos reach their
+EER, applied unchanged to the test set ($q\ge\theta$ counts as fake).
+The expected calibration error (ECE) is the positive-class reliability
+error over $B=15$ equal-width bins $\mathcal{B}_b$ of $q$,
+\begin{equation}
+\mathrm{ECE}=\sum_{b=1}^{B}\frac{|\mathcal{B}_b|}{M_++M_-}\,
+\Big|\,\overline{y}_{\mathcal{B}_b}-\overline{q}_{\mathcal{B}_b}\Big|,
+\label{eq:ece}
+\end{equation}
+where $\overline{y}$ is the share of fake videos and $\overline{q}$ the
+mean score in a bin; it depends on the share of fakes in each set and
+on the class-weighted training loss.
 
 \subsection{Levers, registration, and statistical
 rules}\label{levers-registration-and-statistical-rules}
@@ -427,8 +509,7 @@ eight-contrast headline family we also apply Holm--Bonferroni control
 \citep{holm-1979}. The main post-hoc summary is the three-session mean
 together with a crossed linear mixed-effects model, fitted by restricted
 maximum likelihood (REML) over seeds and sessions. We chose this family and this primary summary after the S6 and S7
-results were known. Calibration error
-uses 15 equal-width bins. Supplementary Table S16 logs five protocol
+results were known. Supplementary Section S6 logs five protocol
 deviations: (i) the margin and the hyperparameters were chosen after
 the seed-42 pilot on 3-OOD; (ii) the fourth seed of SBI, degradation,
 and upsampling ran in S2; (iii) hash timestamps are private, not in a
@@ -509,16 +590,15 @@ frames; under top-25\% and max pooling the gain stays near +2.8 but its
 lower bound falls just under the margin, and absolute AUROC drops (Supplementary Tables S1 and S18).
 Table~\ref{tab:opcal} asks whether the gain depends on the checkpoint
 rule or on AUROC as the metric. At the final epoch every gain shrinks,
-but KD still clears the margin. KD also improves average precision (AP), equal
-error rate (EER), and balanced accuracy (BAcc) at the FF++ validation
-threshold, and it lowers expected calibration error (ECE), mostly on DFDC and DFDCP. No model's
+but KD still clears the margin. KD also improves AP, EER, and BAcc at the FF++
+validation threshold (Section~\ref{sec:metrics}), and it lowers ECE, mostly on DFDC and DFDCP. No model's
 threshold transfers: the FF++ validation threshold gives 19--42\% false
 positives on 3-OOD.
 
-Screening is usually run at a low false-positive rate (FPR), where
-AUROC says little. We report the true-positive rate (TPR), the share of
+Screening is usually run at a low FPR, where
+AUROC says little. We report the TPR, the share of
 fakes detected, at 1\% and 5\% FPR (post hoc). The thresholds are set on
-the real videos of each test set, so these are oracle operating points,
+the real videos of each test set (Section~\ref{sec:metrics}), so these are oracle operating points,
 not deployable thresholds, and with 178 CDF and 230 DFDCP real videos
 the 1\% point rests on about two videos per set. At 1\% FPR every MNV4-S
 student detects only 6 to 13\% of 3-OOD fakes, against 42\% for the
@@ -534,7 +614,7 @@ independent cohorts.
 
 \begin{table}[t]
 \centering
-\caption{Other 3-OOD metrics: seed-paired differences to the S1 baseline (post hoc; four seeds). Final: last-epoch AUROC; other columns use the best-validation checkpoint, with BAcc at the FF++ validation threshold. Lower is better for EER and ECE. Bold: 90\% interval excludes zero (intervals: Suppl.\ Table S2).}
+\caption{Other 3-OOD metrics: seed-paired differences to the S1 baseline (post hoc; four seeds). Final: last-epoch AUROC; other columns use the best-validation checkpoint, with BAcc at the FF++ validation threshold and EER at its own (oracle) threshold (Section~\ref{sec:metrics}). Lower is better for EER and ECE. Bold: 90\% interval excludes zero (intervals: Suppl.\ Table S2).}
 \label{tab:opcal}
 \footnotesize
 \setlength{\tabcolsep}{3.2pt}
@@ -632,7 +712,7 @@ between sessions, although the session-level interval also allows larger
 effects.
 
 Three of the eight headline post-hoc contrasts survive Holm--Bonferroni
-correction at \(\alpha=0.05\) (Supplementary Table S16): the negative
+correction at a familywise level of 0.05 (Supplementary Table S16): the negative
 eight-seed KD contrast on DF26, the baseline shift, and S9 logit KD from
 GenD. The S6, S7, and pooled KD contrasts do not. The DF26 and
 baseline-shift tests pool seeds from two sessions with seed-level
@@ -1011,7 +1091,7 @@ deepfake-specific distillation or latent augmentation
 protocol, or train an FF++-only teacher with a shuffled-logit control.
 
 The non-confounded cohorts date from 2019--2020. Deepfake-Eval-2024
-\citep{chandra-2025} was unavailable, Celeb-DF++ and FaceForensics in the Wild (FFIW) overlap the
+\citep{chandra-2025} was unavailable, Celeb-DF++ and FFIW overlap the
 GenD validation data, Celeb-DF++ could not be checked for overlap with
 the CDF test split, and DF26 and DF40 fail the confound audit.
 

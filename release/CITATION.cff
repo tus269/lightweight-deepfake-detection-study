@@ -1,9 +1,9 @@
 cff-version: 1.2.0
 message: "If you use this code or results, please cite the paper."
-title: "What Helps a Lightweight Deepfake Detector Generalise? A Pre-Registered Multi-Seed Study of Distillation, Self-Blending and Input Changes"
+title: "Foundation-Model Distillation for a Lightweight Deepfake Detector: Smaller Gains on Replication and Uncertain Transfer"
 authors:
   - name: "Anonymous (under review)"
-date-released: 2026-11-26
+date-released: 2026-12-12
 license: MIT
 keywords:
   - deepfake detection

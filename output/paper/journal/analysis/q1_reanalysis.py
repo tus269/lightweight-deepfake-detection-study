@@ -19,6 +19,7 @@ import csv
 import gzip
 import json
 import math
+import os
 import pathlib
 import sys
 from typing import Dict, List, Tuple
@@ -30,7 +31,8 @@ from scipy import optimize, stats
 HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parents[3]
 WORK = ROOT / "work"
-CACHE = pathlib.Path(r"C:\Users\Tu\.gemini\antigravity\brain\9689b1ec-c2a9-4f0e-8ff4-7f0f66cc6398\scratch\drive_cache")
+# local copy of the Drive score files (a7_eval/, df26_scores/); set DRIVE_CACHE to its folder
+CACHE = pathlib.Path(os.environ.get("DRIVE_CACHE", "drive_cache"))
 sys.path.insert(0, str(WORK / "BAKD_addendum11"))
 import addendum11_stats as A11  # noqa: E402
 

@@ -306,8 +306,11 @@ epochs with class-weighted binary cross-entropy (BCE) and AdamW (batch
 64, learning rate $2\times10^{-4}$, weight decay 0.05, one warm-up
 epoch, then cosine decay, gradient clipping at 1.0), using random crops,
 flips, and JPEG augmentation on 224 px inputs (a batch is 64 frames),
-with FP16 mixed precision (autocast) on one Google Colab T4, PyTorch,
-and timm 1.0.31. cuDNN autotuning was enabled and deterministic
+with FP16 mixed precision (autocast) on one Google Colab T4. Every
+logged training environment used Python 3.13.16, PyTorch 2.14.1 built
+for CUDA 13.0, torchvision 0.29.1, timm 1.0.31, and transformers 4.56.2;
+S2 did not log its environment, and no session logged the cuDNN or
+driver version. cuDNN autotuning was enabled and deterministic
 kernels were not enforced. We keep the checkpoint with the best FF++
 validation video AUROC. Supplementary Table S5 lists the remaining settings.
 
@@ -1122,8 +1125,16 @@ confound-flagged 2026 clips registered KD and BAKD scored lower under
 every bit-rate adjustment (\textbf{RQ3}). On
 WildDeepfake and DF26, the choice of backbone moved AUROC more than
 distillation did. The decisive next test is a teacher selected only on
-FF++, distilled beside a shuffled-logit control. An archive with the registration locks (Supplementary Table S14), addenda, and
-analysis scripts is available to reviewers and will be released on publication.
+FF++, distilled beside a shuffled-logit control.
+
+\subsection{Code and data availability}\label{sec:availability}
+
+The code, Colab notebooks, preregistration and addenda with their
+SHA-256 locks (Supplementary Table S14), result files, and analysis
+scripts are available at
+\url{https://github.com/tus269/lightweight-deepfake-detection}. We do
+not redistribute videos or face crops; each benchmark is available from
+its owners under its license.
 
 
 

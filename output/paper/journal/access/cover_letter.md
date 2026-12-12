@@ -15,7 +15,7 @@ The main findings are as follows:
 
 We think the paper suits IEEE Access readers who build or evaluate detectors for low-cost hardware. It reports an effect size that has been replicated and checked for confounds, rather than a single-run improvement. It also gives concrete guidance on when distillation is worth its cost.
 
-This manuscript has not been published and is not under consideration elsewhere. All authors have approved the submission and declare no conflict of interest. [Edit if needed.] Supplementary Material, including 20 tables and 3 figures, accompanies the submission. An archive with code, frozen frame lists, per-frame predictions and analysis scripts is available to reviewers and will be released on publication.
+This manuscript has not been published and is not under consideration elsewhere. All authors have approved the submission and declare no conflict of interest. [Edit if needed.] Supplementary Material, including 20 tables and 3 figures, accompanies the submission. Code, notebooks, the preregistration with its addenda, result files and analysis scripts are public at https://github.com/tus269/lightweight-deepfake-detection.
 
 Sincerely,
 [Corresponding author name, affiliation, e-mail]

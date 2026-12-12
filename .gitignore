@@ -14,7 +14,7 @@ __pycache__/
 *.synctex.gz
 *_files/
 
-# Build bundles (rebuilt by make_overleaf.py)
+# Build bundles (Overleaf zips are rebuilt from access/)
 *.zip
 
 # Internal review notes and drafts (kept locally, not part of the study record)
@@ -35,3 +35,11 @@ desktop.ini
 
 # local Drive-mount helper (machine-specific temp path)
 work/BAKD_addendum6/drivemount.sh
+
+# IEEE Access template and fonts (licensed; not redistributed)
+output/paper/journal/access/ieeeaccess.cls
+output/paper/journal/access/IEEEtran.*
+output/paper/journal/access/spotcolor.sty
+output/paper/journal/access/*logo.png
+output/paper/journal/access/bullet.png
+output/paper/journal/access/t1*

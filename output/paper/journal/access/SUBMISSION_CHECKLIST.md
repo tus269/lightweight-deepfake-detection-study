@@ -1,7 +1,7 @@
 # IEEE Access submission checklist
 
 ## Done
-- [x] Manuscript in the IEEE Access LaTeX template (`main.tex`, pdfLaTeX): 14 pages, no undefined references.
+- [x] Manuscript in the IEEE Access LaTeX template (`main.tex`, pdfLaTeX): 15 pages, no undefined references.
 - [x] Abstract: one paragraph, 150–250 words, no abbreviations or citations.
 - [x] Keywords: alphabetical, 3–10 terms.
 - [x] Funding footnote: "This work received no external funding."
@@ -22,7 +22,7 @@
 - [ ] Check the current author guidelines on ieeeaccess.ieee.org for the required upload items (for example, a graphical abstract) and the article processing charge.
 - [ ] Upload: the manuscript PDF, the source zip, the supplement PDF and the cover letter.
 - [ ] Suggest or oppose reviewers if you want to.
-- [ ] Make sure the code/data archive mentioned in the paper is ready to send to reviewers on request.
+- [ ] Update https://github.com/tus269/lightweight-deepfake-detection before submission: it was last pushed on 2026-12-02 and holds addenda 1-3 only. Add addenda 4-12, the DF26 lock and audit, the review reanalysis scripts, and refresh the README results (it still shows the S1-only KD verdict).
 
 ## After the first decision
-- Run Addendum 12 (`work/BAKD_addendum12`, about 14 T4 hours). First commit its pre-specification. Use the results in the response to reviewers.
+- Run Addendum 12 (`work/BAKD_addendum12`, about 14 T4 hours; pre-specification committed in 24c838c). Use the results in the response to reviewers.

@@ -32,3 +32,20 @@ Copied unchanged from the result bundle the notebook wrote (`work/BAKD_eval/pape
 ## `addendum/` — exploratory control runs after review
 
 `addendum_results.json`: every analysis of addendum 1 (KD components, label smoothing, EfficientNet-b0 in the same pipeline, four-seed sensitivity, frame-level AUROC, H4-style control, held-out differences). Table III of the paper.
+
+## Later addenda (exploratory; each specified before it ran)
+
+Folders map to the working repository as `results/addendumN/` = `work/BAKD_addendumN/results/` and `results/addendum4_reanalysis/` = `work/BAKD_reanalysis/results/`. Each `addendumN_results.json` holds every analysis of that addendum, `addendumN_tables.md` a readable summary, and `provenance.json` the run environment and code hashes.
+
+| Folder | Session | Content |
+|---|---|---|
+| `addendum4_reanalysis/` | – | final-epoch checkpoints, AP, EER, balanced accuracy, TPR at 1 % FPR, ECE and Brier score for S1 and S2 (`reanalysis_lock.json`: inputs hashed before scoring) |
+| `addendum5/` | S4 | ungated logit-only KD |
+| `addendum6/` | S5 | MobileNetV3-Large with and without KD |
+| `addendum7/` | S6 | four new seeds for E0, KD, BAKD and SBI |
+| `addendum8/` | S7 | matched-recipe rerun, EMA/SWA weight averaging, unlabelled FFHQ transfer set |
+| `addendum9/` | S8 | SRM high-frequency input stem with and without KD |
+| `addendum10/` | S9 | second teacher (Forensics Adapter) against GenD, with a same-session baseline |
+| `addendum11/` | – | existing checkpoints and both teachers scored on DF26; `df26_lock.json` and receipt written before scoring, `df26_audit.json` the confound audit |
+
+Addendum 12 (deterministic reruns, teacher assistant, consistent-view KD) is specified in `preregistration/` and has not been run.

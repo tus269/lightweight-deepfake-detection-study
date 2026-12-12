@@ -28,7 +28,7 @@ assert "../" not in tex, "relative path left in main.tex"
 shutil.copy2(J / "references.bib", OUT / "references.bib")
 (OUT / "latexmkrc").write_text("$pdf_mode = 4;\n$postscript_mode = $dvi_mode = 0;\n", encoding="utf-8", newline="\n")
 (OUT / "README.txt").write_text(
-    "Journal paper (condensed, 10 pages, IEEEtran journal) - Overleaf bundle\n"
+    "Journal paper (15 pages, IEEEtran journal) - Overleaf bundle\n"
     "Compiler: LuaLaTeX (Menu > Settings > Compiler; latexmkrc also selects it).\n"
     "Main document: main.tex. Bibliography: references.bib with IEEEtran.bst (shipped with TeX Live).\n"
     "Generated from output/paper/journal/main_short.qmd via Quarto; edit the .qmd and rebuild to keep sources in sync.\n",

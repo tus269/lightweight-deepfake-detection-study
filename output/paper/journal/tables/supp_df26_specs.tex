@@ -1,0 +1,23 @@
+\begin{table*}[ht]
+\centering
+\caption{DF26 bit-rate adjustment specifications for the eight-seed contrasts (post hoc). Every specification works within each of the 10 generator subsets (that generator's fakes against its real videos) and averages AUROC over subsets. BR: source bit rate (bytes per second); PNG: mean crop PNG size. Residualized scores are the OLS residuals; caliper matching pairs each fake with the nearest unused real within the caliper (subsets with fewer than 15 pairs are dropped). The last two rows were added in response to review and are weak: because bit rate nearly separates the classes, stratification keeps only one or two strata in four subsets (HunyuanVideo 1.5 14b i2v, LTX 2.3 distilled i2v, Wan 2.2 14b i2v, Wan 2.2 14b t2v), and IPW clips 47--87\% of the propensities in eight of the ten subsets, so its weights are far from balancing. Six subsets use the 269 real videos and four use 199 scenario-matched reals. Scripts: analysis/q1\_reanalysis.py, analysis/df26\_strat\_ipw.py.}
+\label{tab:supp-df26-specs}
+\footnotesize
+\begin{tabular}{@{}llrcrc@{}}
+\toprule
+& & \multicolumn{2}{c}{\textbf{KD $-$ E0}} & \multicolumn{2}{c}{\textbf{BAKD $-$ E0}} \\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}
+\textbf{Specification} & \textbf{Model} & $\Delta$ & 90\% CI & $\Delta$ & 90\% CI \\
+\midrule
+Raw macro AUROC & none & $-$5.67 & [$-$7.71, $-$3.64] & $-$4.17 & [$-$6.72, $-$1.63] \\
+Residualized, reals, probability & OLS of $p$ on 1, $\log$ BR, $\log$ PNG, fit on reals & $-$12.30 & [$-$17.19, $-$7.41] & $-$11.12 & [$-$15.40, $-$6.83] \\
+Residualized, reals, logit & as above on $\mathrm{logit}(p)$ & $-$6.04 & [$-$9.45, $-$2.62] & $-$4.77 & [$-$8.40, $-$1.13] \\
+Residualized, pooled, probability & OLS of $p$ fit on all videos & $-$2.67 & [$-$3.38, $-$1.96] & $-$2.76 & [$-$3.38, $-$2.15] \\
+Residualized, pooled, logit & as above on $\mathrm{logit}(p)$ & $-$1.74 & [$-$2.84, $-$0.64] & $-$1.49 & [$-$2.67, $-$0.31] \\
+Caliper match, 0.25 SD & 1:1 greedy NN on $\log$ BR, $\ge$15 pairs & $-$7.98 & [$-$12.03, $-$3.93] & $-$4.61 & [$-$8.63, $-$0.58] \\
+Caliper match, 0.50 SD & as above, wider caliper & $-$8.20 & [$-$12.19, $-$4.20] & $-$4.68 & [$-$8.87, $-$0.50] \\
+Stratified (new) & $\log$ BR quintiles; $\ge$5 per class; size-weighted & $-$7.12 & [$-$11.39, $-$2.84] & $-$3.71 & [$-$8.01, 0.60] \\
+IPW (new) & logistic $P(\text{fake}\mid\log$ BR, $\log$ PNG$)$; $p\in[0.05,0.95]$ & $-$6.66 & [$-$9.60, $-$3.73] & $-$5.12 & [$-$7.63, $-$2.61] \\
+\bottomrule
+\end{tabular}
+\end{table*}

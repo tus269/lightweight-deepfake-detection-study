@@ -1,0 +1,28 @@
+\begin{table*}[ht]
+\centering
+\caption{Low-FPR operating points on 3-OOD (post hoc; review response). TPR (\%) at 1\% and 5\% FPR. Per-set thresholds: one ROC per development set (CDF, DFDC, DFDCP), TPR averaged over the three; pooled threshold: one ROC over all three sets together. Both set thresholds on the test reals, so they are oracle operating points, not deployable thresholds; video score = mean frame probability; best-validation checkpoints; four seeds. $\Delta$: seed-paired difference to the session baseline (S2 rows: S1 baseline, cross-session; EfficientNet-B0 rows: MNV4-S baseline, cross-architecture), 90\% $t$-interval. Real videos per set: CDF 178, DFDC 2315, DFDCP 230, so the per-set 1\% point rests on about two real videos for CDF and DFDCP. Script: analysis/lowfpr.py.}
+\label{tab:supp-lowfpr}
+\footnotesize
+\begin{tabular}{@{}lrcrcrcrc@{}}
+\toprule
+& \multicolumn{4}{c}{\textbf{Per-set thresholds}} & \multicolumn{4}{c}{\textbf{Pooled threshold}} \\
+\cmidrule(lr){2-5}\cmidrule(lr){6-9}
+& \multicolumn{2}{c}{\textbf{1\% FPR}} & \multicolumn{2}{c}{\textbf{5\% FPR}} & \multicolumn{2}{c}{\textbf{1\% FPR}} & \multicolumn{2}{c}{\textbf{5\% FPR}} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}\cmidrule(lr){8-9}
+\textbf{Variant} & $\Delta$ & 90\% CI & $\Delta$ & 90\% CI & $\Delta$ & 90\% CI & $\Delta$ & 90\% CI \\
+\midrule
+\textit{Baseline S1 / S6 (absolute)} & \multicolumn{2}{c}{\textit{8.35 / 9.72}} & \multicolumn{2}{c}{\textit{24.48 / 25.23}} & \multicolumn{2}{c}{\textit{6.64 / 7.56}} & \multicolumn{2}{c}{\textit{20.39 / 22.26}} \\
+\midrule
+Gated KD (S1) & +1.31 & [$-$1.47, 4.09] & +4.41 & [2.03, 6.80] & +3.27 & [0.65, 5.88] & +7.06 & [4.76, 9.37] \\
+Gated KD (S6, own E0) & $-$0.05 & [$-$3.58, 3.49] & +4.71 & [1.10, 8.33] & +3.70 & [$-$2.19, 9.60] & +4.01 & [$-$0.07, 8.09] \\
+BAKD (S1) & $-$0.53 & [$-$3.74, 2.69] & +1.17 & [0.10, 2.24] & +3.06 & [$-$0.11, 6.23] & +6.83 & [2.91, 10.76] \\
+BAKD (S6, own E0) & $-$0.76 & [$-$4.79, 3.28] & +1.08 & [$-$2.61, 4.78] & +2.23 & [$-$2.79, 7.25] & +3.45 & [$-$0.27, 7.17] \\
+Logit only (S2) & +3.81 & [0.30, 7.33] & +5.45 & [2.45, 8.45] & +4.95 & [2.10, 7.80] & +5.15 & [2.46, 7.85] \\
+Feature only (S2) & +0.93 & [$-$0.68, 2.55] & $-$2.01 & [$-$4.48, 0.47] & +4.50 & [1.71, 7.29] & +5.29 & [1.21, 9.36] \\
+Ungated (S2) & +4.38 & [2.82, 5.94] & +6.08 & [4.14, 8.02] & +4.90 & [1.88, 7.92] & +6.67 & [3.26, 10.08] \\
+Label smoothing (S2) & $-$2.10 & [$-$5.98, 1.79] & $-$0.65 & [$-$4.45, 3.14] & +2.51 & [$-$2.11, 7.12] & +5.33 & [1.49, 9.16] \\
+EfficientNet-B0 (S2) & +0.05 & [$-$1.93, 2.03] & +3.00 & [$-$3.29, 9.28] & +5.46 & [3.31, 7.61] & +8.77 & [6.19, 11.35] \\
+EfficientNet-B0 + KD (S2) & +7.62 & [3.96, 11.28] & +5.59 & [2.28, 8.91] & +9.44 & [6.70, 12.19] & +11.01 & [7.90, 14.12] \\
+\bottomrule
+\end{tabular}
+\end{table*}

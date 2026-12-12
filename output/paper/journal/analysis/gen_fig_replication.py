@@ -35,6 +35,8 @@ plt.rcParams.update({
     "axes.labelcolor": INK, "pdf.fonttype": 42, "savefig.dpi": 300, "axes.unicode_minus": True,
 })
 
+from figstyle import *  # noqa: E402,F401,F403  shared journal style (overrides the local palette)
+
 
 def t90(x):
     x = np.asarray(x, float)
@@ -42,80 +44,99 @@ def t90(x):
     return x.mean(), x.mean() - h, x.mean() + h
 
 
+Q1R = json.load(open(HERE / "q1_reanalysis.json"))
+REML_M = Q1R["crossed_reml"]["matched_S1_S6_S7"]
+
 c7 = A7["contrasts_3ood"]["KD - E0"]
-paper = c7["confirmatory"]["per_seed"]
-gains = [  # label, per-seed differences, same-session baseline?
-    ("Paper run (registered)", paper),
-    ("With seed 42 retrained (Add. 2)", paper + [3.62]),
-    ("Final epoch (Add. 4)", A9["final_epoch_3ood"]["KD - E0"]["per_seed"]),
-    ("New seeds (Add. 7)", c7["new"]["per_seed"]),
-    ("All eight seeds (Add. 7)", c7["all"]["per_seed"]),
-    ("Same-code rerun (Add. 8)", A8["kd_gain_by_checkpoint_3ood"]["KD-W - E0-W @best"]["per_seed"]),
-    ("Rerun, EMA of best epochs", A8["kd_gain_by_checkpoint_3ood"]["KD-W - E0-W @emabest"]["per_seed"]),
-    ("Rerun, SWA weights", A8["kd_gain_by_checkpoint_3ood"]["KD-W - E0-W @swa"]["per_seed"]),
-    ("SRM stem, KD − SRM (Add. 9)", A9["contrasts_3ood"]["SRM-KD - SRM"]["per_seed"]),
-    ("Logit-only, GenD (Add. 10)", A10["contrasts_3ood"]["KDL-G - E0-S"]["per_seed"]),
-    ("Logit-only, FA (Add. 10)", A10["contrasts_3ood"]["KDL-FA - E0-S"]["per_seed"]),
+s1_d = list(c7["confirmatory"]["per_seed"])
+s6_d = list(c7["new"]["per_seed"])
+s7_d = list(A8["kd_gain_by_checkpoint_3ood"]["KD-W - E0-W @best"]["per_seed"])
+gains = [  # label, per-seed differences or tuple(m, lo, hi), marker style
+    ("S1, confirmatory (registered)", s1_d, "o"),
+    ("S1, final epoch", A9["final_epoch_3ood"]["KD - E0"]["per_seed"], "o"),
+    ("S6, new seeds (101–404)", s6_d, "o"),
+    ("S1 + S6, eight seeds", c7["all"]["per_seed"], "o"),
+    ("S7, matched-recipe rerun", s7_d, "o"),
+    ("Pooled S1, S6, S7 (12 pairs)", s1_d + s6_d + s7_d, "s"),
+    ("Pooled S1, S6, S7 (3 sessions)", [float(np.mean(s1_d)), float(np.mean(s6_d)), float(np.mean(s7_d))], "D"),
+    ("Crossed REML (S1, S6, S7)", (REML_M["beta_kd"], REML_M["t_ci90_df_sess"][0], REML_M["t_ci90_df_sess"][1]), "D"),
+    ("S7, EMA of best epochs", A8["kd_gain_by_checkpoint_3ood"]["KD-W - E0-W @emabest"]["per_seed"], "o"),
+    ("S7, SWA weights", A8["kd_gain_by_checkpoint_3ood"]["KD-W - E0-W @swa"]["per_seed"], "o"),
+    ("S8, SRM stem: KD − SRM", A9["contrasts_3ood"]["SRM-KD - SRM"]["per_seed"], "o"),
+    ("S9, logit-only, GenD", A10["contrasts_3ood"]["KDL-G - E0-S"]["per_seed"], "o"),
+    ("S9, logit-only, FA", A10["contrasts_3ood"]["KDL-FA - E0-S"]["per_seed"], "o"),
 ]
 shifts = [
-    ("Baseline, new − paper seeds", None),  # unpaired: shown as difference of means only
-    ("Baseline, rerun − paper (Add. 8)", A8["reproducibility_3ood"]["E0-W - E0 @best"]["per_seed"]),
-    ("Baseline, Add. 10 − paper", A10["session_drift_3ood"]["E0-S - E0"]["per_seed"]),
-    ("SRM stem − baseline (Add. 9)", A9["contrasts_3ood"]["SRM - E0"]["per_seed"]),
-    ("KD, rerun − paper (Add. 8)", A8["reproducibility_3ood"]["KD-W - KD @best"]["per_seed"]),
+    ("Baseline, S6 − S1 (unpaired)", None, "D"),
+    ("Baseline, S7 − S1", A8["reproducibility_3ood"]["E0-W - E0 @best"]["per_seed"], "o"),
+    ("Baseline, S9 − S1", A10["session_drift_3ood"]["E0-S - E0"]["per_seed"], "o"),
+    ("KD, S7 − S1", A8["reproducibility_3ood"]["KD-W - KD @best"]["per_seed"], "o"),
 ]
 m7 = A7["mean_3ood_auroc"]["E0"]
 
-fig = plt.figure(figsize=(3.5, 3.55))
-gs = fig.add_gridspec(2, 1, height_ratios=[len(gains) + 0.6, len(shifts) + 0.6], hspace=0.18)
+fig = plt.figure(figsize=(3.55, 4.05))
+gs = fig.add_gridspec(2, 1, height_ratios=[len(gains) + 1.0, len(shifts) + 0.9], hspace=0.33)
 rng = np.random.default_rng(3)
 XL = (-2.6, 6.2)
 
 
-def panel(ax, rows, title, colour):
+def panel(ax, rows, title, colour, divs=()):
     n = len(rows)
     ax.axvspan(-1.5, 1.5, color=BAND, zorder=0, lw=0)
     ax.axvline(0, color=MUTED, lw=0.6, zorder=1)
-    ax.axvline(1.5, color=MUTED, lw=0.4, ls=(0, (2, 2)), zorder=1)
-    for i, (lab, d) in enumerate(rows):
+    ax.axvline(1.5, color=MUTED, lw=0.45, ls=(0, (2, 2)), zorder=1)
+    for i, (lab, d, mk) in enumerate(rows):
         y = n - 1 - i
         if d is None:
             v = m7["new"] - m7["confirmatory"]
-            ax.plot(v, y, marker="D", ms=3.6, mfc="white", mec=colour, mew=0.9, zorder=4)
+            ax.plot(v, y, marker=mk, ms=3.8, mfc="white", mec=colour, mew=0.95, zorder=4)
             txt = f"{v:+.2f} (means)"
+        elif isinstance(d, tuple):
+            m, lo, hi = d
+            strong = lo > 1.5
+            ax.plot([lo, hi], [y, y], color=colour, lw=1.35, solid_capstyle="round", zorder=3)
+            ax.plot(m, y, marker=mk, ms=4.1, color=colour if strong else "white", mec=colour, mew=0.95, zorder=4)
+            txt = f"{m:+.2f} [{lo:.2f}, {hi:.2f}]"
         else:
             m, lo, hi = t90(d)
-            ax.scatter(np.asarray(d), y + rng.uniform(-0.16, 0.16, len(d)), s=5, color=colour, alpha=0.35,
+            ax.scatter(np.asarray(d), y + rng.uniform(-0.14, 0.14, len(d)), s=5.2, color=colour, alpha=0.35,
                        lw=0, zorder=2)
             strong = lo > 1.5
-            ax.plot([lo, hi], [y, y], color=colour, lw=1.3, solid_capstyle="round", zorder=3)
-            ax.plot(m, y, marker="o", ms=4.2, color=colour if strong else "white", mec=colour, mew=0.9, zorder=4)
+            ax.plot([lo, hi], [y, y], color=colour, lw=1.35 if mk != "o" else 1.2, solid_capstyle="round", zorder=3)
+            ax.plot(m, y, marker=mk, ms=4.2 if mk == "o" else 4.0, color=colour if strong else "white",
+                    mec=colour, mew=0.95, zorder=4)
             txt = f"{m:+.2f} [{lo:.2f}, {hi:.2f}]"
         ax.text(1.02, y, txt.replace("-", "−"), transform=ax.get_yaxis_transform(), va="center", ha="left",
-                fontsize=6.2, color=INK)
+                fontsize=6.05, color=INK, fontweight="bold" if mk in ("s", "D") and d is not None else "normal")
+        if i in divs:
+            ax.axhline(y - 0.5, color=GRID, lw=0.75, ls="--", zorder=1)
     ax.set_yticks(range(n))
-    ax.set_yticklabels([r[0] for r in rows][::-1], fontsize=6.4)
+    ax.set_yticklabels([r[0] for r in rows][::-1], fontsize=6.15)
     ax.tick_params(axis="y", length=0, pad=2)
-    ax.tick_params(axis="x", length=2, pad=1.5, labelsize=6.4)
-    ax.set_ylim(-0.6, n + 0.35)
+    ax.tick_params(axis="x", length=2, pad=1.5, labelsize=6.2)
+    ax.set_ylim(-0.6, n - 0.3)
     ax.set_xlim(*XL)
     ax.grid(axis="x", color=GRID, lw=0.4)
     ax.set_axisbelow(True)
-    ax.text(0.012, n - 0.25, title, transform=blend(fig.transFigure, ax.transData), fontsize=6.8, color=INK, fontweight="bold", ha="left", va="bottom")
+    # Place title cleanly ABOVE the axes box so it never touches the gray +-1.5 band
+    ax.text(0.012, n - 0.05, title, transform=blend(fig.transFigure, ax.transData),
+            fontsize=6.8, color=INK, fontweight="bold", ha="left", va="bottom", zorder=6)
     ax.set_xticks([-2, 0, 2, 4, 6])
 
 
 ax1 = fig.add_subplot(gs[0])
-panel(ax1, gains, "(a) Distillation gain on MNV4-S", OURS)
-ax1.text(1.5, len(gains) - 0.25, " +1.5", fontsize=6.0, color=SLATE, va="bottom")
+panel(ax1, gains, "(a) Distillation gain on MNV4-S", OURS, divs=(0, 7))
+ax1.text(1.5, len(gains) - 0.05, "+1.5", fontsize=5.8, color=SLATE, ha="center", va="bottom", zorder=6)
 ax2 = fig.add_subplot(gs[1])
-panel(ax2, shifts, "(b) Shift between seed sets and sessions", BASE)
+panel(ax2, shifts, "(b) Cross-session baseline and KD shifts", BASE)
 ax2.set_xlabel("Δ 3-OOD video AUROC (points)", fontsize=6.6)
-for a in (ax1, ax2):
-    a.text(1.02, len(a.get_yticks()) - 0.25, "mean [90% CI]", transform=a.get_yaxis_transform(), fontsize=6.0, color=SLATE, va="bottom")
-fig.subplots_adjust(left=0.40, right=0.735, top=0.985, bottom=0.09)
+for a, rows_ref in ((ax1, gains), (ax2, shifts)):
+    a.text(1.02, len(rows_ref) - 0.05, "mean [90% CI]", transform=a.get_yaxis_transform(), fontsize=5.9, color=SLATE, va="bottom")
+fig.subplots_adjust(left=0.42, right=0.73, top=0.945, bottom=0.085)
 for ext in ("pdf", "png"):
     fig.savefig(OUT / f"fig_replication.{ext}", pad_inches=0.02)
-for lab, d in gains + shifts:
-    if d is not None:
+for lab, d, _ in gains + shifts:
+    if isinstance(d, tuple):
+        print(f"{lab:42s} {d[0]:+.2f} [{d[1]:.2f}, {d[2]:.2f}]")
+    elif d is not None:
         print(f"{lab:42s} {t90(d)[0]:+.2f} [{t90(d)[1]:.2f}, {t90(d)[2]:.2f}]")

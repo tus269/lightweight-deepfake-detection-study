@@ -13,34 +13,35 @@ LABEL = {'KD': 'KD', 'BAKD': 'BAKD', 'SBI': 'SBI', 'DEG': 'Degradation', 'RES320
 
 
 def cell(r, bold_if_excl=True):
-    s = f'{r["mean"]:+.2f}'.replace('-', '$-$')
-    lo, hi = (f'{x:.2f}'.replace('-', '$-$') for x in r['ci90'])
-    s = f'{s} \\scriptsize[{lo}, {hi}]'
-    return f'\\textbf{{{s}}}' if bold_if_excl and r['excludes_zero'] else s
+    s = f'{r["mean"]:+.2f}'
+    lo, hi = (f'{x:.2f}' for x in r['ci90'])
+    if bold_if_excl and r['excludes_zero']:
+        return f'\\cellci{{\\mathbf{{{s}}}}}{{\\mathbf{{[{lo},\\,{hi}]}}}}'
+    return f'\\cellci{{{s}}}{{[{lo},\\,{hi}]}}'
 
 
 rows = []
 for a in ARMS:
     b, f = (R['contrasts'][ck][f'{a} - E0']['3-OOD'] for ck in ('best', 'final'))
     rows.append(' & '.join([LABEL[a], cell(b['AUROC']), cell(f['AUROC'])] +
-                           [cell(b[m]) for m in ('AP', 'EER', 'BalAcc', 'ECE', 'Brier')]) + r' \\')
+                           [cell(b[m]) for m in ('AP', 'EER', 'BalAcc', 'TPR_at_1FPR', 'ECE', 'Brier')]) + r' \\')
 e0b, e0f = R['arm_means']['best']['E0']['3-OOD'], R['arm_means']['final']['E0']['3-OOD']
 base = (f'Baseline (absolute) & {e0b["AUROC"]:.2f} & {e0f["AUROC"]:.2f} & {e0b["AP"]:.2f} & {e0b["EER"]:.2f} & '
-        f'{e0b["BalAcc"]:.2f} & {e0b["ECE"]:.2f} & {e0b["Brier"]:.2f} \\\\')
+        f'{e0b["BalAcc"]:.2f} & {e0b["TPR_at_1FPR"]:.2f} & {e0b["ECE"]:.2f} & {e0b["Brier"]:.2f} \\\\')
 tex = r"""\begin{table*}[t]
 \centering
-\caption{Addendum 4 (post-hoc): seed-paired differences to the baseline on 3-OOD, four seeds, 90\% t-intervals in brackets; bold intervals exclude zero. AUROC at the best-validation and at the final (epoch 15) checkpoint; the other columns at the best-validation checkpoint. Balanced accuracy at $\tau$, the checkpoint's equal-error threshold on FF++ validation videos. ECE with 15 equal-width bins; Brier score $\times100$. Lower is better for EER, ECE, and Brier.}
+\caption{Operating-point, final-epoch, and calibration metrics of sessions S1 and S2 (post hoc): seed-paired differences to the baseline on 3-OOD, four seeds, with 90\% $t$-intervals below each mean; bold entries exclude zero. AUROC is shown at both the best-validation and final (epoch 15) checkpoints; all other columns use the best-validation checkpoint. AP: average precision (fake is positive); EER: equal error rate; BalAcc@$\tau$: balanced accuracy at $\tau$, the checkpoint's equal-error threshold on FF++ validation videos; TPR@1\%: true-positive rate at 1\% false-positive rate (threshold set per test set, describing the low-false-alarm tail rather than a deployable operating point). ECE uses 15 equal-width bins; Brier score $\times100$. Lower is better for EER, ECE, and Brier.}
 \label{tab:addendum4}
 \footnotesize
-\setlength{\tabcolsep}{3pt}
-\resizebox{\textwidth}{!}{%
-\begin{tabular}{@{}lccccccc@{}}
+\setlength{\tabcolsep}{4.8pt}
+\renewcommand{\arraystretch}{1.10}
+\begin{tabular}{@{}lcccccccc@{}}
 \toprule
-Variant & AUROC @best & AUROC @final & AP & EER & BalAcc@$\tau$ & ECE & Brier \\
+Variant & AUROC @best & AUROC @final & AP & EER & BalAcc@$\tau$ & TPR@1\% & ECE & Brier \\
 \midrule
 """ + base + '\n\\midrule\n' + '\n'.join(rows) + r"""
 \bottomrule
-\end{tabular}}
+\end{tabular}
 \end{table*}
 """
 (here.parent/'tables/supp_addendum4.tex').write_text(tex, encoding='utf-8')

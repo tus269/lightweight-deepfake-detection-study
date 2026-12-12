@@ -1,0 +1,36 @@
+\begin{table*}[t]
+\centering
+\caption{DF26 bit-rate and PNG-bytes confound-adjusted reanalysis (upper) and full 10-generator pre-scoring confound audit separability (lower). Residualized regressions adjust each checkpoint's video scores for $\log(1+\mathrm{bitrate})$ and $\log(1+\mathrm{PNG\text{-}bytes})$ within each generator subset. Caliper matching pairs fakes and scenario-matched reals 1:1 on standardized $\log(1+\mathrm{bitrate})$ within $\le 0.25$ SD (all 10 generators matchable with 27--169 pairs each). Bold marks audit separabilities $\ge 0.75$.}
+\label{tab:supp-df26adj}
+\scriptsize
+\setlength{\tabcolsep}{3.4pt}
+\begin{tabular}{@{}l rc rc rc rc@{}}
+\toprule
+Contrast / adjustment & \multicolumn{2}{c}{Raw macro AUROC} & \multicolumn{2}{c}{Real-OLS resid.\ (logit)} & \multicolumn{2}{c}{Pooled-OLS resid.\ (prob.)} & \multicolumn{2}{c}{Caliper 0.25 SD} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}\cmidrule(lr){8-9}
+ & mean & 90\% CI & mean & 90\% CI & mean & 90\% CI & mean & 90\% CI \\
+\midrule
+KD $-$ E0 (8s) & $-5.67$ & \ci{-7.71}{-3.64} & $-6.04$ & \ci{-9.45}{-2.62} & $-2.67$ & \ci{-3.38}{-1.96} & $-7.98$ & \ci{-12.03}{-3.93} \\
+BAKD $-$ E0 (8s) & $-4.17$ & \ci{-6.72}{-1.63} & $-4.77$ & \ci{-8.40}{-1.13} & $-2.76$ & \ci{-3.38}{-2.15} & $-4.61$ & \ci{-8.63}{-0.58} \\
+KDL-G $-$ E0-S (4s) & $-2.49$ & \ci{-5.76}{0.77} & $+1.62$ & \ci{-6.83}{10.07} & $-2.55$ & \ci{-3.93}{-1.17} & $-3.82$ & \ci{-11.79}{4.15} \\
+KDL-FA $-$ E0-S (4s) & $-3.94$ & \ci{-9.57}{1.70} & $+6.49$ & \ci{-3.42}{16.39} & $-1.57$ & \ci{-4.52}{1.38} & $-2.72$ & \ci{-11.44}{6.00} \\
+EffB0+KD $-$ EffB0 (4s) & $-1.21$ & \ci{-3.19}{0.78} & $+0.37$ & \ci{-3.22}{3.95} & $-0.30$ & \ci{-1.68}{1.09} & $-1.02$ & \ci{-5.54}{3.50} \\
+MNV3+KD $-$ MNV3 (4s) & $-1.68$ & \ci{-3.93}{0.57} & $-1.45$ & \ci{-3.69}{0.78} & $-0.64$ & \ci{-1.84}{0.56} & $-1.80$ & \ci{-3.44}{-0.16} \\
+\midrule
+\multicolumn{9}{@{}p{0.96\textwidth}@{}}{\textit{Bit-rate correlation ($\rho_{\mathrm{Spearman}}$ vs.\ $\log\mathrm{bitrate}$):} 8s E0 pooled $-0.037$ vs.\ KD $-0.103$ ($\Delta=-0.067$, 90\% CI \ci{-0.109}{-0.024}, $p=0.021$); on fakes E0 $-0.019$ vs.\ KD $-0.112$ ($\Delta=-0.093$, $p=0.011$).} \\
+\midrule
+Generator subset & PNG sep. & Bit-rate sep. & Box-side sep. & Pairs (0.25 SD) & \multicolumn{4}{l}{Audit trigger(s) ($\ge 0.75$)} \\
+\midrule
+Grok\_Imagine & \textbf{0.846} & \textbf{0.817} & 0.609 & 96 & \multicolumn{4}{l}{PNG bytes, bit rate} \\
+HunyuanVideo\_1.5\_14b\_i2v & 0.581 & \textbf{0.981} & 0.515 & 34 & \multicolumn{4}{l}{bit rate} \\
+HunyuanVideo\_1.5\_14b\_t2v & \textbf{0.869} & \textbf{0.933} & 0.597 & 73 & \multicolumn{4}{l}{PNG bytes, bit rate} \\
+Kling\_3.0 & 0.589 & \textbf{0.813} & 0.580 & 104 & \multicolumn{4}{l}{bit rate} \\
+LTX\_2.3\_distilled\_i2v & 0.632 & \textbf{0.969} & 0.570 & 42 & \multicolumn{4}{l}{bit rate} \\
+LTX\_2.3\_distilled\_t2v & 0.711 & \textbf{0.959} & 0.743 & 54 & \multicolumn{4}{l}{bit rate} \\
+Veo\_3.1 & \textbf{0.881} & 0.707 & 0.532 & 130 & \multicolumn{4}{l}{PNG bytes} \\
+Wan\_2.2\_14b\_i2v & 0.615 & \textbf{0.985} & 0.500 & 32 & \multicolumn{4}{l}{bit rate} \\
+Wan\_2.2\_14b\_t2v & 0.578 & \textbf{0.989} & 0.531 & 27 & \multicolumn{4}{l}{bit rate} \\
+Wan\_2.6 & \textbf{0.775} & 0.579 & 0.567 & 169 & \multicolumn{4}{l}{PNG bytes} \\
+\bottomrule
+\end{tabular}
+\end{table*}

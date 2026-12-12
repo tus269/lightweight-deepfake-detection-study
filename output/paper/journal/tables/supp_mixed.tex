@@ -1,0 +1,21 @@
+\begin{table*}[t]
+\centering
+\caption{Crossed linear mixed-effects REML models on MNV4-S 3-OOD video AUROC (\%). Left/middle: fixed KD effect ($\hat{\beta}_{\mathrm{KD}}$), $\mathrm{df}_{\mathrm{sess}}$ $t$-intervals, and variance components (SDs in AUROC points). Right: arm-specific session-SD REML fits showing session drift concentrates on E0. Matched spans S1, S6, S7 (24 runs, 8 seeds); All-5 adds S3 and S9 logit-only (34 runs). Bootstrap: parametric $B=2{,}000$ draws from the fitted covariance matrix.}
+\label{tab:supp-mixed}
+\scriptsize
+\setlength{\tabcolsep}{3.0pt}
+\begin{tabular}{@{}l r r c cccc@{}}
+\toprule
+Model scope & Runs/Sess. & $\hat{\beta}_{\mathrm{KD}}$ (SE) & 90\% / 95\% $t$-CI & $\hat{\sigma}_{\mathrm{seed}}$ & $\hat{\sigma}_{\mathrm{sess}}$ & $\hat{\sigma}_{\mathrm{arm}\times\mathrm{sess}}$ & $\hat{\sigma}_{\varepsilon}$ \\
+\midrule
+Matched REML (S1, S6, S7) & 24 / 3 & $+1.74$ (0.67) & \ci{-0.21}{3.69} / \ci{-1.13}{4.61} & 0.15 & 0.00 & 0.73 & 0.76 \\
+\quad Param.\ boot.\ 90\% CI ($B=2{,}000$) & --- & --- & $\mathrm{ICC}=0.48$ \ci{0.00}{0.75} & \ci{0.00}{0.53} & \ci{0.00}{0.89} & \ci{0.00}{1.12} & \ci{0.50}{0.93} \\
+All-5 REML (+S3, +S9 logit) & 34 / 5 & $+2.11$ (0.48) & \ci{1.09}{3.14} / \ci{0.78}{3.45} & 0.00 & 0.00 & 0.64 & 0.70 \\
+\midrule
+Arm-specific session-SD REML & Runs / NLL & $\hat{\beta}_{\mathrm{KD}}$ (SE) & NLL (symm. $\to$ arm-spec.) & $\hat{\sigma}_{\mathrm{seed}}$ & $\hat{\sigma}_{\mathrm{sess,E0}}$ & $\hat{\sigma}_{\mathrm{sess,KD}}$ & $\hat{\sigma}_{\varepsilon}$ \\
+\midrule
+Matched (S1, S6, S7) & 24 / 9.67 & $+1.74$ (0.67) & 10.73 $\to$ 9.67 & 0.13 & \textbf{1.04} & 0.001 & 0.75 \\
+All-5 (+S3, +S9 logit) & 34 / 10.90 & $+2.17$ (0.50) & 12.56 $\to$ 10.90 & 0.00 & \textbf{0.96} & 0.10 & 0.69 \\
+\bottomrule
+\end{tabular}
+\end{table*}

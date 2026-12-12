@@ -116,9 +116,14 @@
 \renewcommand{\thefigure}{S\arabic{figure}}
 \renewcommand{\thesection}{S\arabic{section}}
 \newcommand{\ci}[2]{[$#1$, $#2$]}
+\newcommand{\cellci}[2]{\begin{tabular}[c]{@{}c@{}}$#1$\\[-2pt]\scriptsize$#2$\end{tabular}}
+\newcommand{\grp}[2]{\multicolumn{#1}{@{}l}{\textit{#2}}}
 \setcounter{topnumber}{4}
 \setcounter{totalnumber}{6}
 \renewcommand{\topfraction}{0.95}
+\renewcommand{\dbltopfraction}{0.95}
+\renewcommand{\floatpagefraction}{0.55}
+\renewcommand{\dblfloatpagefraction}{0.55}
 \renewcommand{\textfraction}{0.05}
 \makeatletter
 \@ifpackageloaded{caption}{}{\usepackage{caption}}
@@ -169,28 +174,25 @@
 \@ifundefined{xmpquote}{\newcommand{\xmpquote}[1]{#1}}{}
 \makeatother
 \hypersetup{
-  pdftitle={Supplementary Material: Foundation-Model Distillation Improves a Lightweight Deepfake Detector on Development Benchmarks but Not Reliably on Independent Cohorts},
+  pdftitle={Supplementary Material: Foundation-Model Distillation for a Lightweight Deepfake Detector: Smaller Gains on Replication and Uncertain Transfer},
   pdfauthor={Anonymous Authors},
   hidelinks,
   pdfcreator={LaTeX via pandoc}}
 
 
-\title{Supplementary Material: Foundation-Model Distillation Improves a
-Lightweight Deepfake Detector on Development Benchmarks but Not Reliably
-on Independent Cohorts}
+\title{Supplementary Material: Foundation-Model Distillation for a
+Lightweight Deepfake Detector: Smaller Gains on Replication and
+Uncertain Transfer}
 \author{Anonymous Authors}
 \date{}
 \begin{document}
 \maketitle
 
 
-This document accompanies the main paper. Tables and figures are
-numbered S1, S2, and so on; Tables \ref{tab:app-hparams} to
-\ref{tab:app-rerun42} give the shared settings, the teacher's
-frame-level AUROC, per-seed and cohort AUROC, per-benchmark differences,
-and Addendum 2; section references without the prefix S point to the
-main paper. All analyses here are post-hoc relative to the confirmatory
-registration unless marked as registered.
+This supplementary document accompanies the main paper. Tables and
+figures are numbered S1, S2, and so on; section references without the
+prefix S point to the main paper. All analyses outside the registered S1
+core are post hoc and descriptive.
 
 \section{Sensitivity of the registered
 contrasts}\label{sensitivity-of-the-registered-contrasts}
@@ -198,219 +200,298 @@ contrasts}\label{sensitivity-of-the-registered-contrasts}
 \input{tables/supp_robust.tex}
 
 Table \ref{tab:robust} recomputes the seed-paired 3-OOD differences to
-the baseline under other aggregations. The KD lower bound stays above
-+1.5 in every row that includes CDF (lowest 1.71, at frame level); BAKD
-clears the margin only at frame level (lower bound 1.504); SBI, DEG, and
-RES320 never do; and without CDF neither KD nor BAKD does.
+E0 under alternative aggregations and seed sets. KD's lower bound stays
+above +1.5 in every analysis that includes CDF (lowest 1.71, at frame
+level); BAKD clears +1.5 only at frame level (lower bound 1.504,
+vs.~1.4999 at 32 frames); SBI, DEG, and RES320 never clear it; and
+without CDF neither KD nor BAKD clears +1.5.
 
-\textbf{Margin.} The ±1.5-point margin was fixed after the pilot, when
-the pilot differences were known, and was not derived from a variance
-estimate. With a margin of ±1.0, BAKD (lower bound 1.4999) would also be
-beneficial; with ±2.0, KD (lower bound 2.46) would remain the only
-beneficial lever and degradation (CI \(-1.44\) to 1.51) would be
-equivalent to the baseline.
-
-\section{Final-epoch checkpoints, thresholds, and calibration (Addendum
-4)}\label{final-epoch-checkpoints-thresholds-and-calibration-addendum-4}
+\section{Operating-point, final-epoch, and calibration metrics (Addendum
+4)}\label{operating-point-final-epoch-and-calibration-metrics-addendum-4}
 
 \input{tables/supp_addendum4.tex}
 
-Addendum 4 was registered after the review of the manuscript and before
-any of its scores were computed; it trains nothing. It scores the final
-(epoch 15) checkpoint of all 48 runs on the frozen development frames,
-and both checkpoints on the FF++ validation videos. Table
-\ref{tab:addendum4} reports the 3-OOD differences to the baseline. At
-the final epoch every gain is smaller, but none by more than 1.5 points;
-the KD gain still excludes zero, the BAKD gain does not, and degradation
-falls below the baseline. At the FF++-validation threshold the
-false-positive rate on 3-OOD ranges from 19\% (degradation) to 42\%
-(EfficientNet-B0 with KD), so no threshold transfers from the training
-domain. Distillation lowers the Brier score and raises balanced
-accuracy; its expected calibration error falls on DFDC and DFDCP but not
-on CDF, where most teacher-free variants raise it, and the prespecified
-rule (an interval excluding zero on two of three sets) is met in mixed
-directions by SBI and EfficientNet-B0. Label smoothing does not meet the
-rule.
+Addendum 4 scored epoch-15 final checkpoints of all 48 S1/S2 runs and
+both checkpoints on FF++ validation (Table \ref{tab:addendum4};
+main-paper summary in Table 6). At epoch 15, E0 rises from 75.37 to
+76.16 and every gain shrinks by less than 1.5 points; KD (+2.39, CI 2.14
+to 2.63) still clears +1.5, BAKD (+1.45, \(-0.05\) to 2.94) crosses
+zero, and DEG turns negative (\(-1.12\)). At FF++-validation equal-error
+thresholds, 3-OOD FPR spans 19\% (DEG) to 42\% (EffNet-B0+KD).
 
-\section{Logit-only distillation without the gate (Addendum
-5)}\label{logit-only-distillation-without-the-gate-addendum-5}
+\section{Second teacher (S9) and DeepfakeBench frame-level
+breakdown}\label{second-teacher-s9-and-deepfakebench-frame-level-breakdown}
 
-Addendum 5 was registered after the review and before its runs. It
-trains one arm, the registered KD loss with the feature term removed
-(\(\beta=0\)) and a uniform gate (\(g=1\)), on the four confirmatory
-seeds, and scores it on the frozen frames of the development and
-held-out sets. Its primary contrast, against the ungated variant on
-3-OOD, is \(+0.74\) (90\% CI \(-0.10\) to 1.57); by the prespecified
-rule this shows no added gain. Against the baseline it gains \(+4.64\)
-(3.25 to 6.03), reaching a 3-OOD mean of 80.01. On the held-out cohorts
-it gains \(+1.10\) (\(-0.82\) to 3.02) on DFD, \(+4.98\) (1.78 to 8.18)
-on WildDeepfake, and \(+8.98\) (4.41 to 13.54) on the flagged DF40 set.
-The arm was not scored on UADFV and enters no registered ranking.
+\begin{table*}[t]
+\centering
+\caption{Second teacher (session S9; four seeds; companion archival view to Table 9 of the main paper). Teacher columns: video AUROC (\%). Contrast columns: seed-paired difference in AUROC points with 90\% $t$-CI. KDL-G and KDL-FA: logit-only KD from GenD and Forensics Adapter (official \texttt{ckpt\_best.pth}, \texttt{sha256:3d87f9bf}, commit \texttt{a4cc94fa}); E0-S: same-session baseline. GenD cohort scores match Table 10 of the main paper; Addendum 10's script cached and scored frozen FA only on FF++, the three development sets, DF40, and DF26 (not DFD or WildDeepfake). Bold: wholly above $+1.5$.}
+\label{tab:supp-teacher2}
+\footnotesize
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}l rr rc rc rc@{}}
+\toprule
+ & \multicolumn{2}{c}{Teacher AUROC} & \multicolumn{2}{c}{KDL-G $-$ E0-S} & \multicolumn{2}{c}{KDL-FA $-$ E0-S} & \multicolumn{2}{c}{KDL-FA $-$ KDL-G} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}\cmidrule(lr){8-9}
+Set & GenD & FA & mean & 90\% CI & mean & 90\% CI & mean & 90\% CI \\
+\midrule
+3-OOD & 91.03 & 91.91 & $\mathbf{+2.35}$ & \ci{1.62}{3.08} & $\mathbf{+3.21}$ & \ci{1.84}{4.58} & $+0.86$ & \ci{-0.61}{2.33} \\
+CDF & 95.34 & 95.67 & $+2.49$ & \ci{-2.07}{7.05} & $\mathbf{+4.58}$ & \ci{1.61}{7.55} & $+2.09$ & \ci{-0.64}{4.81} \\
+DFDC & 86.79 & 87.21 & $+1.51$ & \ci{0.48}{2.53} & $+1.59$ & \ci{-0.49}{3.67} & $+0.08$ & \ci{-1.32}{1.49} \\
+DFDCP & 90.96 & 92.84 & $+3.05$ & \ci{-1.00}{7.10} & $+3.46$ & \ci{-2.09}{9.02} & $+0.41$ & \ci{-1.54}{2.36} \\
+\midrule
+DFD & 96.74 & --- & $-0.23$ & \ci{-1.13}{0.66} & $+0.20$ & \ci{-0.57}{0.97} & $+0.43$ & \ci{-0.46}{1.33} \\
+WildDeepfake & 89.19 & --- & $+2.67$ & \ci{-0.70}{6.03} & $+5.19$ & \ci{0.37}{10.02} & $+2.52$ & \ci{-0.28}{5.33} \\
+\bottomrule
+\end{tabular}
+\end{table*}
 
-\section{MobileNetV3-Large without and with distillation (Addendum
-6)}\label{mobilenetv3-large-without-and-with-distillation-addendum-6}
+\begin{table}[t]
+\centering
+\caption{Frame-level AUROC (\%) of detectors trained on FF++ c23. Upper: DeepfakeBench \cite{yan-2023} Xception/EffNet-B4 detectors (single runs). Middle: our pipeline (4-seed means). SFMFNet uses its own protocol. Bold: best of DeepfakeBench or our pipeline.}
+\label{tab:supp-overall}
+\footnotesize
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{@{}llrrrrr@{}}
+\toprule
+Method & Backbone & Par. & CDF & DFDC & DFDCP & Avg. \\
+\midrule
+Xception \cite{chollet-2017-xception} & Xception & 20.8 & 73.65 & 70.77 & 73.74 & 72.72 \\
+EffNet-B4 \cite{tan-2019-efficientnet} & EffNet-B4 & 17.6 & 74.87 & 69.55 & 72.83 & 72.42 \\
+FWA \cite{yan-2023} & Xception & 20.8 & 66.80 & 61.32 & 63.75 & 63.96 \\
+F3Net \cite{qian-2020-f3net} & Xception & 20.8 & 73.52 & 70.21 & 73.54 & 72.42 \\
+FFD \cite{dang-2020-ffd} & Xception & 20.8 & 74.35 & 70.29 & 74.26 & 72.97 \\
+CORE \cite{ni-2022-core} & Xception & 20.8 & 74.28 & 70.49 & 73.41 & 72.73 \\
+SRM \cite{luo-2021-srm} & Xception & 20.8 & 75.52 & 69.95 & 74.08 & 73.18 \\
+SPSL \cite{liu-2021-spsl} & Xception & 20.8 & 76.50 & 70.40 & 74.08 & 73.66 \\
+UCF \cite{yan-2023-ucf} & Xception & 20.8 & 75.27 & 71.91 & 75.94 & 74.37 \\
+\midrule
+MNV4-S baseline & MNV4-S & 2.5 & 71.22 & 70.54 & 73.30 & 71.69 \\
+MNV4-S + KD & MNV4-S & 2.5 & 76.89 & 72.52 & 74.22 & 74.54 \\
+EffNet-B0 baseline & EffNet-B0 & 4.0 & \textbf{77.08} & 73.57 & 76.76 & 75.80 \\
+EffNet-B0 + KD & EffNet-B0 & 4.0 & 74.72 & \textbf{73.75} & \textbf{80.07} & \textbf{76.18} \\
+\midrule
+\textit{SFMFNet} \cite{lv-2025} & \textit{own} & \textit{6.6} & \textit{81.11} & \textit{73.07} & \textit{86.03} & \textit{80.07} \\
+\textit{GenD teacher} & \textit{ViT-L/14} & \textit{303.2} & \textit{89.45} & \textit{83.24} & \textit{85.58} & \textit{86.09} \\
+\bottomrule
+\end{tabular}
+\end{table}
 
-Addendum 6 was registered after the review and before its runs. It
-trains MobileNetV3-Large with the baseline recipe and with the
-registered distillation recipe, unchanged, on the four confirmatory
-seeds. Its primary contrast, distillation on MobileNetV3-Large on 3-OOD,
-is \(+1.70\) (90\% CI 0.57 to 2.83), inconclusive under the \(\pm1.5\)
-rule. Per set it is \(+1.35\) (CDF), \(+0.67\) (DFDC), and \(+3.08\)
-(DFDCP). Without a teacher MobileNetV3-Large is level with the
-MobileNetV4 baseline (\(-0.14\), \(-1.19\) to 0.90); distilled, it
-reaches 76.93, 1.85 points below distilled MobileNetV4. On the held-out
-cohorts distillation adds \(+0.38\) on DFD, \(+1.06\) on WildDeepfake,
-and \(+3.14\) (0.90 to 5.37) on the flagged DF40 set. The arms enter no
-registered ranking and none of the rank correlations, and were not
-scored on UADFV.
+Tables \ref{tab:supp-teacher2} and \ref{tab:supp-overall} provide the
+full per-benchmark results of Session S9 (Forensics Adapter vs.~GenD)
+and the exact frame-level numbers plotted in Fig. 7 of the main paper.
 
-\section{New seeds, a same-code rerun, and two further levers (Addenda 7
-to
-9)}\label{new-seeds-a-same-code-rerun-and-two-further-levers-addenda-7-to-9}
+\section{Hyperparameters, per-seed variance, and H4
+control}\label{hyperparameters-per-seed-variance-and-h4-control}
 
-Addendum 7 trains the baseline, KD, BAKD, and SBI unchanged on four new
-seeds. On these the 3-OOD gains are \(+0.79\) (\(-0.94\) to 2.53) for
-KD, \(-0.17\) for BAKD, and \(+0.01\) for SBI, with baselines averaging
-77.34 against 75.37 on the earlier seeds; over eight seeds they are
-\(+2.10\) (0.91 to 3.30), \(+1.17\), and \(+0.86\), all inconclusive.
-The eight-seed KD gain is \(+4.50\) on CDF, \(+0.90\) (\(-0.35\) to
-2.16) without it, and \(+7.27\) on the flagged DF40 set, with intervals
-including zero on DFD and WildDeepfake. Addendum 8 retrains the baseline
-and KD unchanged on the four confirmatory seeds in a new session. On
-3-OOD the rerun baseline lies \(+1.83\) (0.83 to 2.83) above the paper's
-and the rerun KD \(-0.57\) (\(-1.45\) to 0.32), so the gain falls from
-\(+3.41\) to \(+1.01\) (\(-0.69\) to 2.72); the contrasts of Addenda 1,
-5 and 6 with the paper's E0 and KD carry such a shift. Weight averaging
-(\(+1.56\) stochastic, \(+0.83\) exponential moving average) and a
-distillation term on 20,000 unlabelled FFHQ faces (\(+0.10\) over KD) do
-not restore it. Addendum 9 adds a zero-initialised convolution over
-three fixed SRM residual maps to the stem (864 parameters). Trained in a
-new session, it lies \(+1.02\) (0.35 to 1.69) above the paper's
-baseline, within the shift of Addendum 8; KD adds \(+1.77\) (0.56 to
-2.97) on it. CPU latency rises from 15.7 to 24.2 ms.
+\begin{table}[t]
+\centering
+\caption{Training, architecture, and precision settings shared across S1--S9.}
+\label{tab:app-hparams}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.37\columnwidth}>{\raggedright\arraybackslash}p{0.57\columnwidth}@{}}
+\toprule
+Setting & Value \\
+\midrule
+Backbone & timm \texttt{mobilenetv4\_conv\_small}, ImageNet-1k; zero-init head \\
+Other backbones & \texttt{efficientnet\_b0} (S2), \texttt{mobilenetv3\_large\_100} (S5), pinned SHA-256 \\
+Second teacher (S9) & Forensics Adapter \cite{cui-2025-fa} (CLIP ViT-L/14 adapter, FF++-only), logit-only KD \\
+Input & 256 px stored face crops; 224 px input (320 px upsampled for RES320) \\
+Frames & 8/video train \& val; up to 32/video test \\
+Optimizer & AdamW, batch 64, lr $2\times10^{-4}$, weight decay 0.05 \\
+Schedule & 15 epochs, 1 warm-up, cosine decay; grad clip 1.0 \\
+Loss & class-weighted BCE \\
+Augmentation & crop 0.8--1.0, flip, JPEG ($p=0.3$, Q 40--100) \\
+Degradation (DEG) & $p=0.5$: downscale 0.35--0.7, blur $\sigma\in[0,1.2]$, JPEG 20--60 \\
+SBI & bank of 4 blends per real frame, bank seed 7 \\
+Distillation & $T=2$, $\alpha=1$, $\beta=0.5$, gate $\tau=0.7$; BAKD scales SBI by 0.25 \\
+Label smoothing & $\varepsilon=0.1$ (targets 0.05/0.95) \\
+SRM stream (S8) & 3 fixed SRM residual filters, zero-init $3\times3$ conv into stem (864 params) \\
+Checkpoint & best FF++ val video AUROC (8 frames; ties earlier) \\
+Precision & FP16 autocast on T4, \texttt{channels\_last}, \texttt{cudnn.benchmark = True} \\
+Seeds & 123, 456, 789, 2026 (confirmatory); 42 (pilot); 101--404 (S6) \\
+\bottomrule
+\end{tabular}
+\end{table}
 
-\section{A second teacher (Addendum
-10)}\label{a-second-teacher-addendum-10}
-
-Addendum 10 trains, in one session on the four confirmatory seeds, a
-baseline (E0-S) and logit-only distillation from GenD (KDL-G) and from
-Forensics Adapter \citep{cui-2025-fa} (KDL-FA; official checkpoint and
-code at a pinned commit). On 3-OOD (teachers 91.91 and 91.03), KDL-FA
-gains \(+3.21\) (1.84 to 4.58) over E0-S and KDL-G \(+2.35\) (1.62 to
-3.08); the teachers differ by \(+0.86\) (\(-0.61\) to 2.33). E0-S lies
-\(+1.14\) (0.36 to 1.93) above the paper's baseline, a session shift as
-in Addendum 8. Held-out, KDL-FA \(-\) E0-S is \(+0.20\) on DFD and
-\(+5.19\) (0.37 to 10.02) on WildDeepfake.
-
-\section{Generated video from 2026 (Addendum
-11)}\label{generated-video-from-2026-addendum-11}
-
-Addendum 11 scores the best-validation checkpoints of the paper run and
-Addenda 1, 5, 6, 7 and 10, and both teachers, on DF26
-\citep{shykula-2026-df26} (face crops locked before scoring; 269 real
-and 2,411 fake videos with a face). Macro AUROC: E0 53.33, KD 47.66, SBI
-54.34, RES320 58.12, EfficientNet-B0 61.33, MobileNetV3-Large 64.90.
-Against E0, BAKD gives \(-5.21\) and degradation \(-6.00\)
-(inconclusive), EfficientNet-B0 \(+7.01\) (1.71 to 12.30). Gains on
-3-OOD and DF26 rank at \(\rho=0.17\). The audit flags every generator
-(bit rate up to 0.99).
-
-\section{H1 and the published EfficientNet-B0
-reference}\label{h1-and-the-published-efficientnet-b0-reference}
-
-H1 (registered) required the one-sided 95\% lower bound of the baseline
-to exceed the EfficientNet-B0 reference of Guo et al. \citep{guo-2024}
-on CDF (82.77) and DFDC (73.57). Over the four confirmatory seeds the
-baseline reaches 77.40 and 72.19 at 32 frames and 76.61 and 71.80 at 8
-frames, so H1 is refuted under both. The reference was measured under a
-different protocol at 8 frames per video; our own EfficientNet-B0
-reaches 82.51 and 75.69 at 32 frames.
-
-\section{H4 against development
-AUROC}\label{h4-against-development-auroc}
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/fig_seeds.pdf}
+\caption{3-OOD video AUROC of every S1/S2 variant per seed (dots) and mean (bar); shaded $\pm1.5$ around E0.}
+\label{fig:supp-seeds}
+\end{figure}
 
 \begin{figure}[t]
 \centering
 \includegraphics[width=\columnwidth]{figures/fig_h4.pdf}
-\caption{Student-wrong/teacher-right rate on the development benchmarks (equal-error threshold per model and set) against 3-OOD AUROC for all 48 checkpoints. Dashed: least-squares line through the non-distilled checkpoints ($r=-0.91$). Distilled checkpoints (triangles) follow the same line. Because each model is thresholded at its own equal-error point, part of this relation follows from how the rate is defined.}
-\label{fig:h4}
+\caption{Student-wrong/teacher-right rate (own EER threshold per set) vs.\ 3-OOD AUROC across all 48 S1/S2 checkpoints (non-distilled OLS $r=-0.91$).}
+\label{fig:supp-h4}
 \end{figure}
-\input{tables/app_df40.tex}
-\begin{table}[t]
-\centering
-\caption{Training and evaluation settings shared by all arms.}
-\label{tab:app-hparams}
-\footnotesize
-\setlength{\tabcolsep}{3pt}
-\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.38\columnwidth}>{\raggedright\arraybackslash}p{0.56\columnwidth}@{}}
-\toprule
-Setting & Value \\
-\midrule
-Backbone & timm \texttt{mobilenetv4\_conv\_small}, ImageNet-1k; zero-initialized binary head \\
-Input & stored 256 px face crops; 224 px network input (320 px, upsampled, for RES320) \\
-Frames & 8 per video for training and validation; up to 32 for testing \\
-Optimizer & AdamW, batch 64, lr $2\times10^{-4}$, weight decay 0.05 \\
-Schedule & 15 epochs, 1 warm-up epoch, cosine decay; gradient clip 1.0 \\
-Loss & class-weighted BCE \\
-Augmentation & crop scale 0.8--1.0, horizontal flip, JPEG ($p=0.3$, quality 40--100) \\
-Degradation (DEG) & $p=0.5$: downscale 0.35--0.7, Gaussian blur $\sigma\in[0,1.2]$, JPEG 20--60 \\
-SBI & bank of 4 blends per real frame, bank seed 7 \\
-Distillation & $T=2$, $\alpha=1$, $\beta=0.5$, gate $\tau=0.7$; BAKD scales SBI terms by 0.25 \\
-Label smoothing & $\varepsilon=0.1$ (targets 0.05/0.95) \\
-Checkpoint & best FF++ validation video AUROC (8 frames); ties to the earlier epoch \\
-Precision & FP16 autocast on NVIDIA T4 \\
-Seeds & 123, 456, 789, 2026 (confirmatory); 42 (pilot) \\
-\bottomrule
-\end{tabular}
-\end{table}
+
+Details moved from the main text: the KD projection maps the 1,280-d
+pooled student feature to the 1,024-d teacher feature; the gate is
+evaluated at \(T=1\); KD + FFHQ adds 20,000 unlabelled FFHQ faces to the
+transfer set. Matched single-machine PyTorch latency (1-thread CPU / T4,
+ms): on the S5 machine, MNV4-S 19.9 / 11.1, MobileNetV3-Large (4.20M
+parameters, 0.215 GMACs) 18.9 / 9.2, and EfficientNet-B0 31.5 / 10.9
+(CPU ratio 1.58); on the S8 machine, MNV4-S 15.7 / 9.4 and MNV4-S with
+the SRM stem 24.2 / 9.1 (+54\% CPU). In ONNX Runtime the ratio of
+overall medians was 3.2 in run 1, where MNV4-S ran slower (5.29 vs.~4.14
+ms), and 4.0 in run 2. Training time per run on one T4 (minutes) was
+23.2 for the baseline, 23.5 for KD, 24.2 for MobileNetV3-Large, 27.1 for
+320 px, 31.5 for SBI, 32.2 for BAKD, and 44.0 for degradation. Table
+\ref{tab:app-hparams} lists all shared settings, Fig.
+\ref{fig:supp-seeds} plots individual seeds behind the seed-to-seed
+variation discussed in main paper Section V-B, and Fig.
+\ref{fig:supp-h4} shows the H4 linearity across distilled and
+non-distilled checkpoints. Tables
+\ref{tab:app-teacher}--\ref{tab:app-rerun42} below give teacher FF++
+AUROCs, per-seed 3-OOD scores, absolute cohort AUROCs, per-benchmark
+EffNet-B0 deltas, and S3 seed-42 details.
+
+\section{Full tables, S4--S9 per-seed, DF26/DF40 matrices, and addenda
+provenance}\label{full-tables-s4s9-per-seed-df26df40-matrices-and-addenda-provenance}
+
+Tables \ref{tab:app-teacher}--\ref{tab:app-df26} and Fig.
+\ref{fig:df40-full} report the teacher FF++ frame-level AUROCs, per-seed
+3-OOD scores for S1--S2 and S4--S9, absolute cohort AUROCs,
+per-benchmark deltas, S3 seed-42 breakdown, full 20-method DF40 and
+18-arm DF26 per-generator matrices, and the chronology and lock hashes
+of all eleven post-hoc addenda (Table \ref{tab:supp-addenda}).
+
 \input{tables/app_teacher.tex}
 \input{tables/app_seeds.tex}
 \input{tables/app_cohorts.tex}
 \input{tables/app_perbench.tex}
 \input{tables/app_rerun42.tex}
-
-Fig. \ref{fig:h4} supports the H4 paragraph of Section IV-D: the
-2.79-point reduction observed for KD is close to the 2.44 points that
-its AUROC gain predicts from the non-distilled checkpoints, and
-EfficientNet-B0, which never saw the teacher, reduces the rate by 2.53
-points.
-
-\section{DF40 per forgery method}\label{df40-per-forgery-method}
+\input{tables/app_df40.tex}
+\input{tables/app_seeds_s4_s9.tex}
+\input{tables/app_df26.tex}
 
 \begin{figure*}[t]
 \centering
 \includegraphics[width=\textwidth]{figures/fig_df40.pdf}
-\caption{DF40 per forgery method. Left: seed-paired difference of each lever to the baseline (colour), methods sorted by baseline AUROC (numbers above; red: at or below chance). Colour saturates at $\pm20$ points; cells beyond $\pm15$ carry their value. $^{*}$Methods not flagged by the file-size audit. Right: distillation gain against baseline AUROC per method (teal: not flagged).}
+\caption{DF40 per forgery method. Left: seed-paired difference of each lever to E0 sorted by E0 AUROC (red: $\le 50\%$; $^{*}$unflagged by file-size audit). Right: KD gain vs.\ baseline AUROC.}
 \label{fig:df40-full}
 \end{figure*}
 
-Fig. \ref{fig:df40-full} and Table \ref{tab:app-df40} give the
-per-method values behind Fig. 5 of the main paper. Because all methods
-share the same 178 reals, a shift in how a model scores them moves all
-20 AUROCs together; the method summaries cannot rule this out, although
-across seven variants the CDF gain, computed on the same reals, does not
-predict the DF40 gain (\(\rho=-0.04\)). On the other cohorts, the rank
-correlations of the development gains also disagree with one another
-(0.28 between DFD and WildDeepfake, \(-0.44\) between DFD and UADFV),
-and on WildDeepfake feature-only distillation (+4.11) does as well as
-logit-only distillation (+3.63).
+\begin{table*}[t]
+\centering
+\caption{Chronology of the eleven post-hoc addenda, each committed before its runs or scoring. Frozen SHA-256 lock receipts: S1/held-out (\texttt{2026-11-23T11:56Z}, \texttt{lock\_sha 5809dd74}, \texttt{train\_code\_sha a8a43503}), UADFV (\texttt{2026-11-30T01:33Z}, \texttt{rows\_sha256 302536ad}), DF26 (\texttt{2026-12-08T00:28Z}, \texttt{lock\_sha 57df99e3}). None alters a registered verdict.}
+\label{tab:supp-addenda}
+\footnotesize
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}cc>{\raggedright\arraybackslash}p{0.44\textwidth}>{\raggedright\arraybackslash}p{0.34\textwidth}@{}}
+\toprule
+Addendum & Session & Scope & Main result (3-OOD unless noted) \\
+\midrule
+1 & S2 & KD ablations, LS, EffNet-B0 $\pm$ KD, 4th seed of SBI/DEG/RES320 & logit term carries gain; EffB0 $+3.43$ \\
+2 & S3 & Pilot seed 42 retrained under final code & E0 $-3.70$ best / $-0.82$ final \\
+3 & --- & UADFV cohort (3,099 frames); CPU \& GPU latency & UADFV KD $+0.39$ (includes 0) \\
+4 & --- & Epoch-15 checkpoints, FF++ thresholds, ECE \& Brier & final-epoch KD $+2.39$ \\
+5 & S4 & Combined KD logit-only, ungated & $+0.74$ vs.\ ungated (no added gain) \\
+6 & S5 & MobileNetV3-Large $\pm$ KD & KD $+1.70$ (within-session) \\
+7 & S6 & E0, KD, BAKD, SBI on four new seeds (101--404) & KD $+0.79$ (new), $+2.10$ (8 seeds) \\
+8 & S7 & Matched-recipe rerun; EMA/SWA; 20k FFHQ transfer & KD $+1.01$ (E0 $+1.83$ vs.\ S1); FFHQ $+0.10$ \\
+9 & S8 & SRM residual stem $\pm$ KD & SRM $+1.02$; KD adds $+1.77$ \\
+10 & S9 & Second teacher (Forensics Adapter) + same-session E0-S & FA $+3.21$, GenD $+2.35$ (E0-S $+1.14$ vs.\ S1) \\
+11 & --- & 88 checkpoints + 2 teachers scored on DF26 (85,760 frames) & KD $-5.67$, BAKD $-4.17$ (8s); MNV3 $+10.58$ \\
+\bottomrule
+\end{tabular}
+\end{table*}
+\clearpage
 
-\section{Deviations from the
-registration}\label{deviations-from-the-registration}
+\section{Pilot diagnostics and deviations from
+registration}\label{sec:supp-pilot}
 
-All deviations from the registered plan are logged with dates. H4 was
-computed on all scored frames of the full evaluation sets with each
-model thresholded at its own equal-error point, whereas diagnostic D4
-had used 8-frame subsets; H5 used the validation SBI bank of the
-training pipeline rather than the separately seeded blends of D1; the
-8-frame variant takes eight evenly spaced frames among the 32 scored
-frames instead of re-sampling the video; the DF40 fakes were taken from
-the cropped Celeb-DF-domain frames of each method because the video
-archives held raw videos only, and the file-size audit was added after a
-dry run, both before the held-out lock; and eleven addenda, each
-committed before its runs, added the post-hoc arms, reruns, cohorts, and
-analyses reported here and in the main text. No run was excluded or
-repeated because of its results.
+In the exploratory pilot (seed 42, unarchived earlier code), E0 scored
+78.54 on 3-OOD (CDF 84.04, DFDC 73.59, DFDCP 77.99), SBI 78.10, KD
+78.33, SBI+KD 79.07, BAKD 78.99, DEG 76.09, +256 px 76.95, and +320 px
+75.50. Diagnostics D1--D5 showed: (D1) E0 separated real vs.~SBI at
+AUROC 0.897 (geometry 0.81, whole-image resampling 0.71, color 0.57);
+(D2) 47--48\% of KD gradients on SBI+KD/BAKD opposed SBI labels; (D3)
+teacher-right/student-wrong on FF++ val was 6.0\% (E0) vs.~3.4\% (BAKD);
+(D4) 17--23\% of dev videos were student-wrong/teacher-right across
+arms; and (D5) under strong degradation/mixup GenD retained ranking
+(0.889) but classified 84--90\% as fake, which is why teacher targets
+were cached on un-augmented frames; consistent-view KD was not tested.
+
+\textbf{Deviations and reproducibility.} All deviations were logged with
+dates: H4 evaluated all scored frames at each model's own EER threshold
+(vs.~8-frame subsets in D4); H5 used the pipeline validation SBI bank;
+8-frame scoring subsampled 8 evenly spaced frames from the 32 scored;
+DF40 used cropped CDF-domain fakes and added the file-size audit before
+lock. Code diffs across S1, S6, S7, and S9 confirm identical E0/KD
+forward/backward math while \texttt{train\_code\_sha} changed for
+wrapper extensions and EMA/SWA tracking (Section V-B). In Addendum 10,
+the official Forensics Adapter checkpoint (\texttt{ckpt\_best.pth},
+\texttt{sha256:\ 3d87f9bf}, repo \texttt{OUC-VAS/ForensicsAdapter}
+commit \texttt{a4cc94fa}) was evaluated on FF++, the three development
+sets, DF40, and DF26 (not DFD or WildDeepfake); its checkpoint filename
+suggests selection by average validation/test AUROC across benchmarks
+including our development sets, which could not be independently
+confirmed. Also in Addendum 10, the generated JSON summary inverted the
+verbal label for reduced calibration error (``harmful''); all text
+reports reduced ECE/Brier as improvements and the released script fixes
+the label. No run was excluded or repeated because of its results.
+
+\section{Extended Statistical Reanalyses (Tables
+S15--S18)}\label{sec:supp-q1}
+
+Tables \ref{tab:supp-mixed}--\ref{tab:supp-pooling} provide the complete
+numerical backing for the crossed linear mixed-effects REML models and
+arm-specific session-SD fits (main paper Section V-B), Holm--Bonferroni
+\citep{holm-1979} and Benjamini--Hochberg false-discovery-rate
+\citep{benjamini-1995} multiplicity adjustments across the
+eight-contrast headline family together with the declared protocol
+deviations log, bit-rate and PNG-bytes confound-adjusted DF26 reanalyses
+and the 10-generator audit matrix (main paper Section VI-B), and
+video-pooling sensitivity plus collapsed-family BCa Spearman rank
+agreement (main paper Sections IV and VI-A).
+
+\input{tables/supp_mixed.tex}
+\input{tables/supp_holm.tex}
+\input{tables/supp_df26_adj.tex}
+
+Two post-hoc checks added after review. (i) Development-set confound
+audit, with the rule used for the locked cohorts (video-mean frame file
+size and image area of the first and last frame; flag at 0.75; script
+analysis/dev\_confound\_audit.py): file-size separability is 0.54 on
+Celeb-DF v2 (518 videos), 0.52 on DFDC (4,704) and 0.58 on DFDC Preview
+(654); all crops are 256\$\times\$256 (area separability 0.50), so no
+development set is flagged. (ii) Last-epoch checkpoints on 3-OOD: KD
+\(-\) E0 is \(+2.39\) (2.14 to 2.63) in S1, \(+0.91\) (0.63 to 1.19) in
+S6 and \(+0.85\) (\(-1.14\) to 2.85) in S7; logit-only KD from GenD and
+from Forensics Adapter in S9 give \(+2.26\) (1.50 to 3.02) and \(+2.95\)
+(1.20 to 4.69). The S7 baseline averages 77.62 at the last epoch against
+76.16 for S1, while KD averages 78.48 against 78.55.
+
+Table \ref{tab:supp-df26-specs} gives the exact form of every
+adjustment. The main text's range of eight adjustment specifications for
+the eight-seed KD contrast includes three specifications not shown in
+Table S17: real-OLS residualization on the probability scale, \(-12.30\)
+(90\% CI \(-17.19\) to \(-7.41\)); pooled-OLS residualization on the
+logit scale, \(-1.74\) (\(-2.84\) to \(-0.64\)); and caliper matching
+within 0.50 SD, \(-8.20\) (\(-12.19\) to \(-4.20\)). Under pooled-OLS
+logit residualization, EfficientNet-B0 + KD (\(+1.32\), \(0.06\) to
+\(2.58\)) and logit-only KD from Forensics Adapter (\(+3.47\), \(0.09\)
+to \(6.85\)) turn positive, so only gated KD and BAKD stay negative
+under every specification.
+
+\input{tables/supp_pooling.tex}
+
+\section{Analyses added in response to review (Tables
+S19--S20)}\label{sec:supp-review}
+
+Table \ref{tab:supp-lowfpr} reports detection at low false-positive
+rates, and Table \ref{tab:supp-df26-specs} lists the model form and
+result of every DF26 bit-rate adjustment, including bit-rate
+stratification and inverse-propensity weighting added after review. Both
+are post hoc and use existing checkpoint scores only; no model was
+retrained.
+
+\input{tables/supp_lowfpr.tex}
+\input{tables/supp_df26_specs.tex}
 
 
 \bibliography{references.bib}

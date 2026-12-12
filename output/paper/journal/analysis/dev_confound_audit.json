@@ -1,0 +1,86 @@
+{
+ "rule": "max(AUC,1-AUC) of video-mean frame bytes or image area (first+last frame header); flag if >= 0.75",
+ "sets": {
+  "CelebDFv2": {
+   "n_videos": 518,
+   "n_frames": 16420,
+   "bytes_auc": 0.4614507600793126,
+   "bytes_sep": 0.5385492399206874,
+   "area_auc": 0.5,
+   "area_sep": 0.5,
+   "sizes_top5": {
+    "0": [
+     [
+      "256x256",
+      356
+     ]
+    ],
+    "1": [
+     [
+      "256x256",
+      680
+     ]
+    ]
+   },
+   "bytes_mean_real_fake": [
+    60702.208851514806,
+    59735.617131972096
+   ],
+   "confound_flag": false
+  },
+  "DFDC": {
+   "n_videos": 4704,
+   "n_frames": 132116,
+   "bytes_auc": 0.5200622543750288,
+   "bytes_sep": 0.5200622543750288,
+   "area_auc": 0.5,
+   "area_sep": 0.5,
+   "sizes_top5": {
+    "0": [
+     [
+      "256x256",
+      4580
+     ]
+    ],
+    "1": [
+     [
+      "256x256",
+      4739
+     ]
+    ]
+   },
+   "bytes_mean_real_fake": [
+    61035.46646505507,
+    62235.06646995703
+   ],
+   "confound_flag": false
+  },
+  "DFDCP": {
+   "n_videos": 654,
+   "n_frames": 17222,
+   "bytes_auc": 0.4162018047579984,
+   "bytes_sep": 0.5837981952420016,
+   "area_auc": 0.5,
+   "area_sep": 0.5,
+   "sizes_top5": {
+    "0": [
+     [
+      "256x256",
+      454
+     ]
+    ],
+    "1": [
+     [
+      "256x256",
+      840
+     ]
+    ]
+   },
+   "bytes_mean_real_fake": [
+    61856.32108284488,
+    57777.834090527096
+   ],
+   "confound_flag": false
+  }
+ }
+}

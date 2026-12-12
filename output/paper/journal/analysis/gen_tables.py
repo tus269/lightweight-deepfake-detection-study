@@ -43,7 +43,7 @@ for arm in ORDER:
     rows.append(f"{NAME[arm]} & " + " & ".join(cells[:3]) + f" & {cells[3]}{post} & {np.mean(v):.2f} & {np.std(v, ddof=1):.2f} \\\\")
 write("app_seeds", "\n".join([
     r"\begin{table}[t]", r"\centering",
-    r"\caption{3-OOD video AUROC (\%) of every variant per seed, with mean and standard deviation. $^{\dagger}$Seed 2026 is post-hoc (Addendum 1) for SBI, Degradation, and 320 px. Seed 42 under the final code (Addendum 2): baseline 74.85, KD 78.46.}",
+    r"\caption{3-OOD video AUROC (\%) of every variant per seed, with mean and standard deviation. $^{\dagger}$Seed 2026 is post hoc (session S2) for SBI, Degradation, and 320 px. Seed 42 under the final code (session S3): baseline 74.85, KD 78.46.}",
     r"\label{tab:app-seeds}", r"\footnotesize", r"\setlength{\tabcolsep}{3pt}",
     r"\begin{tabular}{@{}lrrrrrr@{}}", r"\toprule",
     r"Variant & 123 & 456 & 789 & 2026 & Mean & SD \\", r"\midrule", *rows,
@@ -114,7 +114,7 @@ for ck, lab in (("best", "Best-validation"), ("final", "Final epoch")):
         rows.append(r"\quad change & " + " & ".join(f"{r[c]['diff']:+.2f}" for c in cols) + r" \\")
 write("app_rerun42", "\n".join([
     r"\begin{table}[t]", r"\centering",
-    r"\caption{Addendum 2 per benchmark: seed 42 trained with the earlier and with the final training code (video AUROC, \%). The registered rule used the best-validation checkpoint; final-epoch rows are post-hoc (for KD the two coincide).}",
+    r"\caption{Session S3 per benchmark: seed 42 trained with the earlier and with the final training code (video AUROC, \%). The registered rule used the best-validation checkpoint; final-epoch rows are post-hoc (for KD the two coincide).}",
     r"\label{tab:app-rerun42}", r"\footnotesize", r"\setlength{\tabcolsep}{2.6pt}",
     r"\begin{tabular}{@{}lrrrrr@{}}", r"\toprule", r"Seed 42 & FF++ & CDF & DFDC & DFDCP & 3-OOD \\", r"\midrule", *rows,
     r"\bottomrule", r"\end{tabular}", r"\end{table}"]))
@@ -132,7 +132,7 @@ rows.append(r"EffNet-B0 + KD vs.\ EffNet-B0 & " + " & ".join(
     f"${sb['EffB0-KD - EffB0 (' + k + ')']['mean']:+.2f}$" for k in ("CelebDFv2", "DFDC", "DFDCP", "3-OOD")) + r" \\")
 write("app_perbench", "\n".join([
     r"\begin{table}[t]", r"\centering",
-    r"\caption{Seed-paired video-AUROC differences per development benchmark (points). Upper block: registered levers against the MobileNetV4 baseline (registered seeds). Lower block (post-hoc, four seeds): EfficientNet-B0 against the MobileNetV4 baseline, and distillation within EfficientNet-B0. Other Addendum 1 arms were not exported per benchmark.}",
+    r"\caption{Seed-paired video-AUROC differences per development benchmark (points). Upper block: registered levers against the MobileNetV4 baseline (registered seeds). Lower block (post hoc, session S2, four seeds): EfficientNet-B0 against the MobileNetV4 baseline of S1, and distillation within EfficientNet-B0. Other S2 arms were not exported per benchmark.}",
     r"\label{tab:app-perbench}", r"\footnotesize", r"\setlength{\tabcolsep}{3pt}",
     r"\begin{tabular}{@{}lrrrr@{}}", r"\toprule", r"Variant & CDF & DFDC & DFDCP & 3-OOD \\", r"\midrule", *rows,
     r"\bottomrule", r"\end{tabular}", r"\end{table}"]))

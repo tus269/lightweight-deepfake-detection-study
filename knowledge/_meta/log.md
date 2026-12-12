@@ -168,3 +168,19 @@
 ## [2026-12-02] review | adversarial | main_short number-first revision: 14 major (CDF-ranking arithmetic, false cohort claim, overclaimed gaps, thin post-hoc labels), all accepted; 6 minors deferred
 
 ## [2026-12-08] literature-review | Q1 journal references for main_full | 125 hits, 24 graded (7 A, 13 B, 4 C), 17 BibTeX entries from Crossref merged into output/paper/journal/references.bib; guide input/bibliography/literaturguide-q1.md
+
+## [2026-12-08] review | constructive | main_short: TIFS major rev., TCSVT reject, PR major rev.; best fit TMLR; scores 3/4/2/3
+## [2026-12-08] review | adversarial | main_short: TIFS/TCSVT reject, PR major rev. at best; best fit TMLR; scores 2/3/2/2
+## [2026-12-08] review | decisions | main_short: M1 M2 M7 M8 M9 revised, M5 partly; M3 M4 M6 M10 M11 deferred (experiments or density rewrite)
+## [2026-12-08] review | decisions | main_short: M11 revised (density rewrite of 13 paragraphs)
+
+## [2026-12-09] review | external | ICIP review re-checked against main_short_q1; writing/table/reference items revised in overleaf_q1/main.tex, GPU items (8-seed single session, FF++-only teacher, ADD/LSDA) deferred
+## [2026-12-09] decision | main_short_q1 kept at 13 pages; 7 arXiv refs unified to DOI format in references.bib
+## [2026-12-09] review | constructive | main_short_q1 close to Q1 standard; 6 majors (RQ2 synthesis, H4/H5 verdicts, Table VIII, density, transfer emphasis, S2 mislabel); writing fixes applied in pass 3, table restructure pending
+## [2026-12-09] review | adversarial | major revision; 10 majors (selective replication summary, one-way pooling, 3-session variance claims, DF26 multiverse, RQ3 levers, cost errors, H reporting, CDF++ overlap, session labels); text fixes applied, scoring-only audits and table restructure pending author decision
+## [2026-12-09] revision | main_short_q1 pass 4: Table VIII split (ablations into Table VII, new RQ3 cohort Table IX), Tables V/VI/X/XI trimmed to supplement, Holm/Efron/Benjamini-Hochberg/Hinton cited (Crossref/OpenAlex); 13 pages, 63 refs; Table I kept
+## [2026-12-09] review | constructive | pass 5 (tables cut, prose de-numbered): no values changed; 6 majors from lost qualifiers (DF26/cohort scope, Table VII cut, DF26 range, pooling, Grad-CAM stat); fixed except Grad-CAM stat removed pending Drive check
+## [2026-12-09] review | adversarial | pass 5: 7 majors; 6 wording/scope fixes applied (DF26, cohorts, REML wording, S9 exception, DFD scope, post-hoc disclosure); M7 scoring-only audits (final-epoch S6/S7/S9, dev-set confound, CDF++ overlap) pending author decision
+## [2026-12-09] analysis | M7 audits: final-epoch KD gains S1 +2.39 / S6 +0.91 / S7 +0.85 (gap not from early stopping); dev-set confound audit CDF 0.54, DFDC 0.52, DFDCP 0.58, none flagged; Celeb-DF++ overlap not checkable (no data on Drive); written into main_short_q1 and supplement
+## [2026-12-12] review | constructive | IEEE Access port: minor revision; 31 numbers verified; deployment, low-FPR and ablation framing fixed
+## [2026-12-12] review | adversarial | IEEE Access port: numbers reproduce; low-FPR threshold rule, DF26 strat/IPW weakness, cross-session ablation rows fixed; cohort TPR and GPU experiments deferred

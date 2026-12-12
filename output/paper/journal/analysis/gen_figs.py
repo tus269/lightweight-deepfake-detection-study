@@ -30,8 +30,10 @@ BAND = "#EEF2F6"
 KD_SET = {"KD", "BAKD", "KD-logit", "KD-feat", "KD-nogate"}
 
 
+from figstyle import *  # noqa: E402,F401,F403  shared journal style (overrides the local palette)
+
 def role(a):
-    """Colour vocabulary shared by all figures: teal = distillation, plum = EfficientNet-B0, slate = rest."""
+    """Colour vocabulary shared by all figures: blue = distillation, reddish purple = EfficientNet-B0, grey = rest (figstyle.py)."""
     return OURS if a in KD_SET else (EFF if a.startswith("EffB0") else BASE)
 
 
@@ -115,18 +117,18 @@ def timeline():
     X = [0, 16.0, 32.0, 51.6, 68.0, 84.4]
     Wd = [14.8, 14.8, 18.4, 15.2, 15.2, 15.6]
     phases = [
-        ("Exploratory", "#E2E8F0", ["Pilot, seed 42", "6 arms + SBI+KD", "Diagnostics D1–D5", "DEG screen"]),
-        ("Registration", "#CCFBF1", ["H1–H5, decision rules", "4 seeds fixed", "±1.5-point margin", "hash-locked"]),
-        ("Confirmatory run", "#99F6E4", ["6 arms × 3–4 seeds", "FF++ / CDF / DFDC / DFDCP", "H4, H5 diagnostics", "DFD, WildDF, DF40"]),
-        ("Addenda 1–3", "#FDE68A", ["KD ablations, LS", "EffNet-B0 ± KD", "seed 42 retrained", "UADFV, latency"]),
-        ("Addenda 4–6", "#FDE68A", ["final epoch,", "thresholds, calibration", "KD logit-only, ungated", "MobileNetV3-L ± KD"]),
-        ("Addenda 7–11", "#FDE68A", ["4 new seeds", "same-code rerun", "SRM stem; 2nd teacher", "DF26 (2026 video)"]),
+        ("Exploratory", "#F1F5F9", "#CBD5E1", ["Pilot, seed 42", "6 arms + SBI+KD", "Diagnostics D1–D5", "DEG screen"]),
+        ("Registration", "#E6F7F5", "#5EEAD4", ["H1–H5, decision rules", "4 seeds fixed", "±1.5-point margin", "hash-locked"]),
+        ("Confirmatory (S1)", "#CCFBF1", "#0F766E", ["6 arms × 3–4 seeds", "FF++ / CDF / DFDC / DFDCP", "H4, H5 diagnostics", "DFD, WildDF, DF40"]),
+        ("Addenda 1–3", "#FEF9E7", "#D97706", ["KD ablations, LS", "EffNet-B0 ± KD", "seed 42 retrained", "UADFV, latency"]),
+        ("Addenda 4–6", "#FEF9E7", "#D97706", ["final epoch,", "thresholds, calibration", "KD logit-only, ungated", "MobileNetV3-L ± KD"]),
+        ("Addenda 7–11", "#FEF9E7", "#D97706", ["4 new seeds (S6)", "matched rerun (S7)", "SRM stem; 2nd teacher", "DF26 (2026 video)"]),
     ]
-    for x, w, (title, col, lines) in zip(X, Wd, phases):
-        ax.add_patch(FancyBboxPatch((x, 2), w, 17, boxstyle="round,pad=0,rounding_size=1.2", fc=col, ec="none"))
-        ax.text(x + w / 2, 16.6, title, ha="center", va="center", fontsize=7, fontweight="bold", color=INK)
+    for x, w, (title, col, ec, lines) in zip(X, Wd, phases):
+        ax.add_patch(FancyBboxPatch((x, 2), w, 17, boxstyle="round,pad=0,rounding_size=1.2", fc=col, ec=ec, lw=0.75))
+        ax.text(x + w / 2, 16.6, title, ha="center", va="center", fontsize=6.9, fontweight="bold", color=INK)
         for i, ln in enumerate(lines):
-            ax.text(x + w / 2, 12.6 - 3.0 * i, ln, ha="center", va="center", fontsize=6.2, color=SLATE)
+            ax.text(x + w / 2, 12.6 - 3.0 * i, ln, ha="center", va="center", fontsize=6.1, color="#334155")
     for x0, w in zip(X[:-1], Wd[:-1]):
         x = x0 + w + 0.6
         ax.annotate("", xy=(x + 0.7, 10.5), xytext=(x - 0.5, 10.5),
@@ -142,8 +144,8 @@ def perdataset():
     pdd = P["per_dataset_delta_vs_E0"]
     arms = ["KD", "BAKD", "SBI", "RES320", "DEG"]
     cols = ["FFpp_test", "CelebDFv2", "DFDC", "DFDCP", "ood3"]
-    fig, axes = plt.subplots(1, len(cols), figsize=(7.16, 1.75), sharey=True)
-    fig.subplots_adjust(left=0.10, right=0.99, top=0.86, bottom=0.2, wspace=0.12)
+    fig, axes = plt.subplots(1, len(cols), figsize=(7.16, 1.82), sharey=True)
+    fig.subplots_adjust(left=0.10, right=0.99, top=0.80, bottom=0.20, wspace=0.12)
     y = np.arange(len(arms))[::-1]
     for ax, ds in zip(axes, cols):
         band(ax)
@@ -153,16 +155,28 @@ def perdataset():
             ax.plot(r["ci90"], [yi, yi], color=c, lw=1.3 if a == "KD" else 1.0, solid_capstyle="round")
             ax.scatter(r["per_seed"], [yi + 0.26] * len(r["per_seed"]), s=5, color=c, alpha=0.4, lw=0)
             ax.scatter(r["mean"], yi, s=18 if a == "KD" else 13, color=c, zorder=3, edgecolor="white", lw=0.5)
-            ax.annotate(num(r["mean"], "{:+.1f}"), (r["ci90"][1], yi), xytext=(2.5, 0), textcoords="offset points",
-                        fontsize=6, color=c, va="center")
+            # Put label left of CI when mean < 0 and right CI bound sits near 0 to avoid overlapping the 0 spine
+            if r["mean"] < 0 and ds != "FFpp_test" and abs(r["ci90"][1]) < 1.8:
+                ax.annotate(num(r["mean"], "{:+.1f}"), (r["ci90"][0], yi), xytext=(-2.5, 0), textcoords="offset points",
+                            fontsize=6, color=c, va="center", ha="right")
+            else:
+                ax.annotate(num(r["mean"], "{:+.1f}"), (r["ci90"][1], yi), xytext=(2.5, 0), textcoords="offset points",
+                            fontsize=6, color=c, va="center", ha="left")
         ax.set_title(DS[ds], fontsize=7, color=INK, pad=3)
         ax.grid(axis="x", color=GRID, lw=0.4)
-        ax.set_xlim(-8, 13) if ds != "FFpp_test" else ax.set_xlim(-2.5, 3.2)
+        ax.set_xlim(-10.5, 13.8) if ds != "FFpp_test" else ax.set_xlim(-2.5, 3.2)
         ax.set_ylim(-0.85, len(arms) - 0.45)
         if ds == "CelebDFv2":
-            margin_label(ax, 1.7, -0.62, ha="left", va="center")
+            margin_label(ax, 1.8, -0.55, ha="left", va="center")
         ax.tick_params(length=2, pad=1.5)
     axes[0].set_yticks(y, [LABEL[a] for a in arms])
+    from matplotlib.lines import Line2D
+    handles = [
+        Line2D([0], [0], marker="o", color=OURS, lw=1.2, ms=4.2, mfc=OURS, mec="white", label="Distillation arms (KD, BAKD)"),
+        Line2D([0], [0], marker="o", color=BASE, lw=1.0, ms=3.8, mfc=BASE, mec="white", label="Teacher-free arms"),
+    ]
+    fig.legend(handles=handles, loc="upper center", bbox_to_anchor=(0.54, 0.995), ncol=2,
+               frameon=False, fontsize=6.2, handletextpad=0.4, columnspacing=1.4)
     fig.supxlabel("Δ video AUROC vs. baseline (points), seed-paired; dots = seeds", fontsize=6.8, y=0.02, color=INK)
     save(fig, "fig_perdataset")
 
@@ -197,31 +211,70 @@ def cohorts():
     d = P["dev_vs_cohort"]
     dev = d["dev_delta"]
     sets = [("DFD", "DFD"), ("WildDF", "WildDeepfake"), ("UADFV", "UADFV (98 videos)")]
-    fig, axes = plt.subplots(1, 3, figsize=(7.16, 2.15))
-    fig.subplots_adjust(left=0.07, right=0.99, top=0.9, bottom=0.18, wspace=0.28)
+    fig, axes = plt.subplots(1, 3, figsize=(7.16, 2.25))
+    fig.subplots_adjust(left=0.07, right=0.99, top=0.81, bottom=0.18, wspace=0.28)
     short = {"SBI": "SBI", "KD": "KD", "BAKD": "BAKD", "DEG": "Deg", "RES320": "320", "KD-logit": "logit",
              "KD-feat": "feat", "KD-nogate": "ungated", "LS": "LS", "EffB0": "B0", "EffB0-KD": "B0+KD"}
     for ax, (k, title) in zip(axes, sets):
         c = d["cohort_delta"][k]
         ax.axhspan(-1.5, 1.5, color=BAND, zorder=0)
         ax.axhline(0, color=MUTED, lw=0.6)
-        ax.set_xlim(-0.8, 4.9)
+        ax.set_xlim(-0.8, 5.0)
         ax.axvline(0, color=MUTED, lw=0.6)
         ys = list(c.values())
         lo, hi = min(ys + [-1.5]), max(ys + [1.5])
         ax.set_ylim(lo - 0.14 * (hi - lo), hi + 0.18 * (hi - lo))
         names = list(c)
         for a in names:
-            ax.scatter(dev[a], c[a], s=17, color=role(a), edgecolor="white", lw=0.45, zorder=3)
+            is_b0 = (k == "DFD" and a == "EffB0")
+            is_kd = (k == "DFD" and a == "KD")
+            ax.scatter(dev[a], c[a], s=22 if is_kd else (15 if is_b0 else 17),
+                       color=role(a), edgecolor="white", lw=0.5, zorder=4 if is_b0 else 3)
         if k == "DFD":
-            margin_label(ax, 4.8, -1.38, ha="right", va="bottom")
+            margin_label(ax, 4.9, -1.38, ha="right", va="bottom")
         r = d["rank_agreement"][k]
         ax.set_title(f"{title}   Spearman ρ = {num(r['spearman'])}", fontsize=7, color=INK, pad=3)
         ax.set_xlabel("Δ 3-OOD vs. baseline (points)")
-        place_labels(ax, [(dev[a], c[a]) for a in names], [short[a] for a in names], [role(a) for a in names])
+        # Explicit non-overlapping offsets for the tight clusters in DFD and UADFV
+        manual = {}
+        if k == "DFD":
+            manual = {
+                "KD": (-15, 12, "right"),
+                "BAKD": (-9, -6, "right"),
+                "EffB0": (6, -13, "left"),
+                "EffB0-KD": (5, 5, "left"),
+                "KD-logit": (0, -17, "center"),
+                "KD-nogate": (5, -2, "left"),
+            }
+        elif k == "UADFV":
+            manual = {
+                "KD-nogate": (6, 9, "left"),
+                "KD-logit": (-2, 10, "center"),
+                "BAKD": (-8, 5, "right"),
+                "SBI": (-6, 3, "right"),
+                "EffB0-KD": (5, -10, "left"),
+                "KD": (5, -3, "left"),
+            }
+        auto_idx = [i for i, a in enumerate(names) if a not in manual]
+        if auto_idx:
+            place_labels(ax, [(dev[names[i]], c[names[i]]) for i in auto_idx],
+                         [short[names[i]] for i in auto_idx], [role(names[i]) for i in auto_idx])
+        for a, (dx, dy, ha) in manual.items():
+            far = abs(dx) >= 7 or abs(dy) >= 8
+            ax.annotate(short[a], (dev[a], c[a]), xytext=(dx, dy), textcoords="offset points",
+                        fontsize=6, color=role(a), ha=ha, va="center",
+                        arrowprops=dict(arrowstyle="-", lw=0.35, color=role(a), shrinkA=0, shrinkB=2.5) if far else None)
         ax.grid(color=GRID, lw=0.4)
         ax.tick_params(length=2, pad=1.5)
     axes[0].set_ylabel("Δ on cohort (points)")
+    from matplotlib.lines import Line2D
+    handles = [
+        Line2D([0], [0], marker="o", ls="none", ms=4.5, mfc=OURS, mec="white", label="MNV4-S KD"),
+        Line2D([0], [0], marker="o", ls="none", ms=4.5, mfc=BASE, mec="white", label="MNV4-S teacher-free"),
+        Line2D([0], [0], marker="o", ls="none", ms=4.5, mfc=EFF, mec="white", label="EfficientNet-B0"),
+    ]
+    fig.legend(handles=handles, loc="upper center", bbox_to_anchor=(0.53, 0.99), ncol=3,
+               frameon=False, fontsize=6.2, handletextpad=0.3, columnspacing=1.2)
     save(fig, "fig_cohorts")
 
 
@@ -303,23 +356,29 @@ def df40_small():
     for distillation and for the teacher-free degradation lever. The full per-method heatmap goes to the supplement."""
     d = P["df40_per_method"]
     rows = d["rows"]
-    fig, ax = plt.subplots(figsize=(3.5, 1.8))
-    fig.subplots_adjust(left=0.13, right=0.98, top=0.97, bottom=0.21)
+    fig, ax = plt.subplots(figsize=(3.5, 1.92))
+    fig.subplots_adjust(left=0.14, right=0.98, top=0.96, bottom=0.20)
     ax.axhline(0, color=MUTED, lw=0.6)
     ax.axvline(50, color=MUTED, lw=0.6, ls=":")
     for m in rows:
-        ax.scatter(rows[m]["E0"], rows[m]["DEG-E0"], s=13, marker="x", color=MUTED, lw=0.7, zorder=2)
-        ax.scatter(rows[m]["E0"], rows[m]["KD-E0"], s=15, color=OURS if not rows[m]["flag"] else "white",
-                   edgecolor=OURS, lw=0.7, zorder=3)
+        ax.scatter(rows[m]["E0"], rows[m]["DEG-E0"], s=14, marker="x", color=MUTED, lw=0.8, zorder=2)
+        ax.scatter(rows[m]["E0"], rows[m]["KD-E0"], s=17, color=OURS if not rows[m]["flag"] else "white",
+                   edgecolor=OURS, lw=0.75, zorder=3)
+    from matplotlib.lines import Line2D
     r = d["kd_gain_vs_E0"]["spearman"]
-    ax.text(0.97, 0.96, f"KD (Spearman ρ = {num(r)} with baseline)", transform=ax.transAxes, ha="right", va="top",
-            fontsize=6, color=OURS)
-    ax.text(0.97, 0.87, "filled: not flagged by file-size audit", transform=ax.transAxes, ha="right", va="top",
-            fontsize=6, color=SLATE)
-    ax.text(0.97, 0.79, "×  Degradation (teacher-free)", transform=ax.transAxes, ha="right", va="top",
-            fontsize=6, color=SLATE)
-    ax.set_xlabel("baseline AUROC on the DF40 method (%)")
-    ax.set_ylabel("gain over baseline (points)")
+    handles = [
+        Line2D([0], [0], marker="o", ls="none", ms=4.2, mfc=OURS, mec=OURS, label="KD (audit-clean)"),
+        Line2D([0], [0], marker="o", ls="none", ms=4.2, mfc="white", mec=OURS, mew=0.8, label="KD (audit-flagged)"),
+        Line2D([0], [0], marker="x", ls="none", ms=4.2, color=MUTED, mew=0.8, label="Degradation (teacher-free)"),
+    ]
+    leg = ax.legend(handles=handles, loc="upper right", frameon=True, facecolor="white", framealpha=0.9,
+                    edgecolor="none", fontsize=5.8, handletextpad=0.3, borderpad=0.25, labelspacing=0.25)
+    leg.set_zorder(5)
+    ax.text(0.97, 0.72, f"KD vs. E0: ρ = {num(r)}", transform=ax.transAxes, ha="right", va="top",
+            fontsize=6.0, color=OURS, bbox=dict(fc="white", ec="none", alpha=0.85, pad=0.8))
+    ax.set_ylim(-5.5, 33.5)
+    ax.set_xlabel("Baseline AUROC on DF40 method (%)")
+    ax.set_ylabel("Gain over baseline (points)")
     ax.grid(color=GRID, lw=0.4)
     ax.tick_params(length=2, pad=1.5)
     save(fig, "fig_df40_small")

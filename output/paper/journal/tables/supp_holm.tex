@@ -1,0 +1,24 @@
+\begin{table*}[t]
+\centering
+\caption{Post-hoc headline multiplicity control (Holm--Bonferroni and Benjamini--Hochberg FDR across 8 primary post-hoc contrasts) and protocol deviations from the initial registration. All $p$-values are two-sided paired $t$-tests.}
+\label{tab:supp-holm}
+\footnotesize
+\setlength{\tabcolsep}{4.0pt}
+\begin{tabular}{@{}l c r c r r r@{}}
+\toprule
+Post-hoc headline contrast & Unit & Mean & 90\% $t$-CI & Unadj.\ $p$ & $p_{\mathrm{Holm}}$ & $q_{\mathrm{FDR}}$ \\
+\midrule
+S6 matched rerun (new seeds, 3-OOD) & 4 seeds & $+0.79$ & \ci{-0.94}{2.53} & 0.3610 & 0.5214 & 0.3610 \\
+S7 matched rerun (orig. seeds, 3-OOD) & 4 seeds & $+1.01$ & \ci{-0.69}{2.72} & 0.2569 & 0.5214 & 0.2936 \\
+3-session mean KD $-$ E0 (3-OOD) & 3 sessions & $+1.74$ & \ci{-0.71}{4.19} & 0.1738 & 0.5214 & 0.2317 \\
+Baseline shift avg(S7,S9) $-$ S1 (3-OOD) & 4 seeds & $+1.49$ & \ci{1.06}{1.91} & 0.0038 & \textbf{0.0264} & 0.0128 \\
+S9 GenD logit KD $-$ E0-S (3-OOD) & 4 seeds & $+2.35$ & \ci{1.62}{3.08} & 0.0048 & \textbf{0.0288} & 0.0128 \\
+S9 FA logit KD $-$ E0-S (3-OOD) & 4 seeds & $+3.21$ & \ci{1.84}{4.58} & 0.0118 & 0.0589 & 0.0236 \\
+S1 KD $-$ E0 ECE reduction (3-OOD) & 4 seeds & $-2.11$ & \ci{-3.67}{-0.54} & 0.0504 & 0.2015 & 0.0806 \\
+DF26 8-seed KD $-$ E0 macro AUROC & 8 seeds & $-5.67$ & \ci{-7.71}{-3.64} & 0.0012 & \textbf{0.0092} & 0.0092 \\
+\bottomrule
+\end{tabular}
+\par\vspace{3pt}\begin{minipage}{0.94\textwidth}\raggedright\scriptsize
+\textit{Summary of declared protocol deviations relative to the pre-S1 analysis plan:} (1) Pilot-informed margin: the $\pm1.5$-point TOST margin and hyperparameters were chosen after inspecting seed-42 pilot runs on the 3-OOD sets. (2) Seed 2026 of SBI, DEG, and RES320 was added post hoc in S2 (cross-session relative to S1). (3) Registration and addenda locks were time-stamped by SHA-256 commits in a private repository rather than an external registry. (4) S2, S4, S5, and S8 lacked same-session E0 baselines and use S1 E0 as comparator. (5) Negative DF26 point estimates are reported as an exploratory deviation from Addendum 11's one-directional rule.
+\end{minipage}
+\end{table*}
